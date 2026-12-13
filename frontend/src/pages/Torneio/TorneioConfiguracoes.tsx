@@ -654,7 +654,7 @@ export default function TorneioConfiguracoes() {
         {/* Fases */}
         <BlocoFases />
 
-        {import.meta.env.VITE_MODE!=="local" && <BlocoOrganizadores
+        {import.meta.env.VITE_MODE!=="local" && !torneioId.startsWith("app-") && <BlocoOrganizadores
           torneioId={torneioId} 
           canManage={canManage} 
           currentUserId={user?.id} 

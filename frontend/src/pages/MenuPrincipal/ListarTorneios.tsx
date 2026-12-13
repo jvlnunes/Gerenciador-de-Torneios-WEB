@@ -2,7 +2,7 @@ import { useConfirm } from "@/components/ui/confirm-dialog"
 import type { Torneio } from "@/services/api/interfaces";
 import { Trophy, Plus, MapPin, Calendar, Lock, Eye } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { SiteHeader } from "@/components/site-header";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/services/utils";
 
 import api from "@/services/api";
-import { TorneiosEnviados } from "./TorneiosEnviados";
+import { separarCatalogo, type Item } from "@/services/api/catalogo";
+import { local } from "@/services/api/cliente";
 
 const statusColor: Record<string, string> = {
   RASCUNHO: "bg-muted text-muted-foreground",
@@ -143,7 +144,12 @@ function TournamentGrid({
 export default function TorneiosListPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [list, setList] = useState<Torneio[]>([]);
+  const [params,setParams]=useSearchParams()
+  const adminWeb=!local && user?.perfil==="ADMIN"
+  const semConta=adminWeb && params.get("aba")==="sem-vinculacao"
+  const [catalogo,setCatalogo]=useState<Item[]>([])
+  const [erroApp,setErroApp]=useState(false)
+  const [web, setList] = useState<Torneio[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -172,6 +178,17 @@ export default function TorneiosListPage() {
     load();
   };
 
+  useEffect(()=>{
+    if(!user||local||loading)return
+    const controller=new AbortController()
+    setErroApp(false)
+    api.request<Item[]>("/offline/torneios/catalogo",{signal:controller.signal})
+      .then(itens=>{if(!controller.signal.aborted)setCatalogo(itens)})
+      .catch(()=>{if(!controller.signal.aborted)setErroApp(true)})
+    return ()=>controller.abort()
+  },[user?.id,loading])
+  const {vinculados,visitantes}=separarCatalogo(user?catalogo:[],user?.id??"")
+  const list=semConta?visitantes:[...web,...vinculados]
   const meus   = isGerente ? list.filter((t) =>  api.torneios.souOrganizador(t, user?.id)) : [];
   const outros = isGerente ? list.filter((t) => !api.torneios.souOrganizador(t, user?.id)) : list;
 
@@ -184,20 +201,25 @@ export default function TorneiosListPage() {
             <h1 className="font-display text-4xl font-bold tracking-tight text-foreground">Torneios</h1>
             <p className="mt-1 text-muted-foreground">
               {user?.perfil === "ADMIN"
-                ? "Você é administrador: pode gerenciar todos os torneios."
+                ? "Gerencie os torneios da web e do aplicativo."
                 : isGerente
                   ? "Gerencie seus torneios ou explore os demais."
                   : "Explore os torneios de vôlei."}
             </p>
           </div>
-          {canCreate && (
+          {canCreate && !semConta && (
             <Button asChild>
               <Link to="/torneios/novo"><Plus className="mr-1 h-4 w-4" /> Novo torneio</Link>
             </Button>
           )}
         </div>
 
-        {user && import.meta.env.VITE_MODE !== "local" && <TorneiosEnviados key={user.id} />}
+        {adminWeb && <nav aria-label="Vinculação dos torneios" className="mt-7 flex flex-wrap gap-2 border-b pb-3">
+          <Button variant={!semConta?"default":"outline"} aria-pressed={!semConta} onClick={()=>setParams({})}>Torneios ({web.length+vinculados.length})</Button>
+          <Button variant={semConta?"default":"outline"} aria-pressed={semConta} onClick={()=>setParams({aba:"sem-vinculacao"})}>Torneios sem vinculação ({visitantes.length})</Button>
+          <Button variant="ghost" disabled={loading} onClick={load}>Atualizar</Button>
+        </nav>}
+        {erroApp && <p role="alert" className="mt-4 text-destructive">Não foi possível carregar os torneios do aplicativo. <button className="underline" onClick={load}>Tentar novamente</button></p>}
         {error && (
           <div className="mt-6 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
             {error}
@@ -208,10 +230,12 @@ export default function TorneiosListPage() {
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((i) => <div key={i} className="h-64 animate-pulse rounded-2xl bg-muted" />)}
           </div>
+        ) : semConta && !list.length ? (
+          <p className="mt-10 text-muted-foreground">Nenhum torneio sem vinculação.</p>
         ) : list.length === 0 ? (
           <div className="mt-16 rounded-2xl border-2 border-dashed border-border py-20 text-center">
             <Trophy className="mx-auto h-12 w-12 text-muted-foreground/40" />
-            <h2 className="mt-4 font-display text-2xl font-bold text-foreground">{import.meta.env.VITE_MODE === "local" ? "Nenhum torneio ainda" : "Nenhum torneio criado na web"}</h2>
+            <h2 className="mt-4 font-display text-2xl font-bold text-foreground">Nenhum torneio ainda</h2>
             <p className="mt-2 text-muted-foreground">Crie o primeiro torneio para começar.</p>
             {canCreate ? (
               <Button className="mt-6" asChild>

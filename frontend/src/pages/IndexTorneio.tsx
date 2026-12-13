@@ -102,13 +102,13 @@ export default function IndexPage() {
               </Button>
             </div>
             <a
-              href="/downloads/VolleyHub-1.2.apk"
-              download="VolleyHub-1.2.apk"
+              href="/downloads/VolleyHub-1.3.apk"
+              download="VolleyHub-1.3.apk"
               className="mt-5 inline-flex flex-wrap items-center gap-2 py-2 text-sm text-white hover:underline"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <strong>Baixar para Android</strong>
-              <span className="text-xs text-white/75">APK de teste 1.2 · 26,6 MB</span>
+              <span className="text-xs text-white/75">APK de teste 1.3 · 26,6 MB</span>
             </a>
           </div>
 

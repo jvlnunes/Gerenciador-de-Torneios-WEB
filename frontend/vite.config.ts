@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 import { readFileSync } from 'node:fs'
 
-const apk = 'downloads/VolleyHub-1.2.apk'
+const apk = 'downloads/VolleyHub-1.3.apk'
 
 export default defineConfig({
   plugins: [

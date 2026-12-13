@@ -28,14 +28,22 @@ O arquivo é app/build/outputs/apk/debug/app-debug.apk. A versão de teste usa c
 
 ## Limites
 
-O Drizzle grava um documento JSON por torneio em SQLite. A implementação lê os documentos a cada operação e prioriza testes pequenos. O painel de fases e grupos mantém dados auxiliares em localStorage, incluídos na exportação. Sem importação, racha, download do servidor, publicação no portal ou distribuição de produção. Use as regras do torneio para a pontuação. Não há regras diferentes por fase no modo local.
+O Drizzle grava um documento JSON por torneio em SQLite. A implementação lê os documentos a cada operação e prioriza testes pequenos. O painel de fases e grupos mantém dados auxiliares em localStorage, incluídos na exportação. Sem importação, racha, recuperação em uma nova instalação ou distribuição de produção. Use as regras do torneio para a pontuação. Não há regras diferentes por fase no modo local.
 
 ## Envio de torneios
 
 O app grava no SQLite primeiro. Envia uma cópia JSON por torneio (até 5 MB por requisição) ao abrir o acesso correspondente, após edições, ao recuperar a conexão ou foco e a cada minuto enquanto aberto. A exclusão deixa apenas a revisão no servidor. A opção Trocar acesso preserva a fila de cada perfil. Volte ao perfil com pendências para concluir. O visitante é compartilhado entre pessoas que usam a mesma instalação.
 
-No backend, revise as migrações pendentes com npx prisma migrate status antes de aplicar npx prisma migrate deploy no ambiente escolhido. Publique a API atualizada. Configure JWT_SECRET e, se usar CORS_ORIGIN, inclua https://localhost para Android e a origem exata do Vite. A tabela TorneioOffline separa as cópias de visitante e conta por origem. O portal não lista essas cópias.
+No backend, revise as migrações pendentes com npx prisma migrate status antes de aplicar npx prisma migrate deploy no ambiente escolhido. Publique a API atualizada. Configure JWT_SECRET e, se usar CORS_ORIGIN, inclua https://localhost para Android e a origem exata do Vite. A tabela TorneioOffline separa as cópias de visitante e conta por origem. A web mostra os torneios vinculados na lista normal do titular e do administrador. Apenas o administrador acessa a aba Torneios sem vinculação.
 
 No navegador, o padrão é http://localhost:3000. O APK usa https://voleihub.duckdns.org. Para substituir apenas o destino Android inclua VITE_ANDROID_API_URL=https://seu-servidor em frontend/.env.offline.local e execute npm run android:sync antes de compilar o APK. No APK de teste sem URL, Configurar servidor permite fixar uma API HTTPS na instalação. Verifique a origem antes de informar dados. Para distribuição, fixe a URL no build. A sessão usa localStorage nesta versão de teste. Evite dados sensíveis e aparelhos compartilhados.
 
 Teste com dados fictícios. Crie um torneio offline, confira o envio pendente e retome a rede. Verifique na tabela TorneioOffline se há uma linha com usuarioId nulo para o visitante, edite o placar e confira se a revisão da mesma linha aumentou. A mensagem Em dia indica ausência de pendências locais.
+
+## Atualização 1.3
+
+Antes de editar pela web, exporte um JSON e confirme que o tablet está em dia. Aplique a migração 20261213010000_edicao_web e publique a API. Atualize o APK sobre a instalação anterior, mantendo a assinatura e os dados. Não desinstale o aplicativo. A versão 1.2 não recebe edições da web e seus envios ficam bloqueados após uma edição pelo portal.
+
+Para testar, abra a Copa teste em Torneios sem vinculação como administrador, altere o nome de um time, toque em Sincronizar no tablet e em Ver alterações recebidas. Confira o nome, faça uma alteração no tablet e recarregue a página web após o envio.
+
+Cada instalação consulta os torneios que já existem no seu SQLite. Os torneios criados originalmente no portal continuam no fluxo web. As alterações feitas com conexão são gravadas com verificação de revisão. Em caso de edições concorrentes, recarregue a web se ela rejeitar uma alteração. No aplicativo, escolha qual torneio inteiro preservar. Os dados das duas versões não são mesclados. Exporte a cópia local antes de resolver um conflito. A exclusão também é propagada.

@@ -347,6 +347,7 @@ model TorneioOffline {
   usuarioId String?
   usuario Usuario? @relation(fields:[usuarioId], references:[id], onDelete:Cascade)
   revisao Int
+  edicaoWeb Boolean @default(false)
   dados Json?
   atualizadoEm DateTime @default(now())
   @@id([origem, torneioId])

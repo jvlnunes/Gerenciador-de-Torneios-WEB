@@ -23,6 +23,7 @@ export function souOrganizador(torneio: Torneio, userId?: string): boolean {
  */
 export function podeGerenciarTorneio(torneio: Torneio, user: AuthUser | null): boolean {
     if (!user) return false;
+    if (torneio.id.startsWith("app-") && torneio.podeGerenciar) return true;
     if (user.perfil === "ADMIN") return true;
     return user.perfil === "GERENTE" && souOrganizador(torneio, user.id);
 }

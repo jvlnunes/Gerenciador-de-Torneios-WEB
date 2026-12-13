@@ -72,6 +72,45 @@ describe('Torneio offline', () => {
       expect(resposta.text).not.toContain('privado');
     },
   );
+  it('permite consultar e editar pelo dono com revisão e rejeita conflitos', async () => {
+    const jwt =
+      'Bearer ' + app.get(JwtService).sign({ id: 'u1', perfil: 'GERENTE' });
+    const url = base + 'documento/' + 'a'.repeat(32);
+    await request(app.getHttpServer()).get(url).expect(401);
+    query.mockResolvedValueOnce([
+      { revisao: 1, dados: dados.conteudo.documento },
+    ]);
+    await request(app.getHttpServer())
+      .get(url)
+      .set('Authorization', jwt)
+      .expect(200);
+    expect(query.mock.calls[0].slice(1, 3)).toEqual([false, 'u1']);
+    query.mockResolvedValueOnce([{ revisao: 2 }]).mockResolvedValueOnce([]);
+    await request(app.getHttpServer())
+      .put(url)
+      .set('Authorization', jwt)
+      .send(dados)
+      .expect(200, { revisao: 2 });
+    expect(query.mock.calls[1].slice(3, 6)).toEqual([false, 'u1', 1]);
+    await request(app.getHttpServer())
+      .put(url)
+      .set('Authorization', jwt)
+      .send(dados)
+      .expect(409);
+  });
+  it('consulta a cópia só com a identidade do visitante', async () => {
+    await request(app.getHttpServer()).get(path).expect(401);
+    query.mockResolvedValueOnce([{ revisao: 5, dados: null }]);
+    await request(app.getHttpServer())
+      .get(path + '?base=5')
+      .set('Authorization', token)
+      .expect(200);
+    expect(query.mock.calls[0].slice(1)).toEqual([
+      5,
+      expect.stringMatching(/^visitante:/),
+      id,
+    ]);
+  });
   it('exige credencial e separa os dois acessos', async () => {
     await request(app.getHttpServer()).put(path).send(dados).expect(401);
     await request(app.getHttpServer())

@@ -1,0 +1,1 @@
+ALTER TABLE "TorneioOffline" ADD COLUMN "edicaoWeb" BOOLEAN NOT NULL DEFAULT false;

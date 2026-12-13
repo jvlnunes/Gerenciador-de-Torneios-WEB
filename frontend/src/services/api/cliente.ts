@@ -1,3 +1,4 @@
+import { chaveApp, consultarApp, limparCatalogo } from "./catalogo"
 import { sessao, iniciar, sair, servidor } from "../../local/session"
 import { AuthUser } from "./interfaces";
 
@@ -52,6 +53,7 @@ export const auth = {
 
     clear: () => {
         if(local) return sair();
+        limparCatalogo();
         ls.del(TOKEN_KEY);
         ls.del(USER_KEY);
         if (isBrowser) window.dispatchEvent(new Event("auth-change"));
@@ -63,6 +65,12 @@ export async function request<T>(path: string, opts: RequestInit = {}): Promise<
     if (local && !path.startsWith("/auth/")) return (await import("../../local/repo")).localRequest<T>(path, opts);
     if(local && !servidor) throw Error("Servidor ainda não configurado. Use o modo visitante.");
     const token = auth.getToken();
+    const chave=!local && chaveApp(path,opts)
+    if(chave){
+        const usuario=auth.getUser()
+        if(!usuario||!token)throw Error("Entre para acessar este torneio")
+        return consultarApp<T>(chave,path,opts,usuario.id,request)
+    }
 
     const res = await fetch(`${local?servidor:API_URL}${path}`, {
         ...opts,

@@ -9,6 +9,7 @@ import {
   Headers,
   HttpException,
   Ip,
+  NotFoundException,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -26,6 +27,7 @@ import { PrismaService } from './prisma/prisma.service';
 class Envio {
   @IsInt() @Min(1) @Max(2147483647) revisao!: number;
   @IsDefined() conteudo!: {
+    base?: number;
     documento: { torneio: { id: string; nome: string } } | null;
   };
 }
@@ -35,6 +37,41 @@ export class OfflineController {
   constructor(private readonly prisma: PrismaService) {}
   private janela = 0;
   private readonly acessos = new Map<string, number>();
+
+  @Get('catalogo')
+  @Header('Cache-Control', 'private, no-store')
+  @UseGuards(JwtAuthGuard)
+  async catalogo(@Req() req: { user: AuthenticatedUser }) {
+    const { id, perfil } = req.user;
+    if (!id) throw new UnauthorizedException();
+    return this.prisma.$queryRaw`
+      SELECT md5("origem" || ':' || "torneioId") AS chave,
+        "usuarioId" IS NULL AS visitante, "usuarioId" = ${id} AS proprio,
+        "dados"->'torneio' AS torneio
+      FROM "TorneioOffline"
+      WHERE "dados" IS NOT NULL AND (${perfil === 'ADMIN'} OR "usuarioId" = ${id})
+      ORDER BY "atualizadoEm" DESC, "origem", "torneioId"`;
+  }
+
+  @Get('documento/:chave')
+  @Header('Cache-Control', 'private, no-store')
+  @UseGuards(JwtAuthGuard)
+  async documento(
+    @Req() req: { user: AuthenticatedUser },
+    @Param('chave') chave: string,
+  ) {
+    const { id, perfil } = req.user;
+    if (!id) throw new UnauthorizedException();
+    if (!/^[a-f0-9]{32}$/.test(chave)) throw new NotFoundException();
+    const [registro] = await this.prisma.$queryRaw<
+      { dados: unknown; revisao: number }[]
+    >`
+      SELECT "dados", "revisao" FROM "TorneioOffline"
+      WHERE "dados" IS NOT NULL AND (${perfil === 'ADMIN'} OR "usuarioId" = ${id})
+        AND md5("origem" || ':' || "torneioId") = ${chave}`;
+    if (!registro) throw new NotFoundException('Torneio não encontrado');
+    return registro;
+  }
 
   @Get()
   @Header('Cache-Control', 'private, no-store')
@@ -112,6 +149,74 @@ export class OfflineController {
     };
   }
 
+  @Put('documento/:chave')
+  @UseGuards(JwtAuthGuard)
+  async editar(
+    @Req() req: { user: AuthenticatedUser },
+    @Param('chave') chave: string,
+    @Body() body: Envio,
+  ) {
+    const { id, perfil } = req.user;
+    if (!id) throw new UnauthorizedException();
+    const doc = body.conteudo.documento;
+    if (
+      doc !== null &&
+      (!doc?.torneio?.id ||
+        typeof doc.torneio.nome !== 'string' ||
+        !doc.torneio.nome.trim())
+    )
+      throw new BadRequestException();
+    const dados = doc === null ? null : JSON.stringify(doc);
+    const [row] = await this.prisma.$queryRaw<{ revisao: number }[]>`
+      UPDATE "TorneioOffline" SET "dados"=${dados}::jsonb,"revisao"="revisao"+1,
+        "edicaoWeb"=true,"atualizadoEm"=CURRENT_TIMESTAMP
+      WHERE md5("origem" || ':' || "torneioId")=${chave}
+        AND "dados" IS NOT NULL AND (${perfil === 'ADMIN'} OR "usuarioId"=${id})
+        AND "revisao"=${body.revisao} AND (${doc === null} OR "torneioId"=${doc?.torneio.id ?? ''})
+      RETURNING "revisao"`;
+    if (!row)
+      throw new ConflictException(
+        'O torneio mudou. Recarregue a página antes de editar.',
+      );
+    return row;
+  }
+
+  private origemVisitante(auth: string) {
+    if (!/^Bearer [a-f0-9]{64}$/.test(auth ?? ''))
+      throw new UnauthorizedException();
+    return (
+      'visitante:' + createHash('sha256').update(auth.slice(7)).digest('hex')
+    );
+  }
+  @Get('visitante/:id')
+  @Header('Cache-Control', 'private, no-store')
+  baixarVisitante(
+    @Headers('authorization') auth: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('base', new DefaultValuePipe(0), ParseIntPipe) base: number,
+  ) {
+    return this.baixar(this.origemVisitante(auth), id, base);
+  }
+  @Get('conta/:id')
+  @Header('Cache-Control', 'private, no-store')
+  @UseGuards(JwtAuthGuard)
+  baixarConta(
+    @Req() req: { user: AuthenticatedUser },
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('base', new DefaultValuePipe(0), ParseIntPipe) base: number,
+  ) {
+    if (!req.user.id) throw new UnauthorizedException();
+    return this.baixar('conta:' + req.user.id, id, base);
+  }
+  private async baixar(origem: string, id: string, base: number) {
+    const [row] = await this.prisma.$queryRaw<
+      { revisao: number; dados: unknown }[]
+    >`
+      SELECT "revisao", CASE WHEN "revisao"<>${base} THEN "dados" END AS dados
+      FROM "TorneioOffline" WHERE "origem"=${origem} AND "torneioId"=${id}`;
+    if (!row) throw new NotFoundException();
+    return row;
+  }
   @Put('visitante/:id')
   visitante(
     @Param('id', ParseUUIDPipe) id: string,
@@ -119,8 +224,7 @@ export class OfflineController {
     @Body() body: Envio,
     @Ip() ip: string,
   ) {
-    if (!/^Bearer [a-f0-9]{64}$/.test(auth ?? ''))
-      throw new UnauthorizedException();
+    const origem = this.origemVisitante(auth);
     const minuto = Math.floor(Date.now() / 60000);
     if (minuto !== this.janela) {
       this.acessos.clear();
@@ -129,8 +233,7 @@ export class OfflineController {
     const n = (this.acessos.get(ip) ?? 0) + 1;
     this.acessos.set(ip, n);
     if (n > 60) throw new HttpException('Aguarde antes de reenviar', 429);
-    const origem =
-      'visitante:' + createHash('sha256').update(auth.slice(7)).digest('hex');
+
     return this.gravar(origem, null, id, body);
   }
 
@@ -151,6 +254,12 @@ export class OfflineController {
     id: string,
     body: Envio,
   ) {
+    const base = body.conteudo.base;
+    if (
+      base !== undefined &&
+      (!Number.isInteger(base) || base < 0 || base >= body.revisao)
+    )
+      throw new BadRequestException('Revisão inválida');
     const doc = body.conteudo.documento;
     if (
       doc !== null &&
@@ -166,7 +275,8 @@ export class OfflineController {
  VALUES (${origem},${usuario},${id},${body.revisao},${dados}::jsonb)
  ON CONFLICT ("origem","torneioId") DO UPDATE SET
  "revisao"=EXCLUDED."revisao","dados"=EXCLUDED."dados","atualizadoEm"=CURRENT_TIMESTAMP
- WHERE "TorneioOffline"."revisao"<EXCLUDED."revisao"
+ WHERE ("TorneioOffline"."revisao"<EXCLUDED."revisao" AND
+  (("TorneioOffline"."edicaoWeb"=false AND ${base === undefined}) OR "TorneioOffline"."revisao"=${base ?? -1}))
  OR ("TorneioOffline"."revisao"=EXCLUDED."revisao" AND "TorneioOffline"."dados" IS NOT DISTINCT FROM EXCLUDED."dados")
  RETURNING "revisao"`;
     if (!rows.length) throw new ConflictException('Revisão desatualizada');

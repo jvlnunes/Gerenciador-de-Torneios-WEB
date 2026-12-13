@@ -18,7 +18,7 @@ import type {
 } from "../services/api/interfaces";
 
 export interface Documento {
-  envio?: { dono: string; revisao: number; enviado: boolean; excluido?: boolean };
+  envio?: { base?: number; dono: string; revisao: number; enviado: boolean; excluido?: boolean };
   painel?: Record<string, unknown>;
   torneio: Torneio;
   regras: RegrasTorneio;
@@ -85,6 +85,7 @@ export function acessar<T>(
     if (!doc) return { result };
     const id = doc.torneio.id;
     doc.envio = {
+      base: doc.envio?.base ?? (doc.envio?.enviado ? doc.envio.revisao + 1 : 0),
       dono: usuario,
       revisao: (doc.envio?.revisao ?? 0) + 1,
       enviado: false,

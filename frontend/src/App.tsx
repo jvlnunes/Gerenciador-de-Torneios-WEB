@@ -27,15 +27,37 @@ import IndexPage from "./pages/IndexTorneio";
 
 import { BotaoMaxTela } from "./components/BotaoMaxTela";
 
-import { ConfirmProvider } from "./components/ui/confirm-dialog";
+import type { Conflito } from "./local/sync";
+import { ConfirmProvider, useConfirm } from "./components/ui/confirm-dialog";
 
 function SessaoLocal() {
+  const [conflito, setConflito] = useState<Conflito>();
+  const [novidades, setNovidades] = useState(false);
+  const confirmar = useConfirm();
+  const sincronizar = () => window.dispatchEvent(new Event("sincronizar"));
+  async function escolher(local: boolean) {
+    if (!conflito) return;
+    const ok = await confirmar({
+      title: local ? "Manter a versão do dispositivo?" : "Usar a versão do servidor?",
+      message:
+        "A versão descartada será substituída por completo. Exporte uma cópia antes de continuar.",
+      variant: "destructive",
+    });
+    if (!ok) return;
+    const aplicado = await (await import("./local/sync")).resolver(conflito, local);
+    setConflito(undefined);
+    if (aplicado && !local) {
+      location.reload();
+      return;
+    }
+    sincronizar();
+  }
   const [status, setStatus] = useState("Verificando envios");
   useEffect(() => {
     let parar: (() => void) | undefined;
     let ativo = true;
     void import("./local/sync").then((m) => {
-      if (ativo) parar = m.monitorar(setStatus);
+      if (ativo) parar = m.monitorar(setStatus, setConflito, () => setNovidades(true));
     });
     return () => {
       ativo = false;
@@ -43,14 +65,44 @@ function SessaoLocal() {
     };
   }, []);
   return (
-    <div className="flex justify-between items-center px-3 py-1 text-xs bg-muted">
-      <span>
-        {sessao()?.user.nome} · {servidor ? status : "Servidor não configurado"}
-      </span>
-      <button className="font-bold p-2" onClick={sair}>
-        Trocar acesso
-      </button>
-    </div>
+    <>
+      <div className="flex flex-wrap justify-between items-center px-3 py-1 text-xs bg-muted">
+        <span>
+          {sessao()?.user.nome} · {servidor ? status : "Servidor não configurado"}
+        </span>
+        <button className="font-bold p-2" onClick={sincronizar}>
+          Sincronizar
+        </button>
+        {novidades && (
+          <button className="font-bold p-2 text-primary" onClick={() => location.reload()}>
+            Ver alterações recebidas
+          </button>
+        )}
+        <button className="font-bold p-2" onClick={sair}>
+          Trocar acesso
+        </button>
+      </div>
+      {conflito && (
+        <section className="p-3 bg-muted text-sm" role="alert">
+          <strong>{conflito.nome} mudou nos dois lados.</strong>{" "}
+          {conflito.remoto.dados
+            ? "Servidor: " +
+              conflito.remoto.dados.torneio.nome +
+              " · " +
+              conflito.remoto.dados.partidas.length +
+              " partidas · " +
+              conflito.remoto.dados.eventos.length +
+              " eventos."
+            : "O torneio foi excluído no servidor."}
+          <button className="underline p-2" onClick={() => escolher(true)}>
+            Manter dispositivo
+          </button>
+          <button className="underline p-2" onClick={() => escolher(false)}>
+            Usar servidor
+          </button>
+        </section>
+      )}
+    </>
   );
 }
 export default function App() {
