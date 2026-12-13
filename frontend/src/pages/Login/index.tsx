@@ -1,6 +1,8 @@
 import { visitante } from "../../local/session";
 import { local } from "../../services/api/cliente";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { TrocaTema } from "@/components/TrocaTema";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,7 @@ export default function LoginPage() {
   const redirect = searchParams.get("redirect");
 
   const [mode, setMode] = useState<"login" | "register">("login");
+  const [visivel, setVisivel] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,8 +29,8 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      if (mode === "register") await api.auth.register(name, email, password);
-      await api.auth.login(email, password);
+      if (mode === "register") await api.auth.register(name.trim(), email, password);
+      await api.auth.login(name.trim(), password);
 
       // Navegação estilo react-router-dom (passamos apenas a string do caminho)
       navigate(redirect || "/torneios");
@@ -65,75 +68,126 @@ export default function LoginPage() {
         <div className="text-sm text-white/60">© {new Date().getFullYear()} VolleyHub</div>
       </div>
 
-      <div className="flex items-center justify-center p-6">
-        <div className="w-full max-w-md">
-          <h1 className="font-display text-3xl font-bold">
-            {mode === "login" ? "Entrar" : "Criar conta"}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {mode === "login" ? "Acesse para gerenciar torneios." : "Cadastre-se para participar."}
-          </p>
-          <form onSubmit={submit} className="mt-6 grid gap-4">
-            {mode === "register" && (
+      <div className="flex flex-col p-6">
+        <div className="flex items-center justify-between gap-4">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm font-medium hover:text-primary"
+          >
+            <ArrowLeft className="size-4" /> Voltar ao início
+          </Link>
+          <TrocaTema />
+        </div>
+        <div className="flex flex-1 items-center justify-center py-6">
+          <div className="w-full max-w-md">
+            <h1 className="font-display text-3xl font-bold">
+              {mode === "login" ? "Entrar" : "Criar conta"}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {mode === "login"
+                ? "Acesse para gerenciar torneios."
+                : "Cadastre-se para participar."}
+            </p>
+            <form onSubmit={submit} className="mt-6 grid gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="name">Nome</Label>
-                <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
+                <Label htmlFor="username">
+                  {mode === "login" ? "Nome de usuário ou e-mail" : "Nome de usuário"}
+                </Label>
+                <Input
+                  id="username"
+                  name="username"
+                  required
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+                {mode === "register" && (
+                  <span className="text-xs text-muted-foreground">
+                    3 a 32 caracteres. Use letras sem acento, números, ponto, hífen ou sublinhado.
+                  </span>
+                )}
               </div>
-            )}
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="password">Senha</Label>
-              <Input
-                id="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-            {error && (
-              <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-                {error}
+              {mode === "register" && (
+                <div className="grid gap-2">
+                  <Label htmlFor="email">E-mail (opcional)</Label>
+                  <Input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
+              )}
+              <div className="grid gap-2">
+                <Label htmlFor="password">Senha</Label>
+                <div className="relative">
+                  <Input
+                    className="pr-12"
+                    id="password"
+                    name="password"
+                    type={visivel ? "text" : "password"}
+                    autoComplete={mode === "login" ? "current-password" : "new-password"}
+                    required
+                    minLength={mode === "register" ? 6 : undefined}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground"
+                    aria-label={visivel ? "Ocultar senha" : "Mostrar senha"}
+                    onClick={() => setVisivel((v) => !v)}
+                  >
+                    {visivel ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                  </button>
+                </div>
+                {mode === "register" && (
+                  <span className="text-xs text-muted-foreground">Pelo menos 6 caracteres.</span>
+                )}
               </div>
+              {error && (
+                <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+                  {error}
+                </div>
+              )}
+              <Button type="submit" size="lg" disabled={loading}>
+                {loading ? "Aguarde…" : mode === "login" ? "Entrar" : "Criar conta"}
+              </Button>
+            </form>
+            {local && mode === "login" && (
+              <Button
+                className="mt-3 w-full"
+                size="lg"
+                variant="outline"
+                disabled={loading}
+                onClick={() => {
+                  visitante();
+                  navigate("/torneios", { replace: true });
+                }}
+              >
+                Continuar como convidado
+              </Button>
             )}
-            <Button type="submit" size="lg" disabled={loading}>
-              {loading ? "Aguarde…" : mode === "login" ? "Entrar" : "Criar conta"}
-            </Button>
-          </form>
-          {local && mode === "login" && (
-            <Button
-              className="mt-3 w-full"
-              size="lg"
-              variant="outline"
+            <button
+              type="button"
               disabled={loading}
               onClick={() => {
-                visitante();
-                navigate("/torneios", { replace: true });
+                setMode(mode === "login" ? "register" : "login");
+                setVisivel(false);
+                setPassword("");
+                setError(null);
+                setName("");
+                setEmail("");
               }}
+              className="mt-4 text-sm text-muted-foreground hover:text-foreground"
             >
-              Continuar como convidado
-            </Button>
-          )}
-          <button
-            type="button"
-            onClick={() => setMode(mode === "login" ? "register" : "login")}
-            className="mt-4 text-sm text-muted-foreground hover:text-foreground"
-          >
-            {mode === "login" ? "Não tem conta? Cadastre-se" : "Já tem conta? Entre"}
-          </button>
-          {/* <div className="mt-8 rounded-lg border border-dashed bg-muted/40 p-4 text-xs text-muted-foreground">
-            <p className="font-semibold text-foreground">Modo demo</p>
-            <p>Sem API conectada (defina <code className="rounded bg-background px-1">VITE_API_URL</code>), use qualquer email. Inclua "admin" ou "manager" no email para ganhar permissões de gestão.</p>
-          </div> */}
+              {mode === "login" ? "Não tem conta? Cadastre-se" : "Já tem conta? Entre"}
+            </button>
+          </div>
         </div>
       </div>
     </div>

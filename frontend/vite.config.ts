@@ -4,9 +4,16 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 import { readFileSync } from 'node:fs'
 
-const apk = 'downloads/VolleyHub-1.4.apk'
+const gradle = readFileSync(path.resolve(__dirname, 'android/app/build.gradle'), 'utf8')
+const versionName = gradle.match(/versionName\s+"([^"]+)"/)![1]
+const versionCode = Number(gradle.match(/versionCode\s+(\d+)/)![1])
+const apk = 'downloads/VolleyHub-' + versionName + '.apk'
 
 export default defineConfig({
+  define: {
+    'import.meta.env.VITE_ANDROID_VERSION': JSON.stringify(versionName),
+    'import.meta.env.VITE_ANDROID_CODE': JSON.stringify(versionCode),
+  },
   plugins: [
     react(),
     tailwindcss(),

@@ -47,3 +47,9 @@ Antes de editar pela web, exporte um JSON e confirme que o tablet está em dia. 
 Para testar, abra a Copa teste em Torneios sem vinculação como administrador, altere o nome de um time, toque no ícone Sincronizar ao lado do seletor de tema no tablet e em Atualizar tela. Confira o nome, faça uma alteração no tablet e recarregue a página web após o envio.
 
 Cada instalação consulta os torneios que já existem no seu SQLite. Os torneios criados originalmente no portal continuam no fluxo web. As alterações feitas com conexão são gravadas com verificação de revisão. Em caso de edições concorrentes, recarregue a web se ela rejeitar uma alteração. No aplicativo, escolha qual torneio inteiro preservar. Os dados das duas versões não são mesclados. Exporte a cópia local antes de resolver um conflito. A exclusão também é propagada.
+
+## Publicar versões a partir da 1.5
+
+Aumente versionCode e versionName em android/app/build.gradle. Em frontend, execute npm run android:sync e compile assembleDebug com a mesma chave. Volte a frontend e execute npm run android:preparar. Esse comando copia o APK para downloads e grava a versão anunciada pela API em backend/src/android-release.json. Execute npm run build e publique o site com o arquivo antes de atualizar a API da EC2. Não use este fluxo de depuração para distribuição de produção.
+
+A engrenagem consulta GET /app/android na abertura e ao recuperar a rede, com cache de até uma hora. Verificar atualizações ignora o cache. Uma versão com código maior habilita o download pelo domínio do Amplify. O Android solicita a confirmação da instalação. No primeiro upgrade da versão 1.4, use o link do site.

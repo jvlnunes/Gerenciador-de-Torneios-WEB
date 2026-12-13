@@ -72,6 +72,7 @@ export async function enviar(
   s: NonNullable<ReturnType<typeof sessao>>,
   url = servidor,
   conflito?: (c: Conflito) => void,
+  enviando?: () => void,
 ) {
   const usuario = s.user.id;
   const pendentes = await transacao((docs) => ({
@@ -79,6 +80,7 @@ export async function enviar(
   }));
   if (!pendentes.length) return "Em dia";
   if (!url) return "Servidor não configurado";
+  enviando?.();
   let erro = "";
   let encontrouConflito = false;
   for (const doc of pendentes) {
@@ -161,10 +163,19 @@ export function monitorar(
     const s = sessao();
     if (!s) return;
     ocupado = true;
+    clearTimeout(timer);
+    status("Sincronizando…");
     try {
-      const msg = await enviar(s, servidor, (c) => {
-        if (ativo) conflito(c);
-      });
+      const msg = await enviar(
+        s,
+        servidor,
+        (c) => {
+          if (ativo) conflito(c);
+        },
+        () => {
+          if (ativo) status("Enviando…");
+        },
+      );
       if (
         ativo &&
         servidor &&

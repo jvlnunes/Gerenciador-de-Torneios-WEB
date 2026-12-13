@@ -12,7 +12,8 @@ model Usuario {
   torneiosOffline TorneioOffline[]
   id                  String                @id @default(uuid())
   nome                String
-  email               String                @unique
+  username            String?               @unique
+  email               String?               @unique
   senha               String
   perfil              PerfilUsuario         @default(USUARIO)
   criadoEm            DateTime              @default(now())

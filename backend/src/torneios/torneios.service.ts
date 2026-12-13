@@ -120,14 +120,14 @@ export class TorneiosService {
 
     const organizadores = await this.prisma.organizadorTorneios.findMany({
       where: { torneioId },
-      include: { usuario: { select: { id: true, nome: true, email: true } } },
+      include: { usuario: { select: { id: true, nome: true, email: true, username:true } } },
     });
 
     return organizadores.map((o) => ({
       id: o.id,
       usuarioId: o.usuarioId,
       nome: o.usuario.nome,
-      email: o.usuario.email,
+      email: o.usuario.email, username:o.usuario.username,
     }));
   }
 
@@ -138,10 +138,10 @@ export class TorneiosService {
   ) {
     await this.verificarPermissaoTorneio(torneioId, user);
 
-    const usuario = await this.prisma.usuario.findUnique({ where: { email } });
+    const usuario = await this.prisma.usuario.findUnique({ where: email.includes("@")?{email:email.trim()}:{username:email.trim().toLowerCase()} });
     if (!usuario) {
       throw new NotFoundException(
-        'Nenhum usuário cadastrado foi encontrado com este e-mail',
+        'Nenhum usuário cadastrado foi encontrado com este usuário ou e-mail',
       );
     }
 

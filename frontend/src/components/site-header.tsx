@@ -1,6 +1,8 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { local } from "@/services/api/cliente";
-import { LogOut, RefreshCw } from "lucide-react";
+import { SyncButton } from "./SyncButton";
+import { AppSettings } from "./AppSettings";
+import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -21,7 +23,7 @@ export function SiteHeader() {
           <span className="grid h-9 w-9 place-items-center rounded-lg overflow-hidden">
             <img src="/volleyhub-icon.png" alt="Volleyhub" className="h-9 w-9 object-contain" />
           </span>
-          <span>
+          <span className={local ? "hidden min-[420px]:inline" : ""}>
             <span style={{ color: "var(--primary)" }}>Volley</span>
             <span style={{ color: "var(--accent)" }}>hub</span>
           </span>
@@ -51,18 +53,11 @@ export function SiteHeader() {
 
         {/* Ações */}
         <div className="flex items-center gap-1 sm:gap-2">
+          {local && <AppSettings />}
           <TrocaTema />
           {local && isAuthenticated ? (
             <>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Sincronizar"
-                title="Sincronizar"
-                onClick={() => window.dispatchEvent(new Event("sincronizar"))}
-              >
-                <RefreshCw className="h-4 w-4" />
-              </Button>
+              <SyncButton />
               <Button
                 variant="ghost"
                 size="icon"

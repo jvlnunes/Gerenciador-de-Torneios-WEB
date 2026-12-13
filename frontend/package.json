@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "dev:local": "vite --mode offline --host localhost",
     "build:local": "vite build --mode offline --outDir dist-local",
+    "android:preparar": "node scripts/preparar-apk.mjs",
     "android:sync": "npm run build:local && cap sync android",
     "test:local": "vitest run src/local"
   },

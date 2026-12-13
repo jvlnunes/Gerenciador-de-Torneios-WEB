@@ -17,7 +17,8 @@ import {
 export interface AuthUser {
     id: string;
     nome: string;
-    email: string;
+    email: string | null;
+    username?: string | null;
     perfil: PerfilUsuario;
 }
 
@@ -172,7 +173,8 @@ export interface OrganizadorTorneio {
     id: string;
     usuarioId: string;
     nome: string;
-    email: string;
+    email: string | null;
+    username?: string | null;
 }
 
 export interface ConfiguracaoRacha {

@@ -1,4 +1,4 @@
-import { json } from 'express';
+import { configurarJson } from './json';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
@@ -7,7 +7,7 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.use('/offline/torneios', json({ limit: '5mb' }));
+  configurarJson(app);
   const origins = process.env.CORS_ORIGIN?.split(',')
     .map((s) => s.trim())
     .filter(Boolean);

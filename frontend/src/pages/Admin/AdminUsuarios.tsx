@@ -18,7 +18,8 @@ import {
 interface UsuarioAdmin {
   id: string;
   nome: string;
-  email: string;
+  email: string|null;
+  username?:string|null;
   perfil: PerfilUsuario;
   criadoEm?: string;
 }
@@ -69,8 +70,8 @@ function ModalUsuario({
   const [error, setError] = useState<string | null>(null);
 
   const submit = async () => {
-    if (!nome.trim() || !email.trim()) {
-      setError("Nome e e-mail são obrigatórios");
+    if (!nome.trim()) {
+      setError("Informe o nome de usuário");
       return;
     }
     if (!isEdit && !senha.trim()) {
@@ -82,49 +83,10 @@ function ModalUsuario({
     setError(null);
 
     try {
-      let saved: UsuarioAdmin;
-
-      if (isEdit) {
-        // PUT /usuarios/:id
-        const res = await fetch(
-          `${(import.meta as any).env?.VITE_API_URL ?? "http://localhost:3000"}/usuarios/${usuario.id}`,
-          {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              ...(api as any).authHeader?.() ?? {},
-            },
-            body: JSON.stringify({
-              nome: nome.trim(),
-              email: email.trim(),
-              perfil,
-              ...(senha ? { senha } : {}),
-            }),
-          }
-        );
-        if (!res.ok) throw new Error(await res.text());
-        saved = await res.json();
-      } else {
-        // POST /auth/register (reutiliza endpoint) ou /usuarios
-        const res = await fetch(
-          `${(import.meta as any).env?.VITE_API_URL ?? "http://localhost:3000"}/usuarios`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              nome: nome.trim(),
-              email: email.trim(),
-              senha,
-              perfil,
-            }),
-          }
-        );
-        if (!res.ok) throw new Error(await res.text());
-        saved = await res.json();
-      }
-
+      const saved=await api.request<UsuarioAdmin>(isEdit?"/usuarios/"+usuario.id:"/usuarios",{
+        method:isEdit?"PUT":"POST",
+        body:JSON.stringify({nome:nome.trim(),...(!isEdit?{username:nome.trim()}:{}),email:email.trim()||null,perfil,...(senha?{senha}:{})})
+      })
       onSaved(saved);
     } catch (e) {
       setError((e as Error).message);
@@ -145,7 +107,7 @@ function ModalUsuario({
               {isEdit ? "Editar usuário" : "Novo usuário"}
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
-              {isEdit ? `Editando ${usuario.email}` : "Preencha os dados para criar a conta"}
+              {isEdit ? `Editando ${usuario.username || usuario.email || usuario.nome}` : "Preencha os dados para criar a conta"}
             </p>
           </div>
           <button
@@ -165,17 +127,17 @@ function ModalUsuario({
         <div className="space-y-4">
           {/* Nome */}
           <div className="space-y-1.5">
-            <Label className="text-sm font-semibold">Nome *</Label>
+            <Label className="text-sm font-semibold">{isEdit?"Nome *":"Nome de usuário *"}</Label>
             <Input
               value={nome}
               onChange={(e) => setNome(e.target.value)}
-              placeholder="Nome completo"
+              placeholder={isEdit?"Nome":"Nome de usuário"}
               className="h-11"
               autoFocus
             />
           </div>
 
-          {/* E-mail */}
+          {/* E-mail (opcional)/}
           <div className="space-y-1.5">
             <Label className="text-sm font-semibold">E-mail *</Label>
             <Input
@@ -489,7 +451,7 @@ function UserRow({
                 </span>
               )}
             </p>
-            <p className="text-xs text-muted-foreground truncate">{usuario.email}</p>
+            <p className="text-xs text-muted-foreground truncate">{usuario.username && "@"+usuario.username+" "}{usuario.email}</p>
           </div>
         </div>
       </td>
@@ -632,7 +594,7 @@ export default function AdminUsuarios() {
   const filtered = usuarios.filter((u) => {
     const matchSearch =
       u.nome.toLowerCase().includes(search.toLowerCase()) ||
-      u.email.toLowerCase().includes(search.toLowerCase());
+      (u.email??"").toLowerCase().includes(search.toLowerCase()) || (u.username??"").toLowerCase().includes(search.toLowerCase());
     const matchPerfil = filterPerfil === "TODOS" || u.perfil === filterPerfil;
     return matchSearch && matchPerfil;
   });

@@ -1,8 +1,9 @@
 import { sessao } from "./local/session";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { local } from "./services/api/cliente";
-import { toast, Toaster } from "sonner";
+import { SyncContext } from "./components/SyncButton";
+import { Toaster } from "sonner";
 import { BrowserRouter, HashRouter, Navigate, Routes, Route } from "react-router-dom";
 
 import LoginPage from "./pages/Login";
@@ -30,7 +31,13 @@ import { BotaoMaxTela } from "./components/BotaoMaxTela";
 import type { Conflito } from "./local/sync";
 import { ConfirmProvider, useConfirm } from "./components/ui/confirm-dialog";
 
-function SessaoLocal() {
+function SessaoLocal({
+  status,
+  recebido,
+}: {
+  status: (msg: string) => void;
+  recebido: () => void;
+}) {
   const [conflito, setConflito] = useState<Conflito>();
 
   const confirmar = useConfirm();
@@ -54,39 +61,16 @@ function SessaoLocal() {
   }
 
   useEffect(() => {
-    let manual = false;
-    const iniciar = () => {
-      manual = true;
-      toast.loading("Sincronizando…", { id: "sync" });
-    };
-    const terminar = (texto: string) => {
-      if (manual) {
-        manual = false;
-        toast(texto, { id: "sync", duration: 3500 });
-      }
-    };
-    window.addEventListener("sincronizar", iniciar);
     let parar: (() => void) | undefined;
     let ativo = true;
     void import("./local/sync").then((m) => {
-      if (ativo) {
-        parar = m.monitorar(terminar, setConflito, () =>
-          toast("Alterações recebidas", {
-            id: "recebido",
-            duration: Infinity,
-            action: { label: "Atualizar tela", onClick: () => location.reload() },
-          }),
-        );
-      }
+      if (ativo) parar = m.monitorar(status, setConflito, recebido);
     });
     return () => {
-      window.removeEventListener("sincronizar", iniciar);
-      toast.dismiss("sync");
-      toast.dismiss("recebido");
       ativo = false;
       parar?.();
     };
-  }, []);
+  }, [status, recebido]);
   return (
     <>
       {conflito && (
@@ -113,10 +97,17 @@ function SessaoLocal() {
   );
 }
 export default function App() {
+  const [status, setStatus] = useState("");
+  const [recebido, setRecebido] = useState(false);
+  const avisar = useCallback(() => setRecebido(true), []);
   const [usuario, setUsuario] = useState(() => (local ? sessao()?.user : null));
   useEffect(() => {
     if (!local) return;
-    const atualizar = () => setUsuario(sessao()?.user);
+    const atualizar = () => {
+      setUsuario(sessao()?.user);
+      setRecebido(false);
+      setStatus("");
+    };
     window.addEventListener("auth-change", atualizar);
     const troca = (e: StorageEvent) => {
       if (e.key === "volleyhub.offline.sessao") location.reload();
@@ -131,69 +122,73 @@ export default function App() {
   return (
     <ConfirmProvider>
       <Router>
-        <Toaster />
-        {!local && <BotaoMaxTela />}
-        {local && usuario && <SessaoLocal key={usuario.id} />}
-        {local && !usuario ? (
-          <Routes>
-            <Route path="/" element={<IndexPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="*" element={<Navigate to="/login" replace />} />
-          </Routes>
-        ) : (
-          <Routes>
-            {/* Rota Admin para gerencia de usuários */}
-            <Route
-              path="/admin/usuarios"
-              element={local ? <Navigate to="/torneios" replace /> : <AdminUsuarios />}
-            />
+        <SyncContext.Provider value={{ status, recebido }}>
+          <Toaster />
+          {!local && <BotaoMaxTela />}
+          {local && usuario && (
+            <SessaoLocal key={usuario.id} status={setStatus} recebido={avisar} />
+          )}
+          {local && !usuario ? (
+            <Routes>
+              <Route path="/" element={<IndexPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="*" element={<Navigate to="/login" replace />} />
+            </Routes>
+          ) : (
+            <Routes>
+              {/* Rota Admin para gerencia de usuários */}
+              <Route
+                path="/admin/usuarios"
+                element={local ? <Navigate to="/torneios" replace /> : <AdminUsuarios />}
+              />
 
-            {/* Rota raiz: landing page */}
-            <Route path="/" element={<IndexPage />} />
+              {/* Rota raiz: landing page */}
+              <Route path="/" element={<IndexPage />} />
 
-            {/* Auth */}
-            <Route
-              path="/login"
-              element={local ? <Navigate to="/torneios" replace /> : <LoginPage />}
-            />
+              {/* Auth */}
+              <Route
+                path="/login"
+                element={local ? <Navigate to="/torneios" replace /> : <LoginPage />}
+              />
 
-            {/* Páginas de gerenciamento geral */}
-            <Route path="/torneios" element={<TorneiosListPage />} />
-            <Route path="/torneios/novo" element={<CriarTorneioPage />} />
+              {/* Páginas de gerenciamento geral */}
+              <Route path="/torneios" element={<TorneiosListPage />} />
+              <Route path="/torneios/novo" element={<CriarTorneioPage />} />
 
-            {/* Partida ao vivo */}
-            <Route path="/partidas/:id" element={<PartidaLivePage />} />
+              {/* Partida ao vivo */}
+              <Route path="/partidas/:id" element={<PartidaLivePage />} />
 
-            {/* Layout interno do torneio */}
-            <Route path="/torneios/:torneioId" element={<TorneioLayout />}>
-              <Route index element={<TorneioOverview />} />
-              <Route path="fases" element={<TorneioFases />} />
-              <Route path="racha" element={<TorneioRacha />} />
-              <Route path="partidas" element={<TorneioPartidas />} />
-              <Route path="times" element={<TorneioTimes />} />
-              <Route path="classificacao" element={<TorneioClassificacao />} />
-              <Route path="estatisticas" element={<TorneioEstatisticas />} />
-              <Route path="configuracoes" element={<TorneioConfiguracoes />} />
-            </Route>
+              {/* Layout interno do torneio */}
+              <Route path="/torneios/:torneioId" element={<TorneioLayout />}>
+                <Route index element={<TorneioOverview />} />
+                <Route path="fases" element={<TorneioFases />} />
+                <Route path="racha" element={<TorneioRacha />} />
+                <Route path="partidas" element={<TorneioPartidas />} />
+                <Route path="times" element={<TorneioTimes />} />
+                <Route path="classificacao" element={<TorneioClassificacao />} />
+                <Route path="estatisticas" element={<TorneioEstatisticas />} />
+                <Route path="configuracoes" element={<TorneioConfiguracoes />} />
+              </Route>
 
-            {/* Página do time */}
-            <Route path="/torneios/:torneioId/times/:timeId" element={<TorneioTimeDetalhe />} />
+              {/* Página do time */}
+              <Route path="/torneios/:torneioId/times/:timeId" element={<TorneioTimeDetalhe />} />
 
-            {/* 404 */}
-            <Route
-              path="*"
-              element={
-                <div className="flex flex-col h-screen items-center justify-center text-center p-6">
-                  <h1 className="font-display text-4xl font-black text-foreground mb-2">404</h1>
-                  <p className="text-muted-foreground">Página não encontrada.</p>
-                  <a href="/" className="mt-4 text-primary font-bold hover:underline">
-                    Voltar ao Início
-                  </a>
-                </div>
-              }
-            />
-          </Routes>
-        )}
+              {/* 404 */}
+              <Route
+                path="*"
+                element={
+                  <div className="flex flex-col h-screen items-center justify-center text-center p-6">
+                    <h1 className="font-display text-4xl font-black text-foreground mb-2">404</h1>
+                    <p className="text-muted-foreground">Página não encontrada.</p>
+                    <a href="/" className="mt-4 text-primary font-bold hover:underline">
+                      Voltar ao Início
+                    </a>
+                  </div>
+                }
+              />
+            </Routes>
+          )}
+        </SyncContext.Provider>
       </Router>
     </ConfirmProvider>
   );

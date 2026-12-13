@@ -11,7 +11,8 @@ import { PerfilUsuario } from '@prisma/client';
 export interface AuthenticatedUser {
   id: string;
   nome: string;
-  email: string;
+  email: string | null;
+  username?: string | null;
   perfil: PerfilUsuario;
 }
 
@@ -41,6 +42,7 @@ export class JwtAuthGuard implements CanActivate {
         id: payload.id,
         nome: payload.nome,
         email: payload.email,
+        username: payload.username,
         perfil: payload.perfil,
       };
       return true;

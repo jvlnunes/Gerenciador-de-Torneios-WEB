@@ -102,13 +102,13 @@ export default function IndexPage() {
               </Button>
             </div>
             {import.meta.env.VITE_MODE!=="local" && <a
-              href="/downloads/VolleyHub-1.4.apk"
-              download="VolleyHub-1.4.apk"
+              href={"/downloads/VolleyHub-"+import.meta.env.VITE_ANDROID_VERSION+".apk"}
+              download
               className="mt-5 inline-flex flex-wrap items-center gap-2 py-2 text-sm text-white hover:underline"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <strong>Baixar para Android</strong>
-              <span className="text-xs text-white/75">APK de teste 1.4 · 27,2 MB</span>
+              <span className="text-xs text-white/75">APK de teste {import.meta.env.VITE_ANDROID_VERSION} · 27,2 MB</span>
             </a>}
           </div>
 

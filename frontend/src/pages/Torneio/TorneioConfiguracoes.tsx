@@ -365,7 +365,7 @@ function BlocoOrganizadores({
                       </span>
                     )}
                   </p>
-                  <p className="text-xs text-muted-foreground truncate">{org.email}</p>
+                  <p className="text-xs text-muted-foreground truncate">{org.email || org.username}</p>
                 </div>
                 {canManage && (
                   <button
@@ -389,11 +389,11 @@ function BlocoOrganizadores({
         <>
           <div className="flex items-center gap-2 pt-2 border-t border-border">
             <Input
-              type="email"
+              type="text"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleAdd()}
-              placeholder="email@exemplo.com"
+              placeholder="Nome de usuário ou e-mail"
               className="h-9 flex-1"
             />
             <Button size="sm" onClick={handleAdd} disabled={adding || !email.trim()} className="gap-1.5 shrink-0">
@@ -402,7 +402,7 @@ function BlocoOrganizadores({
             </Button>
           </div>
           <p className="text-xs text-muted-foreground mt-2">
-            O usuário precisa já estar cadastrado no sistema com este e-mail.
+            Informe o nome de usuário ou e-mail de uma conta existente.
           </p>
         </>
       )}

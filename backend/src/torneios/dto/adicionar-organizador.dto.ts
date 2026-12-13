@@ -1,8 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail } from 'class-validator';
+import { IsString, IsNotEmpty } from 'class-validator';
 
 export class AdicionarOrganizadorDto {
   @ApiProperty({ example: 'usuario@email.com' })
-  @IsEmail()
+  @IsString()
+  @IsNotEmpty()
   email!: string;
 }

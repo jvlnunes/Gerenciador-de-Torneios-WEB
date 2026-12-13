@@ -23,7 +23,9 @@ export class UsuariosController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @Get()
-  @ApiOperation({ summary: 'Lista todos os usuários cadastrados (apenas ADMIN)' })
+  @ApiOperation({
+    summary: 'Lista todos os usuários cadastrados (apenas ADMIN)',
+  })
   listar() {
     return this.usuariosService.listarTodos();
   }
@@ -32,18 +34,37 @@ export class UsuariosController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @Post()
-  @ApiOperation({ summary: 'Cria um usuário já com perfil definido (apenas ADMIN)' })
-  criar(@Body() dados: { nome: string; email: string; senha: string; perfil?: string }) {
+  @ApiOperation({
+    summary: 'Cria um usuário já com perfil definido (apenas ADMIN)',
+  })
+  criar(
+    @Body()
+    dados: {
+      nome: string;
+      username?: string;
+      email?: string | null;
+      senha: string;
+      perfil?: string;
+    },
+  ) {
     return this.usuariosService.criar(dados);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @Put(':id')
-  @ApiOperation({ summary: 'Atualiza dados/perfil de um usuário (apenas ADMIN)' })
+  @ApiOperation({
+    summary: 'Atualiza dados/perfil de um usuário (apenas ADMIN)',
+  })
   atualizar(
     @Param('id') id: string,
-    @Body() dados: { nome?: string; email?: string; senha?: string; perfil?: string },
+    @Body()
+    dados: {
+      nome?: string;
+      email?: string | null;
+      senha?: string;
+      perfil?: string;
+    },
   ) {
     return this.usuariosService.atualizar(id, dados);
   }
