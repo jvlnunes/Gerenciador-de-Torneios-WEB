@@ -9,6 +9,7 @@ datasource db {
 }
 
 model Usuario {
+  torneiosOffline TorneioOffline[]
   id                  String                @id @default(uuid())
   nome                String
   email               String                @unique
@@ -338,4 +339,16 @@ enum TipoCartao {
 enum TipoTorneio {
   NORMAL
   RACHA
+}
+
+model TorneioOffline {
+  origem String
+  torneioId String
+  usuarioId String?
+  usuario Usuario? @relation(fields:[usuarioId], references:[id], onDelete:Cascade)
+  revisao Int
+  dados Json?
+  atualizadoEm DateTime @default(now())
+  @@id([origem, torneioId])
+  @@index([usuarioId])
 }

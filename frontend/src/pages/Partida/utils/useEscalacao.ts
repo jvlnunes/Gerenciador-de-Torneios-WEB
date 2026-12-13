@@ -14,21 +14,7 @@ function encontrarFallbackDoTime(jogadores: JogadorPartida[], timeId: string) {
   return doTime.find((j) => j.titular) ?? doTime[0];
 }
 
-const INDICE_PARA_POSICAO: number[] = [5, 1, 6, 4, 3, 2];
-const POSICAO_PARA_INDICE: Record<number, number> = { 1: 1, 2: 5, 3: 4, 4: 3, 5: 0, 6: 2 };
-
-/** Aplica rotação física a uma lista indexada por indicePosicao (0-5) */
-function aplicarRotacao(idsTaticos: (string | null)[], rotacao: number) {
-  const idsNaQuadraFisica: (string | null)[] = new Array(6);
-
-  for (let indice = 0; indice < 6; indice++) {
-    const posicaoAtual = INDICE_PARA_POSICAO[indice];
-    const posicaoOrigem = ((posicaoAtual - 1 + rotacao) % 6) + 1;
-    idsNaQuadraFisica[indice] = idsTaticos[POSICAO_PARA_INDICE[posicaoOrigem]];
-  }
-
-  return idsNaQuadraFisica;
-}
+import { aplicarRotacao } from "../../../../../packages/domain"
 
 export function useEscalacao(partidaId: string | undefined, indiceSetAtual: number, timeCasaId?: string,) {
   // Controle de Modais

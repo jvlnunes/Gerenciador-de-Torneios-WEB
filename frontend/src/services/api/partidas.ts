@@ -9,6 +9,8 @@ import {
 } from "./interfaces";
 
 
+type EscalacaoEntrada = Omit<EscalacaoTimeApi, "id" | "partidaId" | "indiceSet">;
+
 export const partidasApi = {
     /* ── Partidas (Core) ────────────────────────────────────── */
 
@@ -110,7 +112,7 @@ export const partidasApi = {
      */
     salvarEscalacao: async (
         partidaId: string,
-        data: { indiceSet: number; escalacaoCasa: EscalacaoTimeApi; escalacaoVisitante: EscalacaoTimeApi }
+        data: { indiceSet: number; escalacaoCasa: EscalacaoEntrada; escalacaoVisitante: EscalacaoEntrada }
     ): Promise<void> => {
         return request<void>(`/partidas/${partidaId}/escalacao`, {
             method: "POST",

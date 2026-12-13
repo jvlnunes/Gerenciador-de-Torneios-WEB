@@ -1,3 +1,4 @@
+import { toast } from "sonner"
 import { useState } from "react";
 import type{ LadoPonto, TipoErro } from "@/services/api/types";
 import { JogadorPartida, Partida } from "@/services/api/interfaces";
@@ -29,7 +30,7 @@ export function ModalAcao({
       
       // Validação: O adversário estava sacando?
       if (ladoSaque !== ladoAdversario) {
-        alert("Ação inválida! O time adversário não está com o saque no momento.");
+        toast.error("Ação inválida! O time adversário não está com o saque no momento.");
         return; // Bloqueia a execução aqui!
       }
       

@@ -1,0 +1,41 @@
+# VolleyHub Local
+
+O build padrão usa a API existente. O modo offline carrega .env.offline com VITE_MODE=local. Os dados ficam separados por aplicativo ou origem do navegador. Escolha Entrar ou Continuar como visitante. O login inicial exige conexão. Os torneios anteriores ficam disponíveis no acesso de visitante.
+
+## Teste no Windows
+
+Na pasta frontend, com Node 22, execute npm ci --legacy-peer-deps se necessário. Use npm run dev:local e abra o endereço exibido. Mantenha a mesma porta para acessar o mesmo IndexedDB. O servidor Vite entrega a interface no navegador. O APK já contém esses arquivos.
+
+Execute npm run test:local para rodar os testes do domínio e da persistência com sql.js e IndexedDB simulado.
+
+## Gerar APK de teste
+
+Com JDK 21 e Android SDK 36 configurados em JAVA_HOME e ANDROID_HOME, execute em frontend no PowerShell.
+
+    npm run android:sync
+    Set-Location android
+    .\gradlew.bat assembleDebug
+
+O arquivo é app/build/outputs/apk/debug/app-debug.apk. A versão de teste usa com.volleyhub.local e a chave de depuração da máquina. Preserve os dados exportando antes de desinstalar ou limpar o armazenamento.
+
+## Roteiro em modo avião
+
+1. Crie um torneio normal com uma fase e dois times. Cadastre seis jogadores em cada time.
+2. Crie uma partida entre eles e inicie o aquecimento. Confirme os seis titulares por lado e o saque. Para trocar posições, toque no jogador e depois no destino.
+3. Registre pontos em ambos os lados e anule o último ponto. Feche e reabra o aplicativo e confira o placar.
+4. Termine os sets e confirme o encerramento. Confira o resultado na classificação.
+5. No torneio, use Exportar JSON. No Android, escolha onde salvar a cópia pelo menu de compartilhamento. O arquivo contém dados pessoais em texto simples.
+
+## Limites
+
+O Drizzle grava um documento JSON por torneio em SQLite. A implementação lê os documentos a cada operação e prioriza testes pequenos. O painel de fases e grupos mantém dados auxiliares em localStorage, incluídos na exportação. Sem importação, racha, download do servidor, publicação no portal ou distribuição de produção. Use as regras do torneio para a pontuação. Não há regras diferentes por fase no modo local.
+
+## Envio de torneios
+
+O app grava no SQLite primeiro. Envia uma cópia JSON por torneio (até 5 MB por requisição) ao abrir o acesso correspondente, após edições, ao recuperar a conexão ou foco e a cada minuto enquanto aberto. A exclusão deixa apenas a revisão no servidor. A opção Trocar acesso preserva a fila de cada perfil. Volte ao perfil com pendências para concluir. O visitante é compartilhado entre pessoas que usam a mesma instalação.
+
+No backend, revise as migrações pendentes com npx prisma migrate status antes de aplicar npx prisma migrate deploy no ambiente escolhido. Publique a API atualizada. Configure JWT_SECRET e, se usar CORS_ORIGIN, inclua https://localhost para Android e a origem exata do Vite. A tabela TorneioOffline separa as cópias de visitante e conta por origem. O portal não lista essas cópias.
+
+No navegador, o padrão é http://localhost:3000. O APK usa https://voleihub.duckdns.org. Para substituir apenas o destino Android inclua VITE_ANDROID_API_URL=https://seu-servidor em frontend/.env.offline.local e execute npm run android:sync antes de compilar o APK. No APK de teste sem URL, Configurar servidor permite fixar uma API HTTPS na instalação. Verifique a origem antes de informar dados. Para distribuição, fixe a URL no build. A sessão usa localStorage nesta versão de teste. Evite dados sensíveis e aparelhos compartilhados.
+
+Teste com dados fictícios. Crie um torneio offline, confira o envio pendente e retome a rede. Verifique na tabela TorneioOffline se há uma linha com usuarioId nulo para o visitante, edite o placar e confira se a revisão da mesma linha aumentou. A mensagem Em dia indica ausência de pendências locais.

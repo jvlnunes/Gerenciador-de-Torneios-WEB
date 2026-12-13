@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/ui/confirm-dialog"
 import type { Torneio } from "@/services/api/interfaces";
 import { Trophy, Plus, MapPin, Calendar, Lock, Eye } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -145,6 +146,7 @@ export default function TorneiosListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const confirm = useConfirm();
   const isGerente = user?.perfil === "GERENTE";
   const canCreate = user?.perfil === "ADMIN" || user?.perfil === "GERENTE";
 
@@ -164,7 +166,7 @@ export default function TorneiosListPage() {
 
   const remove = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (!confirm("Excluir este torneio?")) return;
+    if (!await confirm({title:"Excluir este torneio?",message:"Esta ação não pode ser desfeita.",variant:"destructive"})) return;
     await api.torneios.removerTorneio(id);
     load();
   };

@@ -9,7 +9,8 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: {
-    host: true, 
+    host: true,
+    fs: { allow: [__dirname, path.resolve(__dirname, "../packages/domain")] },
   },
   resolve: {
     alias: {

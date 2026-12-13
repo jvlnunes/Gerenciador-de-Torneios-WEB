@@ -1,3 +1,4 @@
+import { OfflineController } from './offline.controller';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -23,7 +24,7 @@ import { FasesTorneioModule } from './fases-torneio/fases-torneio.module';
     UsuariosModule,
     FasesTorneioModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, OfflineController],
   providers: [AppService],
 })
 export class AppModule {}

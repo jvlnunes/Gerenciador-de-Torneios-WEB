@@ -1,3 +1,4 @@
+import { pontosClassificacao } from "../../../../packages/domain"
 import { useEffect, useState, useMemo } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom";
 import  api from "@/services/api";
@@ -119,21 +120,9 @@ export default function TorneioOverview() {
         casa.jogos++;
         visit.jogos++;
 
-        if (p.setsCasa > p.setsVisitante) {
-          if (p.setsVisitante === 2) {
-            casa.pts += 2;
-            visit.pts += 1;
-          } else {
-            casa.pts += 3;
-          }
-        } else {
-          if (p.setsCasa === 2) {
-            visit.pts += 2;
-            casa.pts += 1;
-          } else {
-            visit.pts += 3;
-          }
-        }
+      const [pc,pv]=pontosClassificacao(p)
+      casa.pts+=pc
+      visit.pts+=pv
       });
 
     return times

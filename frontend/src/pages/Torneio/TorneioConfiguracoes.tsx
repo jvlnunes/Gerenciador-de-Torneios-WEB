@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/ui/confirm-dialog"
 import { useState, useEffect, useCallback, type FormEvent } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom";
 import  api from "@/services/api";
@@ -278,6 +279,7 @@ function BlocoOrganizadores({
   canManage: boolean;
   currentUserId?: string;
 }) {
+  const confirm = useConfirm();
   const [organizadores, setOrganizadores] = useState<OrganizadorTorneio[]>([]);
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
@@ -313,7 +315,7 @@ function BlocoOrganizadores({
   };
 
   const handleRemove = async (usuarioId: string) => {
-    if (!confirm("Remover este organizador do torneio?")) return;
+    if (!await confirm({title:"Remover este organizador do torneio?",message:"Esta ação não pode ser desfeita.",variant:"destructive"})) return;
     setRemovingId(usuarioId);
     setError(null);
     try {
@@ -652,11 +654,11 @@ export default function TorneioConfiguracoes() {
         {/* Fases */}
         <BlocoFases />
 
-        <BlocoOrganizadores 
+        {import.meta.env.VITE_MODE!=="local" && <BlocoOrganizadores
           torneioId={torneioId} 
           canManage={canManage} 
           currentUserId={user?.id} 
-        />
+        />}
 
         <BlocoMidia 
           torneio={torneio} 

@@ -1,4 +1,9 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { sessao, servidor } from "./local/session";
+import { useEffect, useState } from "react";
+import { sair } from "./local/session";
+import { local } from "./services/api/cliente";
+import { Toaster } from "sonner";
+import { BrowserRouter, HashRouter, Navigate, Routes, Route } from "react-router-dom";
 
 import LoginPage from "./pages/Login";
 import PartidaLivePage from "./pages/Partida/indexPartida";
@@ -24,20 +29,73 @@ import { BotaoMaxTela } from "./components/BotaoMaxTela";
 
 import { ConfirmProvider } from "./components/ui/confirm-dialog";
 
+function SessaoLocal() {
+  const [status, setStatus] = useState("Verificando envios");
+  useEffect(() => {
+    let parar: (() => void) | undefined;
+    let ativo = true;
+    void import("./local/sync").then((m) => {
+      if (ativo) parar = m.monitorar(setStatus);
+    });
+    return () => {
+      ativo = false;
+      parar?.();
+    };
+  }, []);
+  return (
+    <div className="flex justify-between items-center px-3 py-1 text-xs bg-muted">
+      <span>
+        {sessao()?.user.nome} · {servidor ? status : "Servidor não configurado"}
+      </span>
+      <button className="font-bold p-2" onClick={sair}>
+        Trocar acesso
+      </button>
+    </div>
+  );
+}
 export default function App() {
+  const [usuario, setUsuario] = useState(() => (local ? sessao()?.user : null));
+  useEffect(() => {
+    if (!local) return;
+    const atualizar = () => setUsuario(sessao()?.user);
+    window.addEventListener("auth-change", atualizar);
+    const troca = (e: StorageEvent) => {
+      if (e.key === "volleyhub.offline.sessao") location.reload();
+    };
+    window.addEventListener("storage", troca);
+    return () => {
+      window.removeEventListener("auth-change", atualizar);
+      window.removeEventListener("storage", troca);
+    };
+  }, []);
+  if (local && !usuario)
+    return (
+      <HashRouter>
+        <LoginPage />
+      </HashRouter>
+    );
+  const Router = local ? HashRouter : BrowserRouter;
   return (
     <ConfirmProvider>
-      <BrowserRouter>
-        <BotaoMaxTela />
+      <Router>
+        <Toaster />
+        {!local && <BotaoMaxTela />}
+        {local && <SessaoLocal />}
         <Routes>
           {/* Rota Admin para gerencia de usuários */}
-          <Route path="/admin/usuarios" element={<AdminUsuarios />} />
+          <Route
+            path="/admin/usuarios"
+            element={local ? <Navigate to="/torneios" replace /> : <AdminUsuarios />}
+          />
 
           {/* Rota raiz: landing page */}
-          <Route path="/" element={<IndexPage />} />
+          <Route path="/" element={local ? <Navigate to="/torneios" replace /> : <IndexPage />} />
 
           {/* Auth */}
-          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/login"
+            element={local ? <Navigate to="/torneios" replace /> : <LoginPage />}
+          />
 
           {/* Páginas de gerenciamento geral */}
           <Route path="/torneios" element={<TorneiosListPage />} />
@@ -75,8 +133,7 @@ export default function App() {
             }
           />
         </Routes>
-      </BrowserRouter>
-
+      </Router>
     </ConfirmProvider>
   );
 }

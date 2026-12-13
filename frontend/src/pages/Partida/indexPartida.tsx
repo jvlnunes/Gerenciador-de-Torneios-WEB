@@ -1,3 +1,4 @@
+import { toast } from "sonner"
 import { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
 
@@ -88,7 +89,7 @@ export default function PartidaLivePage() {
       await recarregarTudo();
     } catch (e) {
       console.error("Erro ao encerrar partida:", e);
-      alert((e as Error).message || "Erro ao encerrar a partida.");
+      toast.error((e as Error).message || "Erro ao encerrar a partida.");
     } finally {
       setModalEncerrarAberto(false);
     }
@@ -101,6 +102,11 @@ export default function PartidaLivePage() {
     obterQuadraAtual, obterSacadorInicial, recarregar,
   } = useEscalacao(partidaId, setAtivo, partida?.timeCasaId);
 
+  useEffect(() => {
+    if(import.meta.env.VITE_MODE!=="local" || partida?.status!=="AO_VIVO") return;
+    const ativo=import("@capacitor-community/keep-awake").then(({KeepAwake})=>KeepAwake.keepAwake().then(()=>KeepAwake)).catch(()=>null)
+    return ()=>{void ativo.then(plugin=>plugin?.allowSleep())}
+  },[partida?.status])
   useEffect(() => {
     if (timerOn) {
       timerRef.current = setInterval(() => setTimerSecs((s) => s + 1), 1000);
@@ -420,7 +426,7 @@ export default function PartidaLivePage() {
               abrirModalEscalacao();
             } catch (e) {
               console.error("Erro ao iniciar partida:", e);
-              alert((e as Error).message || "Erro ao iniciar a partida.");
+              toast.error((e as Error).message || "Erro ao iniciar a partida.");
             }
           }}
           onIniciarSet={() => abrirModalEscalacao()}

@@ -54,7 +54,7 @@ export function SiteHeader() {
         {/* Ações */}
         <div className="flex items-center gap-2">
           <TrocaTema />
-          {isAuthenticated ? (
+          {import.meta.env.VITE_MODE==="local" ? <span className="text-sm text-primary">Modo local</span> : isAuthenticated ? (
             <>
               <span className="hidden text-sm text-muted-foreground sm:inline">
                 Olá, <span className="font-semibold text-foreground">{user?.nome}</span>

@@ -1,3 +1,4 @@
+import { calcularRotacoes } from "../../../../../packages/domain"
 import type { Partida, JogadorPartida, EventoPartida } from "@/services/api/interfaces";
 import type { LadoPonto } from "@/services/api/types";
 import { jogadoresExpulsosNoSet, jogadoresDesqualificados, timeTemAmareloNoSet } from "./cartoes";
@@ -64,21 +65,7 @@ export function usePartidaCalculos({
     (e) => !(e.tipo === "CARTAO_ADVERSARIO" && e.tipoCartao === "AMARELO")
   );
 
-  let ladoSaque: LadoPonto = obterSacadorInicial(setAtivo);
-  if (eventosCronParaRotacao.length > 0) {
-    ladoSaque = eventosCronParaRotacao[eventosCronParaRotacao.length - 1].lado;
-  }
-
-  let rotCasa = 0, rotVisit = 0;
-  let ladoAnterior: LadoPonto = obterSacadorInicial(setAtivo);
-  for (const ev of eventosCronParaRotacao) {
-    if (ev.lado !== ladoAnterior) {
-      if (ev.lado === "CASA") rotCasa++;
-      else rotVisit++;
-    }
-    ladoAnterior = ev.lado;
-  }
-
+  const {ladoSaque,rotCasa,rotVisit}=calcularRotacoes(obterSacadorInicial(setAtivo),eventosCronParaRotacao)
   const jCasaQuadra = obterQuadraAtual(partida.timeCasaId, setAtivo, jogadores, rotCasa);
   const jVisQuadra = obterQuadraAtual(partida.timeVisitanteId, setAtivo, jogadores, rotVisit);
   const sacadorAtual: LadoPonto = ladoSaque;

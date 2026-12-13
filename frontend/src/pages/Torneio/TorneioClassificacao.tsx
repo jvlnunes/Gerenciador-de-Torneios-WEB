@@ -1,3 +1,4 @@
+import { pontosClassificacao } from "../../../../packages/domain"
 import type { Torneio, Time, Partida } from "@/services/api/interfaces";
 import { Loader2, Award, Minus, Trophy, BarChart3 } from "lucide-react";
 import { useOutletContext, useNavigate } from "react-router-dom";
@@ -59,29 +60,10 @@ function buildStandings(times: Time[], partidas: Partida[]): StandingRow[] {
       visit.jogos++;
 
       const casaGanhou = p.setsCasa > p.setsVisitante;
-      if (casaGanhou) {
-        casa.vitorias++;
-        visit.derrotas++;
-        if (p.setsVisitante == 2) {
-          visit.pts += 1;
-          casa.pts += 2;
-        }
-        else {
-          visit.pts += 0;
-          casa.pts += 3;
-        }
-      } else {
-        visit.vitorias++;
-        casa.derrotas++;
-        if (p.setsCasa == 2) {
-          casa.pts += 1;
-          visit.pts += 2;
-        }
-        else {
-          casa.pts += 0;
-          visit.pts += 3;
-        }
-      }
+      const [pc,pv]=pontosClassificacao(p)
+      casa.pts+=pc
+      visit.pts+=pv
+      if(casaGanhou){casa.vitorias++;visit.derrotas++}else{visit.vitorias++;casa.derrotas++}
 
       casa.setsPro += p.setsCasa;
       casa.setsContra += p.setsVisitante;

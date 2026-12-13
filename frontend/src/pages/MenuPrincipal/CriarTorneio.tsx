@@ -185,7 +185,7 @@ function StepTipoTorneio({
 
         <button
           type="button"
-          onClick={() => onSelect("RACHA")}
+          hidden={import.meta.env.VITE_MODE==="local"} onClick={() => onSelect("RACHA")}
           className={cn(
             "text-left rounded-2xl border-2 p-6 transition-all",
             value === "RACHA"
@@ -944,14 +944,14 @@ export default function CriarTorneioPage() {
         for (let i = 0; i < phases.length; i++) {
           const phase = phases[i];
           try {
-            const fase = await api.fases.criarFase(torneio.id, {
+            await api.fases.criarFase(torneio.id, {
               tipo: FORMATO_BACKEND[phase.format],
               nome: phase.name || undefined,
               ordem: i + 1,
             });
 
-            if (phase.regrasPersonalizadas) {
-              await api.fases.atualizarRegras(fase.id, phase.regras);
+            if (phase.regrasPersonalizadas && phases.length === 1) {
+              await api.torneios.atualizarRegras(torneio.id, phase.regras);
             }
           } catch (e) {
             console.error(`Falha ao criar fase "${phase.name}":`, e);

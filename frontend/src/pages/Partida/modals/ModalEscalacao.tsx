@@ -57,6 +57,7 @@ function Slot({
   isCasa,
   label,
   onDragStart,
+  onTap,
   onDrop,
 }: {
   indicePosicao: IndicePosicao;
@@ -64,6 +65,7 @@ function Slot({
   isCasa: boolean;
   label: string;
   onDragStart: () => void;
+  onTap: () => void;
   onDrop: () => void;
 }) {
   const [over, setOver] = useState(false);
@@ -77,6 +79,7 @@ function Slot({
         over && "bg-white/30 ring-2 ring-white scale-105",
         !jogador && "border border-dashed border-white/20 m-0.5"
       )}
+      onClick={onTap}
       onDragOver={(e) => { e.preventDefault(); setOver(true); }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); onDrop(); }}
@@ -127,6 +130,7 @@ function MeiaQuadra({
   titulo: string;
   onChange: (next: EscalacaoTime) => void;
 }) {
+  const [selecionado, selecionar] = useState<string | null>(null);
   const drag = useRef<{ from: IndicePosicao | "banco"; jogadorId: string } | null>(null);
   const [overBanco, setOverBanco] = useState(false);
   const corText = isCasa ? "text-emerald-700" : "text-orange-700";
@@ -243,6 +247,11 @@ function MeiaQuadra({
               isCasa={isCasa}
               label={labelMap[indice] ?? ""}
               onDragStart={() => { drag.current = { from: indice, jogadorId: getJogador(indice)?.jogadorId ?? "" }; }}
+              onTap={() => {
+                if(selecionado){handleDropSlot(indice); selecionar(null);return}
+                const jogadorId=getJogador(indice)?.jogadorId
+                if(jogadorId){drag.current={from:indice,jogadorId};selecionar(jogadorId)}
+              }}
               onDrop={() => handleDropSlot(indice)}
             />
           ))}
@@ -257,10 +266,11 @@ function MeiaQuadra({
         )}
         onDragOver={(e) => { e.preventDefault(); setOverBanco(true); }}
         onDragLeave={() => setOverBanco(false)}
+        onClick={()=>{handleDropBanco(); selecionar(null)}}
         onDrop={(e) => { e.preventDefault(); handleDropBanco(); }}
       >
         <p className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
-          Banco ({esc.banco.length}) — arraste aqui para reservar
+          Banco ({esc.banco.length}) — {selecionado ? "Toque na posição ou no banco" : "Toque no jogador e depois na posição"}
         </p>
         <div className="flex flex-wrap gap-1">
           {esc.banco.map(id => {
@@ -270,6 +280,7 @@ function MeiaQuadra({
               <div
                 key={id}
                 draggable
+                onClick={e=>{e.stopPropagation(); drag.current={from:"banco",jogadorId:id}; selecionar(id)}}
                 onDragStart={() => { drag.current = { from: "banco", jogadorId: id }; }}
                 className="flex items-center gap-1 bg-card border border-border rounded px-1.5 py-0.5 cursor-grab active:cursor-grabbing text-[10px] font-semibold text-foreground"
               >
@@ -293,6 +304,7 @@ function MeiaQuadra({
               <div
                 key={j.jogadorId}
                 draggable
+                onClick={e=>{e.stopPropagation(); drag.current={from:"banco",jogadorId:j.jogadorId}; selecionar(j.jogadorId)}}
                 onDragStart={() => { drag.current = { from: "banco", jogadorId: j.jogadorId }; }}
                 className="flex items-center gap-1 bg-white border border-amber-200 rounded px-1.5 py-0.5 cursor-grab active:cursor-grabbing text-[10px] font-semibold text-amber-800"
               >
@@ -370,7 +382,7 @@ export function ModalEscalacao({
               Escalação — Set {indiceSet + 1}
             </h2>
             <p className="text-xs text-muted-foreground">
-              Arraste as fichas para posicionar os jogadores · <span className="text-yellow-600 font-semibold">1●</span> = sacador
+              Toque no jogador e depois na posição · <span className="text-yellow-600 font-semibold">1●</span> = sacador
             </p>
           </div>
         </div>
@@ -415,7 +427,7 @@ export function ModalEscalacao({
         </div>
 
         {/* Quadras lado a lado — idênticas ao visual da partida ao vivo */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <MeiaQuadra
             esc={escCasa}
             jogadores={jCasa}

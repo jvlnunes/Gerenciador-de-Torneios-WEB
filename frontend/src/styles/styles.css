@@ -30,8 +30,8 @@
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
-  --font-display: "Oswald", "Inter", sans-serif;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Oswald Variable", "Inter Variable", sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
 }
 
 /* ── Design tokens ── */

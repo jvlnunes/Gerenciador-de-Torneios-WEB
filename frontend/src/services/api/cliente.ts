@@ -1,8 +1,10 @@
+import { sessao, iniciar, sair, servidor } from "../../local/session"
 import { AuthUser } from "./interfaces";
 
 export const API_URL = (import.meta.env.VITE_API_URL as string) || "http://localhost:3000";
 // export const API_URL = (import.meta.env.VITE_API_URL as string) || "http://192.168.18.5:3000";
 
+export const local = import.meta.env.VITE_MODE === "local";
 const TOKEN_KEY = "vb_token";
 const USER_KEY = "vb_user";
 
@@ -30,9 +32,10 @@ const ls = {
 
 /* ── Gestão de Sessão e Estado de Autenticação ─────────────────── */
 export const auth = {
-    getToken: () => ls.get(TOKEN_KEY),
+    getToken: () => local ? null : ls.get(TOKEN_KEY),
 
     getUser: (): AuthUser | null => {
+        if(local) { const user=sessao()?.user; return user ? {...user,perfil:"GERENTE"} : null; }
         try {
             return JSON.parse(ls.get(USER_KEY) ?? "null");
         } catch {
@@ -41,12 +44,14 @@ export const auth = {
     },
 
     setSession: (token: string, user: AuthUser) => {
+        if(local) return iniciar(user,token);
         ls.set(TOKEN_KEY, token);
         ls.set(USER_KEY, JSON.stringify(user));
         if (isBrowser) window.dispatchEvent(new Event("auth-change"));
     },
 
     clear: () => {
+        if(local) return sair();
         ls.del(TOKEN_KEY);
         ls.del(USER_KEY);
         if (isBrowser) window.dispatchEvent(new Event("auth-change"));
@@ -55,9 +60,11 @@ export const auth = {
 
 /* ── Intercetor HTTP Genérico (Request Helper) ────────────────── */
 export async function request<T>(path: string, opts: RequestInit = {}): Promise<T> {
+    if (local && !path.startsWith("/auth/")) return (await import("../../local/repo")).localRequest<T>(path, opts);
+    if(local && !servidor) throw Error("Servidor ainda não configurado. Use o modo visitante.");
     const token = auth.getToken();
 
-    const res = await fetch(`${API_URL}${path}`, {
+    const res = await fetch(`${local?servidor:API_URL}${path}`, {
         ...opts,
         headers: {
             "Content-Type": "application/json",

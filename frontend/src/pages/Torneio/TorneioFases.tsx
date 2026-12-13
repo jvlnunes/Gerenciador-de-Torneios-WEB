@@ -49,6 +49,7 @@ function loadFases(torneioId: string): Fase[] {
 
 function saveFases(torneioId: string, fases: Fase[]) {
   localStorage.setItem(FASE_KEY(torneioId), JSON.stringify(fases));
+  if(import.meta.env.VITE_MODE==="local") window.dispatchEvent(new CustomEvent("painel-alterado",{detail:torneioId}));
 }
 
 const GRUPOS_KEY = (torneioId: string, faseId: string) =>
@@ -64,6 +65,7 @@ function loadGrupos(torneioId: string, faseId: string): GrupoConfig[] {
 
 function saveGrupos(torneioId: string, faseId: string, grupos: GrupoConfig[]) {
   localStorage.setItem(GRUPOS_KEY(torneioId, faseId), JSON.stringify(grupos));
+  if(import.meta.env.VITE_MODE==="local") window.dispatchEvent(new CustomEvent("painel-alterado",{detail:torneioId}));
 }
 
 // ── Modal criar fase ─────────────────────────────────────────────

@@ -1,3 +1,4 @@
+import { toast } from "sonner"
 import type { Time, Jogador, Torneio } from "@/services/api/interfaces"
 import { useEffect, useState, useCallback, useRef } from "react"
 import { useParams, useNavigate, Link } from "react-router-dom"
@@ -98,6 +99,7 @@ function QuadraFormacao({
               )}
               onDragOver={(e) => { e.preventDefault(); setOverSlot(indice) }}
               onDragLeave={() => setOverSlot(null)}
+              onClick={() => { if (dragging) onDropOnSlot(indice); else if (jogador) onDragStartSlot(indice, jogador.id) }}
               onDrop={(e) => {
                 e.preventDefault()
                 setOverSlot(null)
@@ -138,7 +140,7 @@ function QuadraFormacao({
 
               {titulares.some((t) => t.indicePosicao === indice) && (
                 <button
-                  onClick={() => onSendToBench(indice)}
+                  onClick={e => { e.stopPropagation(); onSendToBench(indice) }}
                   className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/40 text-white/70 hover:bg-red-500 hover:text-white flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity text-[10px] leading-none"
                   title="Remover para banco"
                 >
@@ -199,6 +201,7 @@ function PlayerRow({
     <div
       draggable={draggable}
       onDragStart={onDragStart}
+      onClick={e=>{ if(draggable && !(e.target as HTMLElement).closest("button,input")) onDragStart?.() }}
       className={cn(
         "flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-all group",
         isTitular ? "border-primary/25 bg-primary/[0.04]" : "border-border bg-card hover:bg-muted/20",
@@ -274,7 +277,7 @@ function PlayerRow({
       </div>
 
       {canManage && (
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
           <button
             onClick={onToggleTitular}
             title={isTitular ? "Mover para banco" : "Colocar em quadra"}
@@ -495,7 +498,7 @@ function TabElencoFormacao({ time, canManage }: { time: Time; canManage: boolean
       if (slot !== undefined) sendToBench(slot)
     } else {
       if (titularesQuadra.length >= 6) {
-        alert("Máximo de 6 titulares. Remova um da quadra antes.")
+        toast.error("Máximo de 6 titulares. Remova um da quadra antes.")
         return
       }
       const slots = [0, 1, 2, 3, 4, 5] as IndicePosicao[]
@@ -520,7 +523,7 @@ function TabElencoFormacao({ time, canManage }: { time: Time; canManage: boolean
       )
       setPlayers(atualizados)
     } catch (e) {
-      alert("Erro ao salvar formação: " + (e as Error).message)
+      toast.error("Erro ao salvar formação: " + (e as Error).message)
     } finally {
       setSaving(false)
     }
