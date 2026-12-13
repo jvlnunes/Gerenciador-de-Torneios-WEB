@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { OfflineController } from './offline.controller';
 import { PrismaService } from './prisma/prisma.service';
@@ -35,6 +35,43 @@ describe('Torneio offline', () => {
   afterAll(async () => {
     await app.close();
   });
+  beforeEach(() => query.mockClear());
+  it('não expõe cópias sem login', async () => {
+    await request(app.getHttpServer()).get(base).expect(401);
+    expect(query).not.toHaveBeenCalled();
+  });
+  it.each(['ADMIN', 'GERENTE', 'USUARIO'])(
+    'filtra no banco pelo perfil %s e limita o conteúdo',
+    async (perfil) => {
+      const jwt = app.get(JwtService).sign({ id: 'u1', perfil });
+      query.mockResolvedValueOnce([
+        {
+          nome: 'Copa teste',
+          revisao: 26,
+          partidas: [
+            { nomeTimeCasa: 'Azul', setAtualCasa: 4, jogadores: ['privado'] },
+          ],
+        },
+      ]);
+      const resposta = await request(app.getHttpServer())
+        .get(base + '?pagina=2')
+        .set('Authorization', 'Bearer ' + jwt)
+        .expect(200);
+      expect(query.mock.calls[0].slice(1)).toEqual([
+        perfil === 'ADMIN',
+        'u1',
+        20,
+      ]);
+      expect(query.mock.calls[0][0].join('?')).toContain(
+        '"dados" IS NOT NULL AND (? OR "usuarioId" = ?)',
+      );
+      expect(resposta.body.itens[0].partidas[0]).toMatchObject({
+        casa: 'Azul',
+        pontosCasa: 4,
+      });
+      expect(resposta.text).not.toContain('privado');
+    },
+  );
   it('exige credencial e separa os dois acessos', async () => {
     await request(app.getHttpServer()).put(path).send(dados).expect(401);
     await request(app.getHttpServer())

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/services/utils";
 
 import api from "@/services/api";
+import { TorneiosEnviados } from "./TorneiosEnviados";
 
 const statusColor: Record<string, string> = {
   RASCUNHO: "bg-muted text-muted-foreground",
@@ -196,6 +197,7 @@ export default function TorneiosListPage() {
           )}
         </div>
 
+        {user && import.meta.env.VITE_MODE !== "local" && <TorneiosEnviados key={user.id} />}
         {error && (
           <div className="mt-6 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
             {error}
@@ -209,7 +211,7 @@ export default function TorneiosListPage() {
         ) : list.length === 0 ? (
           <div className="mt-16 rounded-2xl border-2 border-dashed border-border py-20 text-center">
             <Trophy className="mx-auto h-12 w-12 text-muted-foreground/40" />
-            <h2 className="mt-4 font-display text-2xl font-bold text-foreground">Nenhum torneio ainda</h2>
+            <h2 className="mt-4 font-display text-2xl font-bold text-foreground">{import.meta.env.VITE_MODE === "local" ? "Nenhum torneio ainda" : "Nenhum torneio criado na web"}</h2>
             <p className="mt-2 text-muted-foreground">Crie o primeiro torneio para começar.</p>
             {canCreate ? (
               <Button className="mt-6" asChild>
