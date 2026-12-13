@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import { local } from "@/services/api/cliente";
+import { LogOut, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -12,7 +13,6 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
-
         {/* Logo */}
         <Link
           to="/"
@@ -46,15 +46,37 @@ export function SiteHeader() {
           >
             Torneios
           </NavLink>
-          {user?.perfil === "ADMIN" && (
-            <NavLink to="/admin/usuarios">Usuários</NavLink>
-          )}
+          {user?.perfil === "ADMIN" && <NavLink to="/admin/usuarios">Usuários</NavLink>}
         </nav>
 
         {/* Ações */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <TrocaTema />
-          {import.meta.env.VITE_MODE==="local" ? <span className="text-sm text-primary">Modo local</span> : isAuthenticated ? (
+          {local && isAuthenticated ? (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Sincronizar"
+                title="Sincronizar"
+                onClick={() => window.dispatchEvent(new Event("sincronizar"))}
+              >
+                <RefreshCw className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Trocar acesso"
+                title="Trocar acesso"
+                onClick={() => {
+                  logout();
+                  navigate("/login", { replace: true });
+                }}
+              >
+                <LogOut className="h-4 w-4" />
+              </Button>
+            </>
+          ) : isAuthenticated ? (
             <>
               <span className="hidden text-sm text-muted-foreground sm:inline">
                 Olá, <span className="font-semibold text-foreground">{user?.nome}</span>
@@ -78,9 +100,11 @@ export function SiteHeader() {
               <Button variant="ghost" size="sm" asChild>
                 <Link to="/login">Entrar</Link>
               </Button>
-              <Button size="sm" asChild>
-                <Link to="/login">Começar</Link>
-              </Button>
+              {!local && (
+                <Button size="sm" asChild>
+                  <Link to="/login">Começar</Link>
+                </Button>
+              )}
             </>
           )}
         </div>

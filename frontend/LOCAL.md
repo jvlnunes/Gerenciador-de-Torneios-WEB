@@ -20,7 +20,7 @@ O arquivo é app/build/outputs/apk/debug/app-debug.apk. A versão de teste usa c
 
 ## Roteiro em modo avião
 
-1. Crie um torneio normal com uma fase e dois times. Cadastre seis jogadores em cada time.
+1. Na página inicial, toque em Entrar e em Continuar como convidado. Crie um torneio normal com uma fase e dois times. Cadastre seis jogadores em cada time.
 2. Crie uma partida entre eles e inicie o aquecimento. Confirme os seis titulares por lado e o saque. Para trocar posições, toque no jogador e depois no destino.
 3. Registre pontos em ambos os lados e anule o último ponto. Feche e reabra o aplicativo e confira o placar.
 4. Termine os sets e confirme o encerramento. Confira o resultado na classificação.
@@ -36,14 +36,14 @@ O app grava no SQLite primeiro. Envia uma cópia JSON por torneio (até 5 MB por
 
 No backend, revise as migrações pendentes com npx prisma migrate status antes de aplicar npx prisma migrate deploy no ambiente escolhido. Publique a API atualizada. Configure JWT_SECRET e, se usar CORS_ORIGIN, inclua https://localhost para Android e a origem exata do Vite. A tabela TorneioOffline separa as cópias de visitante e conta por origem. A web mostra os torneios vinculados na lista normal do titular e do administrador. Apenas o administrador acessa a aba Torneios sem vinculação.
 
-No navegador, o padrão é http://localhost:3000. O APK usa https://voleihub.duckdns.org. Para substituir apenas o destino Android inclua VITE_ANDROID_API_URL=https://seu-servidor em frontend/.env.offline.local e execute npm run android:sync antes de compilar o APK. No APK de teste sem URL, Configurar servidor permite fixar uma API HTTPS na instalação. Verifique a origem antes de informar dados. Para distribuição, fixe a URL no build. A sessão usa localStorage nesta versão de teste. Evite dados sensíveis e aparelhos compartilhados.
+No navegador, o padrão é http://localhost:3000. O APK usa https://voleihub.duckdns.org. Para substituir apenas o destino Android inclua VITE_ANDROID_API_URL=https://seu-servidor em frontend/.env.offline.local e execute npm run android:sync antes de compilar o APK. A URL do servidor é definida no build. A sessão usa localStorage nesta versão de teste. Evite dados sensíveis e aparelhos compartilhados.
 
 Teste com dados fictícios. Crie um torneio offline, confira o envio pendente e retome a rede. Verifique na tabela TorneioOffline se há uma linha com usuarioId nulo para o visitante, edite o placar e confira se a revisão da mesma linha aumentou. A mensagem Em dia indica ausência de pendências locais.
 
-## Atualização 1.3
+## Atualização 1.4
 
 Antes de editar pela web, exporte um JSON e confirme que o tablet está em dia. Aplique a migração 20261213010000_edicao_web e publique a API. Atualize o APK sobre a instalação anterior, mantendo a assinatura e os dados. Não desinstale o aplicativo. A versão 1.2 não recebe edições da web e seus envios ficam bloqueados após uma edição pelo portal.
 
-Para testar, abra a Copa teste em Torneios sem vinculação como administrador, altere o nome de um time, toque em Sincronizar no tablet e em Ver alterações recebidas. Confira o nome, faça uma alteração no tablet e recarregue a página web após o envio.
+Para testar, abra a Copa teste em Torneios sem vinculação como administrador, altere o nome de um time, toque no ícone Sincronizar ao lado do seletor de tema no tablet e em Atualizar tela. Confira o nome, faça uma alteração no tablet e recarregue a página web após o envio.
 
 Cada instalação consulta os torneios que já existem no seu SQLite. Os torneios criados originalmente no portal continuam no fluxo web. As alterações feitas com conexão são gravadas com verificação de revisão. Em caso de edições concorrentes, recarregue a web se ela rejeitar uma alteração. No aplicativo, escolha qual torneio inteiro preservar. Os dados das duas versões não são mesclados. Exporte a cópia local antes de resolver um conflito. A exclusão também é propagada.

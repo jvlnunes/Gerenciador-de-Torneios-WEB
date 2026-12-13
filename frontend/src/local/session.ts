@@ -47,6 +47,5 @@ export function visitante() {
 }
 export function sair() {
   localStorage.removeItem(chave);
-  location.hash = "/login";
-  location.reload();
+  window.dispatchEvent(new Event("auth-change"));
 }

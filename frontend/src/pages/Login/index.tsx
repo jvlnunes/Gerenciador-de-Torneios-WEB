@@ -1,15 +1,14 @@
-import { visitante, servidor, configurarServidor } from "../../local/session";
+import { visitante } from "../../local/session";
 import { local } from "../../services/api/cliente";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useState, type FormEvent } from "react";
-import { Trophy } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import api from "@/services/api";
 
 export default function LoginPage() {
-  const [url, setUrl] = useState("");
   const navigate = useNavigate();
   // Usamos useSearchParams do react-router-dom para pegar parâmetros da URL
   const [searchParams] = useSearchParams();
@@ -47,7 +46,7 @@ export default function LoginPage() {
       >
         <div className="flex items-center gap-2 font-display text-2xl font-bold">
           <span className="grid h-10 w-10 place-items-center rounded-lg bg-white/15 backdrop-blur">
-            <Trophy className="h-5 w-5" />
+            <img src="/volleyhub-icon.png" alt="" className="h-10 w-10 rounded-lg" />
           </span>
           VolleyHub
         </div>
@@ -74,57 +73,6 @@ export default function LoginPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             {mode === "login" ? "Acesse para gerenciar torneios." : "Cadastre-se para participar."}
           </p>
-          {local && (
-            <div className="mt-5 rounded-xl border p-4 space-y-3">
-              <p className="text-sm">
-                Com ou sem conta, os torneios e dados dos jogadores serão enviados ao servidor
-                quando houver conexão. Como visitante, seus torneios ficam vinculados a esta
-                instalação, inclusive os já salvos no modo local.
-              </p>
-              {!servidor && (
-                <details>
-                  <summary className="text-sm font-semibold">Configurar servidor</summary>
-                  <p className="text-sm my-2">
-                    Enquanto não houver servidor, os envios ficam pendentes. Use apenas a API
-                    oficial da sua organização. O endereço ficará fixo nesta instalação e receberá
-                    as credenciais de login e os dados dos torneios.
-                  </p>
-                  <Input
-                    type="url"
-                    aria-label="URL HTTPS da API"
-                    placeholder="https://..."
-                    value={url}
-                    onChange={(e) => setUrl(e.target.value)}
-                  />
-                  <Button
-                    type="button"
-                    className="mt-2"
-                    disabled={!url}
-                    onClick={() => {
-                      try {
-                        configurarServidor(url);
-                      } catch {
-                        setError("Informe uma URL HTTPS válida da API.");
-                      }
-                    }}
-                  >
-                    Confiar e salvar endereço
-                  </Button>
-                </details>
-              )}
-              <Button
-                className="w-full"
-                variant="outline"
-                disabled={loading}
-                onClick={() => {
-                  visitante();
-                  navigate("/torneios", { replace: true });
-                }}
-              >
-                Continuar como visitante
-              </Button>
-            </div>
-          )}
           <form onSubmit={submit} className="mt-6 grid gap-4">
             {mode === "register" && (
               <div className="grid gap-2">
@@ -161,6 +109,20 @@ export default function LoginPage() {
               {loading ? "Aguarde…" : mode === "login" ? "Entrar" : "Criar conta"}
             </Button>
           </form>
+          {local && mode === "login" && (
+            <Button
+              className="mt-3 w-full"
+              size="lg"
+              variant="outline"
+              disabled={loading}
+              onClick={() => {
+                visitante();
+                navigate("/torneios", { replace: true });
+              }}
+            >
+              Continuar como convidado
+            </Button>
+          )}
           <button
             type="button"
             onClick={() => setMode(mode === "login" ? "register" : "login")}

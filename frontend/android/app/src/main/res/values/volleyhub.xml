@@ -1,0 +1,4 @@
+<resources>
+    <item type="mipmap" name="volleyhub">@drawable/volleyhub</item>
+    <color name="volleyhub_background">#ECEDF0</color>
+</resources>

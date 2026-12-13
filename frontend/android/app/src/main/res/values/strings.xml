@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">VolleyHub Local</string>
-    <string name="title_activity_main">VolleyHub Local</string>
+    <string name="app_name">VolleyHub</string>
+    <string name="title_activity_main">VolleyHub</string>
     <string name="package_name">com.volleyhub.local</string>
     <string name="custom_url_scheme">com.volleyhub.local</string>
 </resources>

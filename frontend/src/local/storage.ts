@@ -36,12 +36,22 @@ const tabela = sqliteTable("torneios", {
   dados: text({ mode: "json" }).$type<Documento>().notNull(),
 });
 const ddl = "CREATE TABLE IF NOT EXISTS torneios(id TEXT PRIMARY KEY,dados TEXT NOT NULL)";
+import type { SQLiteConnection, SQLiteDBConnection } from "@capacitor-community/sqlite";
+let conexoes: SQLiteConnection | undefined;
+export async function abrirNativo(sqlite: SQLiteConnection): Promise<SQLiteDBConnection> {
+  // A WebView pode ter sido recarregada enquanto o plugin nativo manteve o banco aberto.
+  await sqlite.checkConnectionsConsistency();
+  const existe = await sqlite.isConnection("volleyhub", false);
+  const db = existe.result
+    ? await sqlite.retrieveConnection("volleyhub", false)
+    : await sqlite.createConnection("volleyhub", false, "no-encryption", 1, false);
+  if (!(await db.isDBOpen()).result) await db.open();
+  return db;
+}
 async function abrir() {
   if (Capacitor.isNativePlatform()) {
     const { SQLiteConnection, CapacitorSQLite } = await import("@capacitor-community/sqlite");
-    const sqlite = new SQLiteConnection(CapacitorSQLite);
-    const db = await sqlite.createConnection("volleyhub", false, "no-encryption", 1, false);
-    await db.open();
+    const db = await abrirNativo((conexoes ??= new SQLiteConnection(CapacitorSQLite)));
     await db.execute(ddl);
     return drizzle(async (sql, args, method) => {
       if (method === "run") {
@@ -105,7 +115,10 @@ export function transacao<T>(
   avisar = false,
 ) {
   async function executar() {
-    const db = await (banco ??= abrir());
+    const db = await (banco ??= abrir().catch((erro) => {
+      banco = undefined;
+      throw erro;
+    }));
     const docs = (await db.select().from(tabela)).map((row) => row.dados);
     const { result, salvar, excluir } = fn(docs);
     if (excluir) await db.delete(tabela).where(eq(tabela.id, excluir));

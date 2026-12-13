@@ -1,6 +1,6 @@
 {
   "appId": "com.volleyhub.local",
-  "appName": "VolleyHub Local",
+  "appName": "VolleyHub",
   "webDir": "dist-local",
   "android": {
     "adjustMarginsForEdgeToEdge": "auto"

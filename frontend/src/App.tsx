@@ -1,8 +1,8 @@
-import { sessao, servidor } from "./local/session";
+import { sessao } from "./local/session";
 import { useEffect, useState } from "react";
-import { sair } from "./local/session";
+
 import { local } from "./services/api/cliente";
-import { Toaster } from "sonner";
+import { toast, Toaster } from "sonner";
 import { BrowserRouter, HashRouter, Navigate, Routes, Route } from "react-router-dom";
 
 import LoginPage from "./pages/Login";
@@ -32,7 +32,7 @@ import { ConfirmProvider, useConfirm } from "./components/ui/confirm-dialog";
 
 function SessaoLocal() {
   const [conflito, setConflito] = useState<Conflito>();
-  const [novidades, setNovidades] = useState(false);
+
   const confirmar = useConfirm();
   const sincronizar = () => window.dispatchEvent(new Event("sincronizar"));
   async function escolher(local: boolean) {
@@ -52,36 +52,43 @@ function SessaoLocal() {
     }
     sincronizar();
   }
-  const [status, setStatus] = useState("Verificando envios");
+
   useEffect(() => {
+    let manual = false;
+    const iniciar = () => {
+      manual = true;
+      toast.loading("Sincronizando…", { id: "sync" });
+    };
+    const terminar = (texto: string) => {
+      if (manual) {
+        manual = false;
+        toast(texto, { id: "sync", duration: 3500 });
+      }
+    };
+    window.addEventListener("sincronizar", iniciar);
     let parar: (() => void) | undefined;
     let ativo = true;
     void import("./local/sync").then((m) => {
-      if (ativo) parar = m.monitorar(setStatus, setConflito, () => setNovidades(true));
+      if (ativo) {
+        parar = m.monitorar(terminar, setConflito, () =>
+          toast("Alterações recebidas", {
+            id: "recebido",
+            duration: Infinity,
+            action: { label: "Atualizar tela", onClick: () => location.reload() },
+          }),
+        );
+      }
     });
     return () => {
+      window.removeEventListener("sincronizar", iniciar);
+      toast.dismiss("sync");
+      toast.dismiss("recebido");
       ativo = false;
       parar?.();
     };
   }, []);
   return (
     <>
-      <div className="flex flex-wrap justify-between items-center px-3 py-1 text-xs bg-muted">
-        <span>
-          {sessao()?.user.nome} · {servidor ? status : "Servidor não configurado"}
-        </span>
-        <button className="font-bold p-2" onClick={sincronizar}>
-          Sincronizar
-        </button>
-        {novidades && (
-          <button className="font-bold p-2 text-primary" onClick={() => location.reload()}>
-            Ver alterações recebidas
-          </button>
-        )}
-        <button className="font-bold p-2" onClick={sair}>
-          Trocar acesso
-        </button>
-      </div>
       {conflito && (
         <section className="p-3 bg-muted text-sm" role="alert">
           <strong>{conflito.nome} mudou nos dois lados.</strong>{" "}
@@ -120,71 +127,73 @@ export default function App() {
       window.removeEventListener("storage", troca);
     };
   }, []);
-  if (local && !usuario)
-    return (
-      <HashRouter>
-        <LoginPage />
-      </HashRouter>
-    );
   const Router = local ? HashRouter : BrowserRouter;
   return (
     <ConfirmProvider>
       <Router>
         <Toaster />
         {!local && <BotaoMaxTela />}
-        {local && <SessaoLocal />}
-        <Routes>
-          {/* Rota Admin para gerencia de usuários */}
-          <Route
-            path="/admin/usuarios"
-            element={local ? <Navigate to="/torneios" replace /> : <AdminUsuarios />}
-          />
+        {local && usuario && <SessaoLocal key={usuario.id} />}
+        {local && !usuario ? (
+          <Routes>
+            <Route path="/" element={<IndexPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
+          </Routes>
+        ) : (
+          <Routes>
+            {/* Rota Admin para gerencia de usuários */}
+            <Route
+              path="/admin/usuarios"
+              element={local ? <Navigate to="/torneios" replace /> : <AdminUsuarios />}
+            />
 
-          {/* Rota raiz: landing page */}
-          <Route path="/" element={local ? <Navigate to="/torneios" replace /> : <IndexPage />} />
+            {/* Rota raiz: landing page */}
+            <Route path="/" element={<IndexPage />} />
 
-          {/* Auth */}
-          <Route
-            path="/login"
-            element={local ? <Navigate to="/torneios" replace /> : <LoginPage />}
-          />
+            {/* Auth */}
+            <Route
+              path="/login"
+              element={local ? <Navigate to="/torneios" replace /> : <LoginPage />}
+            />
 
-          {/* Páginas de gerenciamento geral */}
-          <Route path="/torneios" element={<TorneiosListPage />} />
-          <Route path="/torneios/novo" element={<CriarTorneioPage />} />
+            {/* Páginas de gerenciamento geral */}
+            <Route path="/torneios" element={<TorneiosListPage />} />
+            <Route path="/torneios/novo" element={<CriarTorneioPage />} />
 
-          {/* Partida ao vivo */}
-          <Route path="/partidas/:id" element={<PartidaLivePage />} />
+            {/* Partida ao vivo */}
+            <Route path="/partidas/:id" element={<PartidaLivePage />} />
 
-          {/* Layout interno do torneio */}
-          <Route path="/torneios/:torneioId" element={<TorneioLayout />}>
-            <Route index element={<TorneioOverview />} />
-            <Route path="fases" element={<TorneioFases />} />
-            <Route path="racha" element={<TorneioRacha />} />
-            <Route path="partidas" element={<TorneioPartidas />} />
-            <Route path="times" element={<TorneioTimes />} />
-            <Route path="classificacao" element={<TorneioClassificacao />} />
-            <Route path="estatisticas" element={<TorneioEstatisticas />} />
-            <Route path="configuracoes" element={<TorneioConfiguracoes />} />
-          </Route>
+            {/* Layout interno do torneio */}
+            <Route path="/torneios/:torneioId" element={<TorneioLayout />}>
+              <Route index element={<TorneioOverview />} />
+              <Route path="fases" element={<TorneioFases />} />
+              <Route path="racha" element={<TorneioRacha />} />
+              <Route path="partidas" element={<TorneioPartidas />} />
+              <Route path="times" element={<TorneioTimes />} />
+              <Route path="classificacao" element={<TorneioClassificacao />} />
+              <Route path="estatisticas" element={<TorneioEstatisticas />} />
+              <Route path="configuracoes" element={<TorneioConfiguracoes />} />
+            </Route>
 
-          {/* Página do time */}
-          <Route path="/torneios/:torneioId/times/:timeId" element={<TorneioTimeDetalhe />} />
+            {/* Página do time */}
+            <Route path="/torneios/:torneioId/times/:timeId" element={<TorneioTimeDetalhe />} />
 
-          {/* 404 */}
-          <Route
-            path="*"
-            element={
-              <div className="flex flex-col h-screen items-center justify-center text-center p-6">
-                <h1 className="font-display text-4xl font-black text-foreground mb-2">404</h1>
-                <p className="text-muted-foreground">Página não encontrada.</p>
-                <a href="/" className="mt-4 text-primary font-bold hover:underline">
-                  Voltar ao Início
-                </a>
-              </div>
-            }
-          />
-        </Routes>
+            {/* 404 */}
+            <Route
+              path="*"
+              element={
+                <div className="flex flex-col h-screen items-center justify-center text-center p-6">
+                  <h1 className="font-display text-4xl font-black text-foreground mb-2">404</h1>
+                  <p className="text-muted-foreground">Página não encontrada.</p>
+                  <a href="/" className="mt-4 text-primary font-bold hover:underline">
+                    Voltar ao Início
+                  </a>
+                </div>
+              }
+            />
+          </Routes>
+        )}
       </Router>
     </ConfirmProvider>
   );
