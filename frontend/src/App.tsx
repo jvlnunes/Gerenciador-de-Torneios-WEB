@@ -25,6 +25,7 @@ import TorneioClassificacao from "./pages/Torneio/TorneioClassificacao";
 import TorneioRacha from "./pages/Torneio/TorneioRacha";
 
 import IndexPage from "./pages/IndexTorneio";
+import { BoasVindasLocal } from "./components/BoasVindasLocal";
 
 import { BotaoMaxTela } from "./components/BotaoMaxTela";
 
@@ -130,7 +131,7 @@ export default function App() {
           )}
           {local && !usuario ? (
             <Routes>
-              <Route path="/" element={<IndexPage />} />
+              <Route path="/" element={<BoasVindasLocal />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>

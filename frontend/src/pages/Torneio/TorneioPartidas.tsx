@@ -9,11 +9,13 @@ import { cn } from "@/services/utils";
 import { calcularResultadosSets, type ResultadoSet } from "@/pages/Partida/utils/LogicaPartida";
 
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { ModalShell } from "@/components/ui/modal-shell";
+import { RegrasTorneioForm } from "@/components/torneio/RegrasTorneioForm";
 
 import {
   Plus, Loader2, Swords, Trophy, Play, Clock,
   CheckCircle2, MapPin, Trash2,
-  ChevronDown,
+  ChevronDown, Target, X,
 } from "lucide-react";
 
 interface TorneioCtx {
@@ -198,6 +200,7 @@ export default function TorneioPartidas() {
   const [showCreate, setShowCreate] = useState(false);
   const [starting, setStarting] = useState<string | null>(null);
   const [showFinished, setShowFinished] = useState(false);
+  const [showRegras, setShowRegras] = useState(false);
 
   const [resultadosPorPartida, setResultadosPorPartida] = useState<Record<string, ResultadoSet[]>>({});
 
@@ -263,6 +266,23 @@ export default function TorneioPartidas() {
           onClose={() => setShowCreate(false)}
         />
       )}
+      {showRegras && (
+        <ModalShell
+          onClose={() => setShowRegras(false)}
+          contentClassName="max-w-2xl w-full max-h-[90dvh] overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl"
+        >
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-display text-xl font-bold text-foreground">Regras da partida</h2>
+            <button
+              onClick={() => setShowRegras(false)}
+              className="rounded-lg p-2 text-muted-foreground hover:bg-muted"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <RegrasTorneioForm torneioId={torneioId} canManage={canManage} />
+        </ModalShell>
+      )}
 
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -274,11 +294,18 @@ export default function TorneioPartidas() {
               : `${matches.length} partida${matches.length !== 1 ? "s" : ""} · ${live.length} ao vivo`}
           </p>
         </div>
-        {canManage && teams.length >= 2 && (
-          <Button onClick={() => setShowCreate(true)} className="gap-1.5">
-            <Plus className="h-4 w-4" /> Nova partida
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {canManage && (
+            <Button variant="outline" onClick={() => setShowRegras(true)} className="gap-1.5">
+              <Target className="h-4 w-4" /> Regras
+            </Button>
+          )}
+          {canManage && teams.length >= 2 && (
+            <Button onClick={() => setShowCreate(true)} className="gap-1.5">
+              <Plus className="h-4 w-4" /> Nova partida
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Warning: need at least 2 teams */}

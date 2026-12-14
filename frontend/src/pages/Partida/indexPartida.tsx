@@ -239,12 +239,12 @@ export default function PartidaLivePage() {
   };
 
   if (loading) return (
-    <div className="flex h-screen items-center justify-center bg-background">
+    <div className="flex h-dvh items-center justify-center bg-background">
       <Loader2 className="h-8 w-8 animate-spin text-primary" />
     </div>
   );
   if (!partida) return (
-    <div className="p-10 text-center text-muted-foreground bg-background h-screen">
+    <div className="p-10 text-center text-muted-foreground bg-background h-dvh">
       Partida não encontrada
     </div>
   );
@@ -345,7 +345,7 @@ export default function PartidaLivePage() {
   };
 
   return (
-    <div className="h-screen bg-background text-foreground flex flex-col font-sans overflow-hidden">
+    <div className="h-dvh bg-background text-foreground flex flex-col font-sans overflow-hidden">
 
       <PartidaModals
         acao={{

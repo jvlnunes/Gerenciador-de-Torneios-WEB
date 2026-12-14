@@ -24,7 +24,6 @@ O arquivo é app/build/outputs/apk/debug/app-debug.apk. A versão de teste usa c
 2. Crie uma partida entre eles e inicie o aquecimento. Confirme os seis titulares por lado e o saque. Para trocar posições, toque no jogador e depois no destino.
 3. Registre pontos em ambos os lados e anule o último ponto. Feche e reabra o aplicativo e confira o placar.
 4. Termine os sets e confirme o encerramento. Confira o resultado na classificação.
-5. No torneio, use Exportar JSON. No Android, escolha onde salvar a cópia pelo menu de compartilhamento. O arquivo contém dados pessoais em texto simples.
 
 ## Limites
 

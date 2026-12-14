@@ -25,7 +25,7 @@ const HERO_FEATURES = [
   {
     icon: Layers,
     title: "Fases flexíveis",
-    desc: "Racha, mata-mata ou pontos corridos — separados ou combinados.",
+    desc: "Mata-mata ou pontos corridos — separados ou combinados.",
   },
 ];
 
@@ -49,7 +49,7 @@ export default function IndexPage() {
           }}
         />
         <div
-          className="absolute bottom-0 right-0 w-[600px] h-[400px] rounded-full blur-[120px] opacity-20"
+          className="absolute bottom-0 right-0 w-72 h-72 sm:w-[600px] sm:h-[400px] max-w-full rounded-full blur-[120px] opacity-20"
           style={{ background: "var(--primary)" }}
         />
 
@@ -108,7 +108,7 @@ export default function IndexPage() {
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <strong>Baixar para Android</strong>
-              <span className="text-xs text-white/75">APK de teste {import.meta.env.VITE_ANDROID_VERSION} · 27,2 MB</span>
+              <span className="text-xs text-white/75">APK de teste {import.meta.env.VITE_ANDROID_VERSION}</span>
             </a>}
           </div>
 
@@ -166,12 +166,12 @@ export default function IndexPage() {
             {
               n: "01",
               title: "Crie o torneio",
-              desc: "Escolha o formato (racha, mata-mata ou pontos corridos), defina as regras de pontuação e convide os organizadores.",
+              desc: "Escolha o formato, defina as fases e configure as regras de pontuação.",
             },
             {
               n: "02",
               title: "Monte times e escalação",
-              desc: "Cadastre jogadores por link de convite, defina titulares e posicione a formação arrastando na quadra visual.",
+              desc: "Cadastre jogadores, defina titulares e posicione a formação arrastando na quadra visual.",
             },
             {
               n: "03",
@@ -207,13 +207,13 @@ export default function IndexPage() {
             {
               icon: Trophy,
               title: "Criação de torneios",
-              desc: "Wizard completo com fases, formatos e regras personalizáveis. Aberto, fechado ou por convite.",
+              desc: "Crie fases, formatos e regras personalizáveis para o seu torneio.",
               tag: "Gestão",
             },
             {
               icon: Users,
               title: "Times & jogadores",
-              desc: "Cadastre elencos via link de convite, gerencie posições e número de camisa em segundos.",
+              desc: "Cadastre elencos, gerencie posições e número de camisa em segundos.",
               tag: "Elenco",
             },
             {
@@ -252,14 +252,12 @@ export default function IndexPage() {
           className="rounded-3xl relative overflow-hidden px-10 py-16 text-center"
           style={{ background: "linear-gradient(160deg, #0a0a0a 0%, color-mix(in oklch, var(--primary) 45%, #0a0a0a) 100%)" }}
         >
-          ...
           <div
             className="absolute bottom-0 left-1/2 -translate-x-1/2 w-96 h-48 rounded-full blur-3xl opacity-25"
             style={{ background: "var(--primary)" }}
           />
           <div className="relative">
             <Trophy className="h-12 w-12 mx-auto mb-4" style={{ color: "var(--primary)" }} />
-            ...
             <Button
               size="lg" asChild
               className="mt-8 h-12 px-10 font-bold"

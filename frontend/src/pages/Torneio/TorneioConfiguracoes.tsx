@@ -8,11 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { RegrasTorneioForm } from "@/components/torneio/RegrasTorneioForm";
 import { cn } from "@/services/utils";
 import {
   ChevronDown, Check, Loader2, AlertCircle,
-  Info, Settings, Layers, Users, Image, Target, Shield,
+  Info, Settings, Layers, Users, Image, Shield,
   Plus, X,
 } from "lucide-react";
 
@@ -636,20 +635,6 @@ export default function TorneioConfiguracoes() {
           torneio={torneio} 
           onSaved={setTorneio} 
         />
-
-        {/* Regras de partida */}
-        <BlocoConfig
-          icon={Target}
-          title="Regras de partida"
-          description="Sets, pontuação, titulares e vantagem — herdadas por todas as partidas"
-        >
-
-        <RegrasTorneioForm 
-          torneioId={torneioId} 
-          canManage={canManage} 
-        />
-        
-        </BlocoConfig>
 
         {/* Fases */}
         <BlocoFases />

@@ -1,4 +1,3 @@
-import { toast } from "sonner"
 import type { Torneio, FaseTorneio } from "@/services/api/interfaces";
 import { Outlet, NavLink, useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect, useCallback, type ComponentType, type Dispatch, type SetStateAction } from "react";
@@ -287,7 +286,6 @@ export default function TorneioLayout() {
           faseRacha={faseRacha}
         />
         <main style={{ flex: 1, overflowY: "auto", background: "var(--background)", }}>
-          {import.meta.env.VITE_MODE==="local" && <button className="m-3 rounded-lg border px-3 py-2 text-sm font-semibold" onClick={()=>import("../../local/backup").then(m=>m.exportar(torneio.id)).catch(()=>toast.error("Não foi possível exportar o torneio"))}>Exportar JSON</button>}
           <Outlet context={{ torneio, setTorneio, torneioId, liveCount, canManage, faseRacha }} />
         </main>
       </div>

@@ -68,6 +68,16 @@ function SecaoConfiguracao({
 }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [jpt, setJpt] = useState(String(config.jogadoresPorTime));
+  const [vitorias, setVitorias] = useState(String(config.vitoriasSeguidasParaSair));
+
+  useEffect(() => {
+    setJpt(String(config.jogadoresPorTime));
+  }, [config.jogadoresPorTime]);
+
+  useEffect(() => {
+    setVitorias(String(config.vitoriasSeguidasParaSair));
+  }, [config.vitoriasSeguidasParaSair]);
 
   const patch = async (data: Partial<ConfiguracaoRacha>) => {
     setSaving(true);
@@ -169,10 +179,15 @@ function SecaoConfiguracao({
           <Label className="text-sm font-semibold text-foreground">Jogadores por time</Label>
           <Input
             type="number"
+            inputMode="numeric"
             min={1}
-            value={config.jogadoresPorTime}
-            disabled={!canManage || saving}
-            onChange={(e) => patch({ jogadoresPorTime: Number(e.target.value) })}
+            value={jpt}
+            disabled={!canManage}
+            onChange={(e) => setJpt(e.target.value)}
+            onBlur={() => {
+              const n = Number(jpt);
+              if (n >= 1 && n !== config.jogadoresPorTime) void patch({ jogadoresPorTime: n });
+            }}
             className="h-10"
           />
         </div>
@@ -182,10 +197,17 @@ function SecaoConfiguracao({
             <Label className="text-sm font-semibold text-foreground">Vitórias seguidas p/ sair</Label>
             <Input
               type="number"
+              inputMode="numeric"
               min={1}
-              value={config.vitoriasSeguidasParaSair}
-              disabled={!canManage || saving}
-              onChange={(e) => patch({ vitoriasSeguidasParaSair: Number(e.target.value) })}
+              value={vitorias}
+              disabled={!canManage}
+              onChange={(e) => setVitorias(e.target.value)}
+              onBlur={() => {
+                const n = Number(vitorias);
+                if (n >= 1 && n !== config.vitoriasSeguidasParaSair) {
+                  void patch({ vitoriasSeguidasParaSair: n });
+                }
+              }}
               className="h-10"
             />
           </div>

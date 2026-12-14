@@ -1,7 +1,7 @@
 import { toast } from "sonner"
 import type { Time, Jogador, Torneio } from "@/services/api/interfaces"
 import { useEffect, useState, useCallback, useRef } from "react"
-import { useParams, useNavigate, Link } from "react-router-dom"
+import { useParams, useNavigate } from "react-router-dom"
 import api from "@/services/api"
 import { SiteHeader } from "@/components/site-header"
 import { useAuth } from "@/hooks/use-auth"
@@ -10,12 +10,12 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/services/utils"
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { ModalJogador } from "@/components/ModalJogador";
+import { Checkbox } from "@/components/ui/checkbox";
 
 import {
-  ArrowLeft, Plus, Loader2, X, Users, Star, StarOff,
-  Check, AlertCircle, Instagram, Phone, Globe, Facebook,
-  MessageCircle, Mail, Palette, Save, ChevronRight,
-  GripVertical, Shield, LayoutGrid, ChevronDown,
+  Plus, Loader2, Users, Check, AlertCircle, Instagram, Phone, Globe, Facebook,
+  MessageCircle, Mail, Palette, Save, ChevronLeft, Shield, LayoutGrid, ChevronDown,
 } from "lucide-react"
 
 type Tab = "elenco" | "identidade"
@@ -25,11 +25,6 @@ interface TitularNaQuadra {
   jogadorId: string
   indicePosicao: IndicePosicao
 }
-
-/** Fonte única de verdade do drag-and-drop: nunca duplicar este estado. */
-type DragOrigin = { from: IndicePosicao | "bench"; jogadorId: string } | null
-
-const POSITIONS = ["Levantador", "Ponteiro", "Oposto", "Central", "Líbero", "Outro"]
 
 function proximoCamisa(players: Jogador[]): number {
   const used = new Set(players.map((p) => p.numeroCamisa).filter(Boolean) as number[])
@@ -41,113 +36,105 @@ function proximoCamisa(players: Jogador[]): number {
 const ORDEM_SLOTS: IndicePosicao[] = [0, 3, 2, 4, 1, 5]
 const LABEL_SLOT: Record<number, string> = { 0: "5", 1: "1 · Saque", 2: "6", 3: "4", 4: "3", 5: "2" }
 
-/* ────────────────────────────────────────────────────────────
-   Quadra (visual) — sem estado próprio de drag. Tudo controlado
-   pelo pai via `dragging` (origem atual) e os callbacks abaixo.
-──────────────────────────────────────────────────────────── */
 function QuadraFormacao({
   titulares,
   jogadores,
   cor,
-  dragging,
-  onDragStartSlot,
-  onDropOnSlot,
-  onSendToBench,
+  onTrocar,
 }: {
   titulares: TitularNaQuadra[]
   jogadores: Jogador[]
   cor: string
-  dragging: DragOrigin
-  onDragStartSlot: (from: IndicePosicao, jogadorId: string) => void
-  onDropOnSlot: (toSlot: IndicePosicao) => void
-  onSendToBench: (indicePosicao: IndicePosicao) => void
+  onTrocar: (a: IndicePosicao, b: IndicePosicao) => void
 }) {
-  const [overSlot, setOverSlot] = useState<IndicePosicao | null>(null)
+  const [selecionado, setSelecionado] = useState<IndicePosicao | null>(null)
+  const quadraRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (selecionado === null) return
+    const cancelarFora = (e: PointerEvent) => {
+      if (!quadraRef.current?.contains(e.target as Node)) setSelecionado(null)
+    }
+    document.addEventListener("pointerdown", cancelarFora)
+    return () => document.removeEventListener("pointerdown", cancelarFora)
+  }, [selecionado])
 
   const getJogador = (indice: IndicePosicao) => {
     const t = titulares.find((t) => t.indicePosicao === indice)
-    if (!t) return undefined
-    return jogadores.find((j) => j.id === t.jogadorId)
+    return t ? jogadores.find((j) => j.id === t.jogadorId) : undefined
+  }
+
+  const tocar = (indice: IndicePosicao) => {
+    if (selecionado === null) {
+      if (getJogador(indice)) setSelecionado(indice)
+      return
+    }
+    if (selecionado === indice) {
+      setSelecionado(null)
+      return
+    }
+    onTrocar(selecionado, indice)
+    setSelecionado(null)
   }
 
   return (
     <div
-      className="rounded-2xl border-4 border-white overflow-hidden shadow-inner relative"
+      ref={quadraRef}
+      className="relative overflow-hidden rounded-2xl border-4 border-white shadow-inner"
       style={{ background: "#E89D78", aspectRatio: "1.4 / 1" }}
     >
-      <div className="absolute top-0 bottom-0 right-0 w-[3px] bg-white z-20 shadow-[0_0_6px_rgba(0,0,0,0.4)]">
-        <div className="w-3 h-3 rounded-full bg-red-500 border border-white absolute -top-1 -left-[5px]" />
-        <div className="w-3 h-3 rounded-full bg-red-500 border border-white absolute -bottom-1 -left-[5px]" />
+      <div className="absolute bottom-0 right-0 top-0 z-20 w-[3px] bg-white shadow-[0_0_6px_rgba(0,0,0,0.4)]">
+        <div className="absolute -left-[5px] -top-1 h-3 w-3 rounded-full border border-white bg-red-500" />
+        <div className="absolute -bottom-1 -left-[5px] h-3 w-3 rounded-full border border-white bg-red-500" />
       </div>
-      <div className="absolute top-0 bottom-0 right-[33.33%] w-[2px] bg-white/50 z-0" />
+      <div className="absolute bottom-0 right-[33.33%] top-0 z-0 w-[2px] bg-white/50" />
 
-      <div className="grid grid-cols-[2fr_1fr] grid-rows-3 h-full relative z-10 p-1.5 gap-1">
+      <div className="relative z-10 grid h-full grid-cols-[2fr_1fr] grid-rows-3 gap-1 p-1.5">
         {ORDEM_SLOTS.map((indice) => {
           const jogador = getJogador(indice)
-          const isSacador = indice === 1
-          const isOver = overSlot === indice
-          const isBeingDragged = dragging?.from === indice
+          const ativo = selecionado === indice
+          const destino = selecionado !== null && !ativo
 
           return (
-            <div
+            <button
               key={indice}
+              type="button"
+              onClick={() => tocar(indice)}
               className={cn(
-                "relative flex flex-col items-center justify-center min-h-[52px] rounded-lg transition-all",
-                isOver && dragging && "bg-white/35 ring-2 ring-white scale-[1.03]",
-                !jogador && "border border-dashed border-white/25 m-0.5",
-                isBeingDragged && "opacity-40",
+                "relative flex min-h-[52px] flex-col items-center justify-center rounded-lg transition-all",
+                !jogador && "m-0.5 border border-dashed border-white/25",
+                destino && "bg-white/25 ring-2 ring-white/70",
+                ativo && "bg-white/30 ring-2 ring-yellow-300",
               )}
-              onDragOver={(e) => { e.preventDefault(); setOverSlot(indice) }}
-              onDragLeave={() => setOverSlot(null)}
-              onClick={() => { if (dragging) onDropOnSlot(indice); else if (jogador) onDragStartSlot(indice, jogador.id) }}
-              onDrop={(e) => {
-                e.preventDefault()
-                setOverSlot(null)
-                onDropOnSlot(indice)
-              }}
             >
               <span
                 className={cn(
-                  "absolute top-0.5 left-1 text-[8px] font-black select-none tracking-wide",
-                  isSacador ? "text-yellow-300" : "text-white/40",
+                  "absolute left-1 top-0.5 text-[8px] font-black tracking-wide",
+                  indice === 1 ? "text-yellow-300" : "text-white/40",
                 )}
               >
                 {LABEL_SLOT[indice]}
               </span>
 
               {jogador ? (
-                <div
-                  draggable
-                  onDragStart={() => onDragStartSlot(indice, jogador.id)}
-                  className="flex flex-col items-center cursor-grab active:cursor-grabbing group"
-                >
+                <div className="flex flex-col items-center">
                   <div
                     className={cn(
-                      "w-9 h-9 rounded-full flex items-center justify-center text-sm font-black shadow-md border-2 border-white text-white transition-transform group-hover:scale-105",
-                      isSacador && "ring-2 ring-yellow-300 ring-offset-1 ring-offset-transparent",
+                      "grid h-9 w-9 place-items-center rounded-full border-2 border-white text-sm font-black text-white shadow-md",
+                      indice === 1 && "ring-2 ring-yellow-300 ring-offset-1 ring-offset-transparent",
                     )}
                     style={{ background: cor }}
                   >
                     {jogador.numeroCamisa ?? "?"}
                   </div>
-                  <span className="text-[9px] text-white font-bold mt-0.5 truncate max-w-[58px] px-1 text-center bg-black/30 rounded py-0.5">
+                  <span className="mt-0.5 max-w-[58px] truncate rounded bg-black/30 px-1 py-0.5 text-center text-[9px] font-bold text-white">
                     {jogador.nome.split(" ")[0]}
                   </span>
                 </div>
               ) : (
-                <span className="text-[9px] text-white/25 select-none">vazio</span>
+                <span className="text-[9px] text-white/25">vazio</span>
               )}
-
-              {titulares.some((t) => t.indicePosicao === indice) && (
-                <button
-                  onClick={e => { e.stopPropagation(); onSendToBench(indice) }}
-                  className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/40 text-white/70 hover:bg-red-500 hover:text-white flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity text-[10px] leading-none"
-                  title="Remover para banco"
-                >
-                  ×
-                </button>
-              )}
-            </div>
+            </button>
           )
         })}
       </div>
@@ -160,231 +147,59 @@ function PlayerRow({
   jogador,
   isTitular,
   canManage,
-  onUpdate,
-  onDelete,
+  onEdit,
   onToggleTitular,
-  draggable,
-  onDragStart,
 }: {
   jogador: Jogador
   isTitular: boolean
   canManage: boolean
-  onUpdate: (data: Partial<Jogador>) => void
-  onDelete: () => void
-  onToggleTitular: () => void
-  draggable?: boolean
-  onDragStart?: () => void
+  onEdit: () => void
+  onToggleTitular: (marcar: boolean) => void
 }) {
-  const [editingName, setEditingName] = useState(false)
-  const [draftName, setDraftName] = useState(jogador.nome)
-  const [editingNum, setEditingNum] = useState(false)
-  const [draftNum, setDraftNum] = useState(String(jogador.numeroCamisa ?? ""))
-  const nameRef = useRef<HTMLInputElement>(null)
-  const numRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => { if (editingName) nameRef.current?.focus() }, [editingName])
-  useEffect(() => { if (editingNum) numRef.current?.focus() }, [editingNum])
-
-  const commitName = () => {
-    setEditingName(false)
-    if (draftName.trim() && draftName !== jogador.nome) onUpdate({ nome: draftName.trim() })
-    else setDraftName(jogador.nome)
-  }
-
-  const commitNum = () => {
-    setEditingNum(false)
-    const n = draftNum ? Number(draftNum) : undefined
-    if (n !== jogador.numeroCamisa) onUpdate({ numeroCamisa: n })
-  }
-
   return (
     <div
-      draggable={draggable}
-      onDragStart={onDragStart}
-      onClick={e=>{ if(draggable && !(e.target as HTMLElement).closest("button,input")) onDragStart?.() }}
       className={cn(
-        "flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-all group",
-        isTitular ? "border-primary/25 bg-primary/[0.04]" : "border-border bg-card hover:bg-muted/20",
-        draggable && "cursor-grab active:cursor-grabbing",
+        "flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors",
+        isTitular ? "border-primary/25 bg-primary/[0.04]" : "border-border bg-card",
       )}
     >
-      {draggable && <GripVertical className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />}
-
-      <div className="shrink-0">
-        {editingNum && canManage ? (
-          <input
-            ref={numRef}
-            type="number"
-            min={1}
-            max={99}
-            value={draftNum}
-            onChange={(e) => setDraftNum(e.target.value)}
-            onBlur={commitNum}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") commitNum()
-              if (e.key === "Escape") setEditingNum(false)
-            }}
-            className="w-10 h-8 rounded-lg border border-primary bg-background px-1 text-xs text-center focus:outline-none"
-          />
-        ) : (
-          <button
-            onClick={() => canManage && setEditingNum(true)}
-            className={cn(
-              "w-8 h-8 rounded-lg font-mono text-sm font-black grid place-items-center transition-colors",
-              isTitular ? "text-white" : "bg-muted text-muted-foreground",
-              canManage && "hover:opacity-80",
-            )}
-            style={isTitular ? { background: "var(--color-primary)" } : undefined}
-          >
-            {jogador.numeroCamisa ?? "–"}
-          </button>
+      <Checkbox
+        checked={isTitular}
+        disabled={!canManage}
+        onCheckedChange={(value) => onToggleTitular(value === true)}
+        aria-label={`${jogador.nome} é titular`}
+        className="h-5 w-5"
+      />
+      <span
+        className={cn(
+          "grid h-8 w-8 shrink-0 place-items-center rounded-lg font-mono text-sm font-black",
+          isTitular ? "text-white" : "bg-muted text-muted-foreground",
         )}
-      </div>
-
-      <div className="flex-1 min-w-0">
-        {editingName && canManage ? (
-          <input
-            ref={nameRef}
-            value={draftName}
-            onChange={(e) => setDraftName(e.target.value)}
-            onBlur={commitName}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") commitName()
-              if (e.key === "Escape") setEditingName(false)
-            }}
-            className="h-7 w-full rounded border border-primary bg-background px-2 text-sm focus:outline-none"
-          />
-        ) : (
-          <button
-            onClick={() => canManage && setEditingName(true)}
-            className={cn(
-              "text-sm font-semibold text-foreground text-left w-full truncate block",
-              canManage && "hover:text-primary transition-colors",
-            )}
-          >
-            {jogador.nome}
-          </button>
-        )}
-        <select
-          value={jogador.posicao ?? ""}
-          onChange={(e) => canManage && onUpdate({ posicao: e.target.value || undefined })}
-          disabled={!canManage}
-          className="text-xs text-muted-foreground bg-transparent border-none focus:outline-none disabled:cursor-default mt-0.5 -ml-0.5"
-        >
-          <option value="">sem posição</option>
-          {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
-        </select>
-      </div>
-
-      {canManage && (
-        <div className="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-          <button
-            onClick={onToggleTitular}
-            title={isTitular ? "Mover para banco" : "Colocar em quadra"}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
-          >
-            {isTitular ? <StarOff className="h-3.5 w-3.5" /> : <Star className="h-3.5 w-3.5" />}
-          </button>
-          <button
-            onClick={onDelete}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
+        style={isTitular ? { background: "var(--color-primary)" } : undefined}
+      >
+        {jogador.numeroCamisa ?? "–"}
+      </span>
+      <button
+        type="button"
+        onClick={onEdit}
+        disabled={!canManage}
+        className="min-w-0 flex-1 text-left disabled:cursor-default"
+      >
+        <span className="block truncate text-sm font-semibold text-foreground">{jogador.nome}</span>
+        <span className="block text-xs text-muted-foreground">{jogador.posicao ?? "Sem posição"}</span>
+      </button>
     </div>
   )
 }
 
-/* ─── Adicionar jogador ──────────────────────────────────── */
-function AddPlayerRow({
-  players,
-  teamId,
-  onCreated,
-}: {
-  players: Jogador[]
-  teamId: string
-  onCreated: (p: Jogador) => void
-}) {
-  const [name, setName] = useState("")
-  const [jersey, setJersey] = useState("")
-  const [position, setPosition] = useState("")
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const nameRef = useRef<HTMLInputElement>(null)
-
-  const submit = async () => {
-    if (!name.trim()) { setError("Nome obrigatório"); nameRef.current?.focus(); return }
-    setSaving(true); setError(null)
-    const numeroCamisa = jersey ? Number(jersey) : proximoCamisa(players)
-    try {
-      const p = await api.times.adicionarJogador(teamId, {
-        nome: name.trim(),
-        numeroCamisa,
-        posicao: position || undefined,
-      })
-      onCreated(p)
-      setName(""); setJersey(""); setPosition("")
-      nameRef.current?.focus()
-    } catch (e) { setError((e as Error).message) }
-    finally { setSaving(false) }
-  }
-
-  return (
-    <div className="rounded-xl border border-dashed border-border bg-muted/20 p-3 space-y-2">
-      {error && <p className="text-xs text-destructive">{error}</p>}
-      <div className="flex items-center gap-2">
-        <input
-          type="number"
-          min={1}
-          max={99}
-          value={jersey}
-          onChange={(e) => setJersey(e.target.value)}
-          placeholder="Nº"
-          className="h-9 w-14 rounded-lg border border-input bg-background px-2 text-xs text-center focus:outline-none focus:ring-1 focus:ring-primary shrink-0"
-        />
-        <input
-          ref={nameRef}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && submit()}
-          placeholder="Nome do jogador"
-          className="h-9 flex-1 rounded-lg border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-        />
-        <select
-          value={position}
-          onChange={(e) => setPosition(e.target.value)}
-          className="h-9 rounded-lg border border-input bg-background px-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
-        >
-          <option value="">Posição</option>
-          {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
-        </select>
-        <button
-          onClick={submit}
-          disabled={saving}
-          className="h-9 w-9 rounded-lg bg-primary text-primary-foreground grid place-items-center hover:bg-primary/90 transition-colors shrink-0"
-        >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-        </button>
-      </div>
-      <p className="text-[10px] text-muted-foreground pl-1">
-        Nº automático se deixado em branco · Enter para adicionar
-      </p>
-    </div>
-  )
-}
-
-/* ─── Aba Elenco + Formação (drag unificado) ─────────────── */
+/* ─── Aba Elenco + Formação ──────────────────────────────── */
 function TabElencoFormacao({ time, canManage }: { time: Time; canManage: boolean }) {
   const [players, setPlayers] = useState<Jogador[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [titularesQuadra, setTitularesQuadra] = useState<TitularNaQuadra[]>([])
-
-  // ── ÚNICA fonte de verdade do drag, compartilhada entre quadra e banco ──
-  const [dragging, setDragging] = useState<DragOrigin>(null)
-  const [benchDropActive, setBenchDropActive] = useState(false)
+  const [modal, setModal] = useState<{ jogador?: Jogador } | null>(null)
+  const confirm = useConfirm()
 
   const cor = time.corPrimaria || "var(--color-primary)"
 
@@ -394,120 +209,87 @@ function TabElencoFormacao({ time, canManage }: { time: Time; canManage: boolean
       const jogs = await api.times.listarJogadores(time.id)
       setPlayers(jogs)
 
-      const titularesComPosicao = jogs.filter((j) => j.titular && j.indicePosicao != null)
-
-      if (titularesComPosicao.length > 0) {
+      const comPosicao = jogs.filter((j) => j.titular && j.indicePosicao != null)
+      if (comPosicao.length > 0) {
         setTitularesQuadra(
-          titularesComPosicao.map((j) => ({
+          comPosicao.map((j) => ({
             jogadorId: j.id,
             indicePosicao: j.indicePosicao as IndicePosicao,
           })),
         )
       } else {
-        const fallbackTitulares = jogs.filter((j) => j.titular).slice(0, 6)
         setTitularesQuadra(
-          fallbackTitulares.map((j, i) => ({ jogadorId: j.id, indicePosicao: i as IndicePosicao })),
+          jogs.filter((j) => j.titular).slice(0, 6).map((j, i) => ({
+            jogadorId: j.id,
+            indicePosicao: i as IndicePosicao,
+          })),
         )
       }
     } finally {
       setLoading(false)
     }
   }, [time.id])
-  useEffect(() => { load() }, [load])
-
-  const handleUpdate = async (id: string, data: Partial<Jogador>) => {
-    try {
-      const updated = await api.times.atualizarJogador(time.id, id, data)
-      setPlayers((prev) => prev.map((p) => (p.id === id ? { ...p, ...updated } : p)))
-    } catch (e) { console.error(e) }
-  }
-
-  const confirm = useConfirm();
-
-  const handleDelete = async (id: string) => {
-    const jogador = players.find((p) => p.id === id);
-    const ok = await confirm({
-      title: "Remover jogador?",
-      message: jogador
-        ? `${jogador.nome} será removido do time. Esta ação não pode ser desfeita.`
-        : "Este jogador será removido do time.",
-      variant: "destructive",
-    });
-    if (!ok) return;
-    await api.times.removerJogador(time.id, id)
-    setPlayers((prev) => prev.filter((p) => p.id !== id))
-    setTitularesQuadra((prev) => prev.filter((t) => t.jogadorId !== id))
-  }
+  useEffect(() => { void load() }, [load])
 
   const titularIds = new Set(titularesQuadra.map((t) => t.jogadorId))
   const titulares = players.filter((p) => titularIds.has(p.id))
-  const banco = players.filter((p) => !titularIds.has(p.id))
 
-  /* ── Único handler de drop, usado tanto por drops vindos da quadra quanto do banco ── */
-  const handleDropOnSlot = (toSlot: IndicePosicao) => {
-    if (!dragging) return
-    const { from, jogadorId } = dragging
-    setDragging(null)
+  const reservas = players.filter((p) => !titularIds.has(p.id))
 
-    if (from === toSlot) return
-
+  const trocarPosicoes = (a: IndicePosicao, b: IndicePosicao) => {
     setTitularesQuadra((prev) => {
       const next = prev.map((t) => ({ ...t }))
-      const ocupanteNoSlot = next.find((t) => t.indicePosicao === toSlot)
-
-      if (from === "bench") {
-        if (ocupanteNoSlot) {
-          // Troca: quem estava no slot vai para o banco, o reserva assume o slot.
-          ocupanteNoSlot.jogadorId = jogadorId
-        } else {
-          if (next.length >= 6) return prev // quadra já cheia, ignora
-          next.push({ jogadorId, indicePosicao: toSlot })
-        }
-        return next
-      }
-
-      // Quadra → quadra: troca de posição.
-      const origem = next.find((t) => t.indicePosicao === from)
-      if (!origem) return prev
-
-      if (ocupanteNoSlot) {
-        const tmp = origem.jogadorId
-        origem.jogadorId = ocupanteNoSlot.jogadorId
-        ocupanteNoSlot.jogadorId = tmp
+      const ta = next.find((t) => t.indicePosicao === a)
+      const tb = next.find((t) => t.indicePosicao === b)
+      if (!ta) return prev
+      if (tb) {
+        const jogadorId = ta.jogadorId
+        ta.jogadorId = tb.jogadorId
+        tb.jogadorId = jogadorId
       } else {
-        origem.indicePosicao = toSlot
+        ta.indicePosicao = b
       }
       return next
     })
   }
 
-  const sendToBench = (indicePosicao: IndicePosicao) => {
-    setTitularesQuadra((prev) => prev.filter((t) => t.indicePosicao !== indicePosicao))
-  }
-
-  const handleDropOnBench = () => {
-    setBenchDropActive(false)
-    if (!dragging || dragging.from === "bench") { setDragging(null); return }
-    sendToBench(dragging.from)
-    setDragging(null)
-  }
-
-  const toggleTitular = (jogador: Jogador) => {
-    if (titularIds.has(jogador.id)) {
-      const slot = titularesQuadra.find((t) => t.jogadorId === jogador.id)?.indicePosicao
-      if (slot !== undefined) sendToBench(slot)
-    } else {
-      if (titularesQuadra.length >= 6) {
-        toast.error("Máximo de 6 titulares. Remova um da quadra antes.")
-        return
-      }
-      const slots = [0, 1, 2, 3, 4, 5] as IndicePosicao[]
-      const livre = slots.find((s) => !titularesQuadra.some((t) => t.indicePosicao === s))
-      if (livre !== undefined) {
-        setTitularesQuadra((prev) => [...prev, { jogadorId: jogador.id, indicePosicao: livre }])
-      }
+  const alternarTitular = (jogador: Jogador, marcar: boolean) => {
+    if (!marcar) {
+      setTitularesQuadra((prev) => prev.filter((t) => t.jogadorId !== jogador.id))
+      return
+    }
+    if (titularesQuadra.length >= 6) {
+      toast.error("Máximo de 6 titulares. Desmarque um antes.")
+      return
+    }
+    const livre = ([0, 1, 2, 3, 4, 5] as IndicePosicao[]).find(
+      (slot) => !titularesQuadra.some((t) => t.indicePosicao === slot),
+    )
+    if (livre !== undefined) {
+      setTitularesQuadra((prev) => [...prev, { jogadorId: jogador.id, indicePosicao: livre }])
     }
   }
+
+  const excluirJogador = async (id: string): Promise<boolean> => {
+    const jogador = players.find((p) => p.id === id)
+    const ok = await confirm({
+      title: "Excluir jogador?",
+      message: `${jogador?.nome ?? "Este jogador"} será removido do time. Esta ação não pode ser desfeita.`,
+      variant: "destructive",
+    })
+    if (!ok) return false
+    try {
+      await api.times.removerJogador(time.id, id)
+      setPlayers((prev) => prev.filter((p) => p.id !== id))
+      setTitularesQuadra((prev) => prev.filter((t) => t.jogadorId !== id))
+      return true
+    } catch (e) {
+      toast.error(`Não foi possível excluir o jogador: ${(e as Error).message}`)
+      return false
+    }
+  }
+
+  const jogadorModal = modal?.jogador
 
   const salvarFormacao = async () => {
     setSaving(true)
@@ -522,6 +304,7 @@ function TabElencoFormacao({ time, canManage }: { time: Time; canManage: boolean
         }),
       )
       setPlayers(atualizados)
+      toast.success("Formação salva")
     } catch (e) {
       toast.error("Erro ao salvar formação: " + (e as Error).message)
     } finally {
@@ -538,135 +321,114 @@ function TabElencoFormacao({ time, canManage }: { time: Time; canManage: boolean
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-6">
-        {/* Coluna esquerda: Quadra + banco */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-1.5">
-              <LayoutGrid className="h-3.5 w-3.5 text-primary" />
-              Formação ({titularesQuadra.length}/6)
-            </h3>
-            {canManage && (
-              <button
-                onClick={salvarFormacao}
-                disabled={saving}
-                className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary/80 transition-colors disabled:opacity-50"
-              >
-                {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-                Salvar formação
-              </button>
-            )}
+    <div className="space-y-8">
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-foreground">
+            <LayoutGrid className="h-3.5 w-3.5 text-primary" />
+            Formação ({titularesQuadra.length}/6)
+          </h3>
+          {canManage && (
+            <button
+              onClick={salvarFormacao}
+              disabled={saving}
+              className="flex items-center gap-1.5 text-xs font-semibold text-primary disabled:opacity-50"
+            >
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+              Salvar formação
+            </button>
+          )}
+        </div>
+
+        <QuadraFormacao
+          titulares={titularesQuadra}
+          jogadores={players}
+          cor={cor}
+          onTrocar={trocarPosicoes}
+        />
+        {canManage && (
+          <p className="text-center text-xs text-muted-foreground">
+            Toque em um jogador e depois em outro para trocar as posições.
+          </p>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-foreground">
+            <Users className="h-3.5 w-3.5 text-primary" />
+            Elenco ({players.length})
+          </h3>
+          {canManage && (
+            <Button size="sm" onClick={() => setModal({})} className="gap-1.5">
+              <Plus className="h-4 w-4" /> Adicionar
+            </Button>
+          )}
+        </div>
+
+        {players.length === 0 ? (
+          <div className="rounded-2xl border-2 border-dashed border-border py-12 text-center">
+            <Users className="mx-auto h-8 w-8 text-muted-foreground/30" />
+            <p className="mt-2 text-sm font-semibold text-foreground">Nenhum jogador ainda</p>
+            <p className="mt-1 text-xs text-muted-foreground">Toque em Adicionar para cadastrar</p>
           </div>
-
-          <QuadraFormacao
-            titulares={titularesQuadra}
-            jogadores={players}
-            cor={cor}
-            dragging={dragging}
-            onDragStartSlot={(from, jogadorId) => setDragging({ from, jogadorId })}
-            onDropOnSlot={handleDropOnSlot}
-            onSendToBench={sendToBench}
-          />
-
-          <div
-            onDragOver={(e) => { e.preventDefault(); setBenchDropActive(true) }}
-            onDragLeave={() => setBenchDropActive(false)}
-            onDrop={(e) => { e.preventDefault(); handleDropOnBench() }}
-            className={cn(
-              "rounded-xl border-2 border-dashed p-3 transition-all",
-              benchDropActive ? "border-primary/60 bg-primary/5" : "border-border bg-muted/20",
+        ) : (
+          <div className="space-y-4">
+            {titulares.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="px-1 text-[10px] font-bold uppercase tracking-widest text-primary">Titulares</p>
+                {titulares.map((p) => (
+                  <PlayerRow
+                    key={p.id}
+                    jogador={p}
+                    isTitular
+                    canManage={canManage}
+                    onEdit={() => setModal({ jogador: p })}
+                    onToggleTitular={(marcar) => alternarTitular(p, marcar)}
+                  />
+                ))}
+              </div>
             )}
-          >
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
-              Banco ({banco.length}) — arraste um titular aqui para reservar
-            </p>
-            {banco.length === 0 ? (
-              <p className="text-xs text-muted-foreground py-3 text-center">Todos os jogadores estão na quadra</p>
-            ) : (
-              <div className="flex flex-wrap gap-1.5">
-                {banco.map((j) => (
-                  <div
-                    key={j.id}
-                    draggable={canManage}
-                    onDragStart={() => setDragging({ from: "bench", jogadorId: j.id })}
-                    className={cn(
-                      "flex items-center gap-1.5 bg-card border border-border rounded-lg px-2.5 py-1.5 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-primary/5 transition-all select-none",
-                      canManage && "cursor-grab active:cursor-grabbing",
-                    )}
-                  >
-                    {canManage && <GripVertical className="h-3 w-3 text-muted-foreground/50" />}
-                    <span
-                      className="w-5 h-5 rounded-md font-mono text-[10px] font-black grid place-items-center text-white shrink-0"
-                      style={{ background: cor }}
-                    >
-                      {j.numeroCamisa ?? "?"}
-                    </span>
-                    {j.nome.split(" ")[0]}
-                  </div>
+            {reservas.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="px-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Reservas</p>
+                {reservas.map((p) => (
+                  <PlayerRow
+                    key={p.id}
+                    jogador={p}
+                    isTitular={false}
+                    canManage={canManage}
+                    onEdit={() => setModal({ jogador: p })}
+                    onToggleTitular={(marcar) => alternarTitular(p, marcar)}
+                  />
                 ))}
               </div>
             )}
           </div>
-        </div>
+        )}
+      </section>
 
-        {/* Coluna direita: lista completa */}
-        <div className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-1.5">
-            <Users className="h-3.5 w-3.5 text-primary" />
-            Elenco completo ({players.length})
-          </h3>
-
-          {players.length === 0 ? (
-            <div className="rounded-2xl border-2 border-dashed border-border py-12 text-center">
-              <Users className="mx-auto h-8 w-8 text-muted-foreground/30" />
-              <p className="mt-2 text-sm font-semibold text-foreground">Nenhum jogador ainda</p>
-              <p className="text-xs text-muted-foreground mt-1">Adicione abaixo</p>
-            </div>
-          ) : (
-            <div className="space-y-1.5 max-h-[420px] overflow-y-auto pr-1">
-              {titulares.length > 0 && (
-                <>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-primary px-1">Em quadra</p>
-                  {titulares.map((p) => (
-                    <PlayerRow
-                      key={p.id}
-                      jogador={p}
-                      isTitular
-                      canManage={canManage}
-                      onUpdate={(data) => handleUpdate(p.id, data)}
-                      onDelete={() => handleDelete(p.id)}
-                      onToggleTitular={() => toggleTitular(p)}
-                    />
-                  ))}
-                </>
-              )}
-              {banco.length > 0 && (
-                <>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground px-1 pt-1">Banco</p>
-                  {banco.map((p) => (
-                    <PlayerRow
-                      key={p.id}
-                      jogador={p}
-                      isTitular={false}
-                      canManage={canManage}
-                      onUpdate={(data) => handleUpdate(p.id, data)}
-                      onDelete={() => handleDelete(p.id)}
-                      onToggleTitular={() => toggleTitular(p)}
-                      draggable={canManage}
-                      onDragStart={() => setDragging({ from: "bench", jogadorId: p.id })}
-                    />
-                  ))}
-                </>
-              )}
-            </div>
-          )}
-
-          {canManage && (
-            <AddPlayerRow players={players} teamId={time.id} onCreated={(p) => setPlayers((prev) => [...prev, p])} />
-          )}
-        </div>
-      </div>
+      {modal && (
+        <ModalJogador
+          teamId={time.id}
+          jogador={modal.jogador}
+          sugestaoNumero={proximoCamisa(players)}
+          onClose={() => setModal(null)}
+          onSaved={(j, novo) => {
+            setPlayers((prev) =>
+              novo ? [...prev, j] : prev.map((p) => (p.id === j.id ? { ...p, ...j } : p))
+            );
+            setModal(null);
+          }}
+          onDelete={
+            jogadorModal
+              ? async () => {
+                  if (await excluirJogador(jogadorModal.id)) setModal(null)
+                }
+              : undefined
+          }
+        />
+      )}
     </div>
   )
 }
@@ -894,41 +656,31 @@ export default function TorneioTimeDetalhe() {
     <div className="min-h-screen bg-background flex flex-col">
       <SiteHeader />
 
-      {/* Hero */}
-      <div className="relative overflow-hidden">
-        <div
-          className="h-32 md:h-36 w-full"
-          style={{ background: `linear-gradient(135deg, ${cor} 0%, ${cor}cc 55%, ${cor}22 100%)` }}
-        />
-        <div className="max-w-5xl mx-auto px-4">
-          <div className="flex items-end gap-5 -mt-9 pb-3">
-            <div
-              className="h-22 w-22 rounded-2xl border-4 shadow-xl grid place-items-center text-4xl font-black shrink-0 overflow-hidden"
-              style={{ height: 88, width: 88, background: cor, borderColor: "var(--background)", color: corSec }}
-            >
-              {time.logoUrl
-                ? <img src={time.logoUrl} alt={`Brasão ${time.nome}`} className="h-full w-full object-cover" />
-                : time.nome?.[0]?.toUpperCase() ?? "?"}
-            </div>
-            <nav className="flex-1 min-w-0 flex items-center gap-1 text-xs text-muted-foreground pb-1.5">
-              <Link to={`/torneios/${torneioId}`} className="hover:text-primary transition-colors">Torneio</Link>
-              <ChevronRight className="h-3 w-3" />
-              <Link to={`/torneios/${torneioId}/times`} className="hover:text-primary transition-colors">Times</Link>
-              <ChevronRight className="h-3 w-3" />
-              <span className="text-foreground font-medium truncate">{time.nome}</span>
-            </nav>
-            <button
-              onClick={() => navigate(`/torneios/${torneioId}/times`)}
-              className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors pb-1.5 shrink-0"
-            >
-              <ArrowLeft className="h-4 w-4" /> Voltar
-            </button>
-          </div>
+      <div
+        className="relative overflow-hidden"
+        style={{ background: `linear-gradient(160deg, ${cor} 0%, ${cor}cc 60%, ${cor}55 100%)` }}
+      >
+        <button
+          type="button"
+          onClick={() => navigate(`/torneios/${torneioId}/times`)}
+          aria-label="Voltar para os times"
+          className="absolute left-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/30 text-white backdrop-blur-sm transition-transform active:scale-95"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
 
-          {/* Nome fora da faixa do banner — nunca mais cortado */}
-          <h1 className="font-display text-2xl md:text-3xl font-black text-foreground leading-tight truncate pb-5">
-            {time.nome}
-          </h1>
+        <div className="flex flex-col items-center gap-3 px-4 pb-6 pt-14 text-center">
+          <div
+            className="grid h-24 w-24 place-items-center overflow-hidden rounded-2xl border-4 shadow-xl"
+            style={{ background: cor, borderColor: "var(--background)", color: corSec }}
+          >
+            {time.logoUrl ? (
+              <img src={time.logoUrl} alt={`Brasão ${time.nome}`} className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-4xl font-black">{time.nome?.[0]?.toUpperCase() ?? "?"}</span>
+            )}
+          </div>
+          <h1 className="font-display text-2xl font-black text-white drop-shadow-md">{time.nome}</h1>
         </div>
       </div>
 
