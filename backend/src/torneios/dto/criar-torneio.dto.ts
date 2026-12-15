@@ -3,11 +3,13 @@ import {
   IsString,
   IsOptional,
   IsEnum,
-  IsUrl,
   IsISO8601,
   MinLength,
+  Matches,
+  MaxLength,
 } from 'class-validator';
 import { StatusTorneio, VisibilidadeTorneio, FormatoTorneio, TipoTorneio } from '@prisma/client';
+import { IMAGEM } from '../../common/imagem';
 
 export class CriarTorneioDto {
   @ApiProperty({ example: 'Copa Verão 2026' })
@@ -52,13 +54,15 @@ export class CriarTorneioDto {
 
   @ApiPropertyOptional({ example: 'https://cdn.exemplo.com/banner.png' })
   @IsOptional()
-  @IsUrl()
-  bannerUrl?: string;
+  @Matches(IMAGEM, { message: 'Imagem inválida' })
+  @MaxLength(700000)
+  bannerUrl?: string | null;
 
   @ApiPropertyOptional({ example: 'https://cdn.exemplo.com/logo.png' })
   @IsOptional()
-  @IsUrl()
-  logoUrl?: string;
+  @Matches(IMAGEM, { message: 'Imagem inválida' })
+  @MaxLength(700000)
+  logoUrl?: string | null;
 
   @ApiPropertyOptional({ enum: TipoTorneio, default: TipoTorneio.NORMAL })
   @IsOptional()

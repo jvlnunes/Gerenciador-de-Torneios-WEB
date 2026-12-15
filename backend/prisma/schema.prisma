@@ -124,6 +124,7 @@ model Time {
   id                  String           @id @default(uuid())
   nome                String
   logoUrl             String?
+  bannerUrl           String?
   tokenConvite        String?          @unique
   quantidadeJogadores Int              @default(0)
   torneioId           String

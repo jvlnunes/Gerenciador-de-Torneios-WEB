@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { CampoImagem } from "@/components/CampoImagem";
 import { cn } from "@/services/utils";
 import {
   ChevronDown, Check, Loader2, AlertCircle,
@@ -430,8 +431,8 @@ function BlocoMidia({
     setError(null);
     try {
       const updated = await api.torneios.atualizarTorneio(torneio.id, {
-        bannerUrl: bannerUrl || undefined,
-        logoUrl: logoUrl || undefined,
+        bannerUrl: bannerUrl || null,
+        logoUrl: logoUrl || null,
       });
       onSaved(updated);
       setSuccess(true);
@@ -462,51 +463,20 @@ function BlocoMidia({
       )}
 
       <div className="space-y-5">
-        {/* Banner */}
-        <div className="space-y-2">
-          <Label className="text-sm font-semibold">Banner do torneio</Label>
-          <p className="text-xs text-muted-foreground">
-            Imagem exibida no topo. Recomendado: 1200×400px.
-          </p>
-          <div className="rounded-lg border border-border bg-muted/30 overflow-hidden">
-            {bannerUrl ? (
-              <img src={bannerUrl} alt="Banner" className="w-full h-24 object-cover" />
-            ) : (
-              <div className="w-full h-24 flex items-center justify-center">
-                <span className="text-xs text-muted-foreground">Sem banner configurado</span>
-              </div>
-            )}
-          </div>
-          <Input
-            value={bannerUrl}
-            onChange={(e) => { setBannerUrl(e.target.value); setSuccess(false); }}
-            placeholder="https://..."
-            className="h-9"
-          />
-        </div>
-
-        {/* Logo */}
-        <div className="space-y-2">
-          <Label className="text-sm font-semibold">Logo do torneio</Label>
-          <p className="text-xs text-muted-foreground">
-            Exibida nos cards e cabeçalho. Recomendado: 256×256px, quadrado.
-          </p>
-          <div className="flex items-center gap-3">
-            <div className="h-16 w-16 rounded-lg border border-border bg-muted/30 overflow-hidden shrink-0 grid place-items-center">
-              {logoUrl ? (
-                <img src={logoUrl} alt="Logo" className="h-full w-full object-cover" />
-              ) : (
-                <span className="text-[10px] text-muted-foreground text-center px-1">Sem logo</span>
-              )}
-            </div>
-            <Input
-              value={logoUrl}
-              onChange={(e) => { setLogoUrl(e.target.value); setSuccess(false); }}
-              placeholder="https://..."
-              className="h-9 flex-1"
-            />
-          </div>
-        </div>
+        <CampoImagem
+          label="Banner do torneio"
+          hint="Exibido no topo. Recortado em 3:1."
+          formato="banner"
+          value={bannerUrl}
+          onChange={(value) => { setBannerUrl(value); setSuccess(false); }}
+        />
+        <CampoImagem
+          label="Logo do torneio"
+          hint="Quadrada, exibida nos cards e cabeçalho."
+          formato="quadrado"
+          value={logoUrl}
+          onChange={(value) => { setLogoUrl(value); setSuccess(false); }}
+        />
 
         {/* Ações */}
         <div className="flex items-center gap-3 pt-1">

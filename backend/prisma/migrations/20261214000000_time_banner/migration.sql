@@ -1,0 +1,1 @@
+ALTER TABLE "Time" ADD COLUMN "bannerUrl" TEXT;

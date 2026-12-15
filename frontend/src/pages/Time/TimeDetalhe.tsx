@@ -12,6 +12,7 @@ import { cn } from "@/services/utils"
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { ModalJogador } from "@/components/ModalJogador";
 import { Checkbox } from "@/components/ui/checkbox";
+import { CampoImagem } from "@/components/CampoImagem";
 
 import {
   Plus, Loader2, Users, Check, AlertCircle, Instagram, Phone, Globe, Facebook,
@@ -81,7 +82,7 @@ function QuadraFormacao({
     <div
       ref={quadraRef}
       className="relative overflow-hidden rounded-2xl border-4 border-white shadow-inner"
-      style={{ background: "#E89D78", aspectRatio: "1.4 / 1" }}
+      style={{ background: "#E89D78", aspectRatio: "1 / 1" }}
     >
       <div className="absolute bottom-0 right-0 top-0 z-20 w-[3px] bg-white shadow-[0_0_6px_rgba(0,0,0,0.4)]">
         <div className="absolute -left-[5px] -top-1 h-3 w-3 rounded-full border border-white bg-red-500" />
@@ -101,7 +102,7 @@ function QuadraFormacao({
               type="button"
               onClick={() => tocar(indice)}
               className={cn(
-                "relative flex min-h-[52px] flex-col items-center justify-center rounded-lg transition-all",
+                "relative flex min-h-0 flex-col items-center justify-center rounded-lg transition-all",
                 !jogador && "m-0.5 border border-dashed border-white/25",
                 destino && "bg-white/25 ring-2 ring-white/70",
                 ativo && "bg-white/30 ring-2 ring-yellow-300",
@@ -120,14 +121,14 @@ function QuadraFormacao({
                 <div className="flex flex-col items-center">
                   <div
                     className={cn(
-                      "grid h-9 w-9 place-items-center rounded-full border-2 border-white text-sm font-black text-white shadow-md",
+                      "grid h-7 w-7 place-items-center rounded-full border-2 border-white text-xs font-black text-white shadow-md",
                       indice === 1 && "ring-2 ring-yellow-300 ring-offset-1 ring-offset-transparent",
                     )}
                     style={{ background: cor }}
                   >
                     {jogador.numeroCamisa ?? "?"}
                   </div>
-                  <span className="mt-0.5 max-w-[58px] truncate rounded bg-black/30 px-1 py-0.5 text-center text-[9px] font-bold text-white">
+                  <span className="mt-0.5 max-w-[48px] truncate rounded bg-black/30 px-1 py-0.5 text-center text-[8px] font-bold text-white">
                     {jogador.nome.split(" ")[0]}
                   </span>
                 </div>
@@ -159,7 +160,7 @@ function PlayerRow({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors",
+        "flex items-center gap-2 rounded-xl border px-2 py-2 transition-colors",
         isTitular ? "border-primary/25 bg-primary/[0.04]" : "border-border bg-card",
       )}
     >
@@ -172,7 +173,7 @@ function PlayerRow({
       />
       <span
         className={cn(
-          "grid h-8 w-8 shrink-0 place-items-center rounded-lg font-mono text-sm font-black",
+          "grid h-6 w-6 shrink-0 place-items-center rounded-lg font-mono text-xs font-black",
           isTitular ? "text-white" : "bg-muted text-muted-foreground",
         )}
         style={isTitular ? { background: "var(--color-primary)" } : undefined}
@@ -321,62 +322,64 @@ function TabElencoFormacao({ time, canManage }: { time: Time; canManage: boolean
   }
 
   return (
-    <div className="space-y-8">
-      <section className="space-y-3">
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
+        <section className="min-w-0 space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-foreground">
-            <LayoutGrid className="h-3.5 w-3.5 text-primary" />
+          <h3 className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-foreground">
+            <LayoutGrid className="h-3 w-3 text-primary" />
             Formação ({titularesQuadra.length}/6)
           </h3>
           {canManage && (
             <button
               onClick={salvarFormacao}
               disabled={saving}
-              className="flex items-center gap-1.5 text-xs font-semibold text-primary disabled:opacity-50"
+              className="flex items-center gap-1 text-[11px] font-semibold text-primary disabled:opacity-50"
             >
-              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-              Salvar formação
+              {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
+              Salvar
             </button>
           )}
         </div>
 
-        <QuadraFormacao
-          titulares={titularesQuadra}
-          jogadores={players}
-          cor={cor}
-          onTrocar={trocarPosicoes}
-        />
+        <div className="mx-auto w-full max-w-[320px]">
+          <QuadraFormacao
+            titulares={titularesQuadra}
+            jogadores={players}
+            cor={cor}
+            onTrocar={trocarPosicoes}
+          />
+        </div>
         {canManage && (
-          <p className="text-center text-xs text-muted-foreground">
-            Toque em um jogador e depois em outro para trocar as posições.
+          <p className="text-center text-[10px] text-muted-foreground">
+            Toque em um jogador e depois em outro para trocar.
           </p>
         )}
-      </section>
+        </section>
 
-      <section className="space-y-3">
+        <section className="min-w-0 space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-foreground">
-            <Users className="h-3.5 w-3.5 text-primary" />
+          <h3 className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-foreground">
+            <Users className="h-3 w-3 text-primary" />
             Elenco ({players.length})
           </h3>
           {canManage && (
-            <Button size="sm" onClick={() => setModal({})} className="gap-1.5">
-              <Plus className="h-4 w-4" /> Adicionar
+            <Button size="sm" onClick={() => setModal({})} className="h-7 gap-1 px-2 text-xs">
+              <Plus className="h-3 w-3" /> Novo
             </Button>
           )}
         </div>
 
         {players.length === 0 ? (
-          <div className="rounded-2xl border-2 border-dashed border-border py-12 text-center">
-            <Users className="mx-auto h-8 w-8 text-muted-foreground/30" />
-            <p className="mt-2 text-sm font-semibold text-foreground">Nenhum jogador ainda</p>
-            <p className="mt-1 text-xs text-muted-foreground">Toque em Adicionar para cadastrar</p>
+          <div className="rounded-xl border-2 border-dashed border-border py-8 text-center">
+            <Users className="mx-auto h-6 w-6 text-muted-foreground/30" />
+            <p className="mt-2 text-xs font-semibold text-foreground">Nenhum jogador</p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {titulares.length > 0 && (
-              <div className="space-y-1.5">
-                <p className="px-1 text-[10px] font-bold uppercase tracking-widest text-primary">Titulares</p>
+              <div className="space-y-1">
+                <p className="px-1 text-[9px] font-bold uppercase tracking-widest text-primary">Titulares</p>
                 {titulares.map((p) => (
                   <PlayerRow
                     key={p.id}
@@ -390,8 +393,8 @@ function TabElencoFormacao({ time, canManage }: { time: Time; canManage: boolean
               </div>
             )}
             {reservas.length > 0 && (
-              <div className="space-y-1.5">
-                <p className="px-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Reservas</p>
+              <div className="space-y-1">
+                <p className="px-1 text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Reservas</p>
                 {reservas.map((p) => (
                   <PlayerRow
                     key={p.id}
@@ -406,7 +409,8 @@ function TabElencoFormacao({ time, canManage }: { time: Time; canManage: boolean
             )}
           </div>
         )}
-      </section>
+        </section>
+      </div>
 
       {modal && (
         <ModalJogador
@@ -445,6 +449,7 @@ function TabIdentidade({
 }) {
   const [nome, setNome] = useState(time.nome)
   const [logoUrl, setLogoUrl] = useState(time.logoUrl ?? "")
+  const [bannerUrl, setBannerUrl] = useState(time.bannerUrl ?? "")
   const [corPrimaria, setCorPrimaria] = useState(time.corPrimaria ?? "#00843D")
   const [corSecundaria, setCorSecundaria] = useState(time.corSecundaria ?? "#ffffff")
   const [email, setEmail] = useState(time.email ?? "")
@@ -463,7 +468,9 @@ function TabIdentidade({
     setSaving(true); setError(null)
     try {
       const updated = await api.times.atualizar(time.id, {
-        nome: nome.trim(), logoUrl: logoUrl || undefined,
+        nome: nome.trim(),
+        logoUrl: logoUrl || null,
+        bannerUrl: bannerUrl || null,
         corPrimaria: corPrimaria || undefined, corSecundaria: corSecundaria || undefined,
         email: email || undefined, telefone: telefone || undefined,
         instagram: instagram || undefined, whatsapp: whatsapp || undefined,
@@ -509,9 +516,28 @@ function TabIdentidade({
               <Input value={nome} onChange={(e) => setNome(e.target.value)} disabled={!canManage} className="h-11" />
             </div>
 
-            <div className="space-y-2">
-              <Label className="text-sm font-semibold">URL do brasão</Label>
-              <Input value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://..." disabled={!canManage} className="h-11" />
+            <div className="grid gap-5 sm:grid-cols-[auto_1fr]">
+              <CampoImagem
+                label="Brasão"
+                formato="quadrado"
+                value={logoUrl}
+                onChange={(value) => {
+                  setLogoUrl(value)
+                  setSuccess(false)
+                }}
+                disabled={!canManage}
+              />
+              <CampoImagem
+                label="Painel (capa)"
+                hint="Aparece no topo da página do time."
+                formato="banner"
+                value={bannerUrl}
+                onChange={(value) => {
+                  setBannerUrl(value)
+                  setSuccess(false)
+                }}
+                disabled={!canManage}
+              />
             </div>
 
             <div>
@@ -660,6 +686,15 @@ export default function TorneioTimeDetalhe() {
         className="relative overflow-hidden"
         style={{ background: `linear-gradient(160deg, ${cor} 0%, ${cor}cc 60%, ${cor}55 100%)` }}
       >
+        {time.bannerUrl && (
+          <>
+            <img src={time.bannerUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <div
+              className="absolute inset-0"
+              style={{ background: `linear-gradient(180deg, ${cor}66 0%, ${cor}cc 100%)` }}
+            />
+          </>
+        )}
         <button
           type="button"
           onClick={() => navigate(`/torneios/${torneioId}/times`)}
@@ -669,7 +704,7 @@ export default function TorneioTimeDetalhe() {
           <ChevronLeft className="h-5 w-5" />
         </button>
 
-        <div className="flex flex-col items-center gap-3 px-4 pb-6 pt-14 text-center">
+        <div className="relative z-10 flex flex-col items-center gap-3 px-4 pb-6 pt-14 text-center">
           <div
             className="grid h-24 w-24 place-items-center overflow-hidden rounded-2xl border-4 shadow-xl"
             style={{ background: cor, borderColor: "var(--background)", color: corSec }}

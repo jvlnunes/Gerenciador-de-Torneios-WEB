@@ -31,8 +31,8 @@ export interface Torneio {
     dataFim?: string;
     status?: StatusTorneio;
     visibilidade?: VisibilidadeTorneio;
-    bannerUrl?: string;
-    logoUrl?: string;
+    bannerUrl?: string | null;
+    logoUrl?: string | null;
     tokenConvite?: string;
     organizadores?: { usuarioId: string }[];
     podeGerenciar?: boolean;
@@ -44,7 +44,8 @@ export interface Time {
     torneioId: string;
     faseId?: string | null;
     nome: string;
-    logoUrl?: string;
+    logoUrl?: string | null;
+    bannerUrl?: string | null;
     tokenConvite?: string;
     quantidadeJogadores?: number;
     corPrimaria?: string;

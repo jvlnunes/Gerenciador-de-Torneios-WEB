@@ -1,0 +1,49 @@
+name: volleyhub
+
+x-logging: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:15
+    restart: unless-stopped
+    logging: *logs
+    environment:
+      POSTGRES_DB: gerenciador_torneios
+      POSTGRES_USER: volleyhub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Senha do banco ausente}
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "volleyhub", "-d", "gerenciador_torneios"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    image: ghcr.io/jvlnunes/gerenciador-backend:latest
+    restart: unless-stopped
+    logging: *logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: postgresql://volleyhub:${POSTGRES_PASSWORD:?}@postgres:5432/gerenciador_torneios
+      JWT_SECRET: ${JWT_SECRET:?}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      CORS_ORIGIN: ${CORS_ORIGIN:?}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api-docs-json').then(r=>process.exit(r.ok?0:1))"]
+      start_period: 60s
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  dados:

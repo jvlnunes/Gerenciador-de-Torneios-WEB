@@ -104,7 +104,7 @@ function FormBadge({ result }: { result: "V" | "D" | "-" }) {
   );
 }
 
-function EscudoTime({ url, nome }: { url?: string; nome: string }) {
+function EscudoTime({ url, nome }: { url?: string | null; nome: string }) {
   return (
     <div className="h-7 w-7 rounded-md bg-primary/10 grid place-items-center text-xs font-bold text-primary shrink-0 overflow-hidden">
       {url ? (

@@ -1,5 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsOptional, IsUrl, IsEmail, MinLength } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsUrl,
+  IsEmail,
+  MinLength,
+  Matches,
+  MaxLength,
+} from 'class-validator';
+import { IMAGEM } from '../../common/imagem';
 
 export class CriarTimeDto {
   @ApiProperty({ example: 'uuid-do-torneio' })
@@ -13,8 +22,15 @@ export class CriarTimeDto {
 
   @ApiPropertyOptional({ example: 'https://cdn.exemplo.com/brasao.png' })
   @IsOptional()
-  @IsUrl()
-  logoUrl?: string;
+  @Matches(IMAGEM, { message: 'Imagem inválida' })
+  @MaxLength(700000)
+  logoUrl?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Matches(IMAGEM, { message: 'Imagem inválida' })
+  @MaxLength(700000)
+  bannerUrl?: string | null;
 
   @ApiPropertyOptional({ example: '#00843D' })
   @IsOptional()
