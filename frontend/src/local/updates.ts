@@ -13,7 +13,7 @@ export function atualizacao(dados: Versao, instalada: number) {
   return {
     nome: dados.versionName,
     url:
-      "https://main.dardmtemzj1d9.amplifyapp.com/downloads/VolleyHub-" + dados.versionName + ".apk",
+      "https://volleyhub.web.app/downloads/VolleyHub-" + dados.versionName + ".apk",
   };
 }
 let ultima: Promise<ReturnType<typeof atualizacao>> | undefined;

@@ -5,7 +5,7 @@ it("só oferece APK com código superior ao instalado", () => {
   expect(atualizacao(release, 6)).toBeNull();
   expect(atualizacao(release, 7)).toBeNull();
   expect(atualizacao(release, 5)?.url).toBe(
-    "https://main.dardmtemzj1d9.amplifyapp.com/downloads/VolleyHub-1.5.apk",
+    "https://volleyhub.web.app/downloads/VolleyHub-1.5.apk",
   );
   expect(() => atualizacao({ ...release, versionName: "../outro" }, 5)).toThrow();
 });

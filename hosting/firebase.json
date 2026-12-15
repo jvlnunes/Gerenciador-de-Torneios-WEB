@@ -1,0 +1,17 @@
+{
+  "hosting": [
+    {
+      "site": "volleyhub",
+      "public": "site",
+      "ignore": ["**/*.apk", "**/.*", "**/*.map"],
+      "redirects": [
+        {
+          "source": "/downloads/:file",
+          "destination": "https://raw.githubusercontent.com/jvlnunes/Gerenciador-de-Torneios-WEB/main/frontend/downloads/:file",
+          "type": 302
+        }
+      ],
+      "rewrites": [{ "source": "**", "destination": "/index.html" }]
+    }
+  ]
+}
