@@ -1,237 +1,261 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState, type ElementType } from "react";
 import { useNavigate } from "react-router-dom";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
-import   api from "@/services/api";
+import api, { type PerfilUsuario } from "@/services/api";
 import { cn } from "@/services/utils";
-import { PerfilUsuario } from "@/services/api";
 import {
-  Users, UserCog, Plus, Search, Trash2,
-  Loader2, X, AlertCircle, Check, Crown, User,
-  MoreVertical, Eye, EyeOff, RefreshCw,
+  Users,
+  UserCog,
+  Plus,
+  Search,
+  Trash2,
+  Loader2,
+  X,
+  AlertCircle,
+  Check,
+  Crown,
+  User,
+  Eye,
+  EyeOff,
+  RefreshCw,
+  KeyRound,
+  Trophy,
 } from "lucide-react";
 
-/* ─── Tipos locais ─────────────────────────────────────────── */
 interface UsuarioAdmin {
   id: string;
   nome: string;
-  email: string|null;
-  username?:string|null;
+  email: string | null;
+  username?: string | null;
   perfil: PerfilUsuario;
   criadoEm?: string;
 }
 
-/* ─── Helpers de perfil ────────────────────────────────────── */
+interface TorneioResumo {
+  id: string;
+  nome: string;
+  organizadores?: { usuarioId: string }[];
+}
+
+const REGEX_USERNAME = /^[a-z0-9._-]{3,32}$/;
+
+export function gerarUsername(nome: string): string {
+  return nome
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, ".")
+    .replace(/[^a-z0-9._-]/g, "");
+}
+
+function validarUsername(username: string): string | null {
+  if (!username) return "Informe um nome com letras ou números";
+  if (username.length < 3) return "O nome de usuário gerado tem menos de 3 caracteres";
+  if (username.length > 32) return "O nome de usuário gerado passa de 32 caracteres";
+  if (!REGEX_USERNAME.test(username)) return "Nome de usuário inválido";
+  return null;
+}
+
 const PERFIL_CONFIG: Record<
   PerfilUsuario,
-  { label: string; icon: React.ElementType; color: string; badgeClass: string }
+  { label: string; descricao: string; icon: ElementType; color: string; badgeClass: string }
 > = {
   ADMIN: {
     label: "Admin",
+    descricao: "Acesso total ao sistema e à gestão de usuários.",
     icon: Crown,
     color: "text-amber-600",
-    badgeClass: "bg-amber-50 text-amber-700 border-amber-200 border",
+    badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
   },
   GERENTE: {
     label: "Gerente",
+    descricao: "Cria e gerencia torneios, times e partidas.",
     icon: UserCog,
     color: "text-primary",
-    badgeClass: "bg-primary/10 text-primary border-primary/20 border",
+    badgeClass: "bg-primary/10 text-primary border-primary/20",
   },
   USUARIO: {
     label: "Usuário",
+    descricao: "Somente visualização de torneios e estatísticas.",
     icon: User,
     color: "text-muted-foreground",
-    badgeClass: "bg-muted text-muted-foreground border-border border",
+    badgeClass: "bg-muted text-muted-foreground border-border",
   },
 };
 
-/* ─── Modal: criar / editar usuário ────────────────────────── */
-function ModalUsuario({
-  usuario,
-  onClose,
-  onSaved,
-}: {
-  usuario: UsuarioAdmin | null; // null = criação
-  onClose: () => void;
-  onSaved: (u: UsuarioAdmin) => void;
-}) {
-  const isEdit = !!usuario;
+const PERFIS: PerfilUsuario[] = ["USUARIO", "GERENTE", "ADMIN"];
 
-  const [nome, setNome] = useState(usuario?.nome ?? "");
-  const [email, setEmail] = useState(usuario?.email ?? "");
+function SeletorPerfil({
+  value,
+  onChange,
+}: {
+  value: PerfilUsuario;
+  onChange: (perfil: PerfilUsuario) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <div className="grid grid-cols-3 gap-2">
+        {PERFIS.map((perfil) => {
+          const config = PERFIL_CONFIG[perfil];
+          const Icon = config.icon;
+          const ativo = value === perfil;
+          return (
+            <button
+              key={perfil}
+              type="button"
+              onClick={() => onChange(perfil)}
+              className={cn(
+                "flex flex-col items-center gap-1.5 rounded-xl border-2 p-3 text-center transition-all",
+                ativo
+                  ? "border-primary bg-primary/5"
+                  : "border-border bg-card hover:border-primary/40",
+              )}
+            >
+              <Icon className={cn("h-5 w-5", ativo ? config.color : "text-muted-foreground")} />
+              <span className={cn("text-xs font-bold", ativo ? "text-foreground" : "text-muted-foreground")}>
+                {config.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-xs text-muted-foreground">{PERFIL_CONFIG[value].descricao}</p>
+    </div>
+  );
+}
+
+function ModalCriarUsuario({
+  onClose,
+  onCreated,
+}: {
+  onClose: () => void;
+  onCreated: (usuario: UsuarioAdmin) => void;
+}) {
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [perfil, setPerfil] = useState<PerfilUsuario>(usuario?.perfil ?? "USUARIO");
-  const [showSenha, setShowSenha] = useState(false);
+  const [perfil, setPerfil] = useState<PerfilUsuario>("USUARIO");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+
+  const username = useMemo(() => gerarUsername(nome), [nome]);
+  const erroUsername = nome.trim() ? validarUsername(username) : null;
 
   const submit = async () => {
-    if (!nome.trim()) {
-      setError("Informe o nome de usuário");
-      return;
-    }
-    if (!isEdit && !senha.trim()) {
-      setError("Senha é obrigatória para novos usuários");
-      return;
-    }
+    setErro(null);
+    if (!nome.trim()) return setErro("Informe o nome do usuário");
+    if (erroUsername) return setErro(erroUsername);
+    if (senha.length < 6) return setErro("A senha precisa ter pelo menos 6 caracteres");
 
     setSaving(true);
-    setError(null);
-
     try {
-      const saved=await api.request<UsuarioAdmin>(isEdit?"/usuarios/"+usuario.id:"/usuarios",{
-        method:isEdit?"PUT":"POST",
-        body:JSON.stringify({nome:nome.trim(),...(!isEdit?{username:nome.trim()}:{}),email:email.trim()||null,perfil,...(senha?{senha}:{})})
-      })
-      onSaved(saved);
+      const criado = await api.request<UsuarioAdmin>("/usuarios", {
+        method: "POST",
+        body: JSON.stringify({
+          nome: nome.trim(),
+          username,
+          email: email.trim() || null,
+          senha,
+          perfil,
+        }),
+      });
+      onCreated(criado);
     } catch (e) {
-      setError((e as Error).message);
+      setErro(e instanceof Error ? e.message : "Não foi possível criar o usuário");
     } finally {
       setSaving(false);
     }
   };
 
-  const perfis: PerfilUsuario[] = ["USUARIO", "GERENTE", "ADMIN"];
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-      <div className="w-full max-w-md bg-background rounded-2xl border border-border shadow-2xl p-6 space-y-5">
-        {/* Header */}
-        <div className="flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
+      <div className="w-full max-w-md space-y-5 rounded-2xl border border-border bg-background p-6 shadow-2xl">
+        <div className="flex items-start justify-between">
           <div>
-            <h2 className="font-display text-xl font-bold text-foreground">
-              {isEdit ? "Editar usuário" : "Novo usuário"}
-            </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {isEdit ? `Editando ${usuario.username || usuario.email || usuario.nome}` : "Preencha os dados para criar a conta"}
+            <h2 className="font-display text-xl font-bold text-foreground">Novo usuário</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              O nome de usuário é gerado a partir do nome.
             </p>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-lg text-muted-foreground hover:bg-muted transition-colors"
-          >
+          <button onClick={onClose} className="rounded-lg p-2 text-muted-foreground hover:bg-muted">
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {error && (
+        {erro && (
           <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-            <AlertCircle className="h-4 w-4 shrink-0" /> {error}
+            <AlertCircle className="h-4 w-4 shrink-0" /> {erro}
           </div>
         )}
 
         <div className="space-y-4">
-          {/* Nome */}
           <div className="space-y-1.5">
-            <Label className="text-sm font-semibold">{isEdit?"Nome *":"Nome de usuário *"}</Label>
+            <Label className="text-sm font-semibold">Nome *</Label>
             <Input
               value={nome}
-              onChange={(e) => setNome(e.target.value)}
-              placeholder={isEdit?"Nome":"Nome de usuário"}
+              onChange={(event) => setNome(event.target.value)}
+              placeholder="Ex: João Silva"
               className="h-11"
               autoFocus
             />
+            {nome.trim() && (
+              <p className={cn("text-xs", erroUsername ? "text-destructive" : "text-muted-foreground")}>
+                Nome de usuário: <span className="font-mono font-semibold">{erroUsername ? "—" : username}</span>
+                {erroUsername && <> · {erroUsername}</>}
+              </p>
+            )}
           </div>
 
-          {/* E-mail (opcional)/}
           <div className="space-y-1.5">
-            <Label className="text-sm font-semibold">E-mail *</Label>
+            <Label className="text-sm font-semibold">E-mail (opcional)</Label>
             <Input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
               placeholder="email@exemplo.com"
               className="h-11"
             />
           </div>
 
-          {/* Senha */}
           <div className="space-y-1.5">
-            <Label className="text-sm font-semibold">
-              {isEdit ? "Nova senha (deixe em branco para manter)" : "Senha *"}
-            </Label>
+            <Label className="text-sm font-semibold">Senha *</Label>
             <div className="relative">
               <Input
-                type={showSenha ? "text" : "password"}
+                type={mostrarSenha ? "text" : "password"}
                 value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                placeholder={isEdit ? "••••••••" : "Mínimo 6 caracteres"}
+                onChange={(event) => setSenha(event.target.value)}
+                placeholder="Mínimo 6 caracteres"
                 className="h-11 pr-11"
               />
               <button
                 type="button"
-                onClick={() => setShowSenha((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                onClick={() => setMostrarSenha((value) => !value)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               >
-                {showSenha ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {mostrarSenha ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
           </div>
 
-          {/* Perfil */}
           <div className="space-y-2">
             <Label className="text-sm font-semibold">Nível de acesso</Label>
-            <div className="grid grid-cols-3 gap-2">
-              {perfis.map((p) => {
-                const cfg = PERFIL_CONFIG[p];
-                const Icon = cfg.icon;
-                const active = perfil === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setPerfil(p)}
-                    className={cn(
-                      "flex flex-col items-center gap-2 rounded-xl border-2 p-3 text-center transition-all",
-                      active
-                        ? "border-primary bg-primary/5 shadow-sm"
-                        : "border-border bg-card hover:border-primary/40"
-                    )}
-                  >
-                    <Icon
-                      className={cn(
-                        "h-5 w-5",
-                        active ? cfg.color : "text-muted-foreground"
-                      )}
-                    />
-                    <span
-                      className={cn(
-                        "text-xs font-bold",
-                        active ? "text-foreground" : "text-muted-foreground"
-                      )}
-                    >
-                      {cfg.label}
-                    </span>
-                    {active && (
-                      <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {perfil === "ADMIN" && "Acesso total ao sistema, incluindo gestão de usuários."}
-              {perfil === "GERENTE" && "Pode criar e gerenciar torneios, times e partidas."}
-              {perfil === "USUARIO" && "Acesso somente leitura. Pode visualizar torneios e estatísticas."}
-            </p>
+            <SeletorPerfil value={perfil} onChange={setPerfil} />
           </div>
         </div>
 
         <div className="flex gap-3 pt-1">
-          <Button variant="outline" onClick={onClose} className="flex-1 h-11">
+          <Button variant="outline" onClick={onClose} className="h-11 flex-1">
             Cancelar
           </Button>
-          <Button onClick={submit} disabled={saving} className="flex-1 h-11 gap-2 font-semibold">
-            {saving ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Check className="h-4 w-4" />
-            )}
-            {isEdit ? "Salvar alterações" : "Criar usuário"}
+          <Button onClick={submit} disabled={saving} className="h-11 flex-1 gap-2 font-semibold">
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+            Criar usuário
           </Button>
         </div>
       </div>
@@ -239,371 +263,419 @@ function ModalUsuario({
   );
 }
 
-/* ─── Modal: confirmar exclusão ────────────────────────────── */
-function ModalConfirmDelete({
-  usuario,
-  onClose,
-  onConfirm,
-}: {
-  usuario: UsuarioAdmin;
-  onClose: () => void;
-  onConfirm: () => void;
-}) {
-  const [loading, setLoading] = useState(false);
+type AbaEdicao = "dados" | "acesso" | "perfil";
 
-  const handleConfirm = async () => {
-    setLoading(true);
-    await onConfirm();
-    setLoading(false);
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-      <div className="w-full max-w-sm bg-background rounded-2xl border border-border shadow-2xl p-6 space-y-5 text-center">
-        <div className="h-14 w-14 rounded-full bg-destructive/10 grid place-items-center mx-auto">
-          <Trash2 className="h-7 w-7 text-destructive" />
-        </div>
-        <div>
-          <h2 className="font-display text-lg font-bold text-foreground">
-            Excluir usuário?
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            <span className="font-semibold text-foreground">{usuario.nome}</span> será removido
-            permanentemente. Esta ação não pode ser desfeita.
-          </p>
-        </div>
-        <div className="flex gap-3">
-          <Button variant="outline" onClick={onClose} className="flex-1 h-11">
-            Cancelar
-          </Button>
-          <Button
-            onClick={handleConfirm}
-            disabled={loading}
-            className="flex-1 h-11 bg-destructive text-destructive-foreground hover:bg-destructive/90 gap-2"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-            Excluir
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Dropdown de ações por linha ──────────────────────────── */
-function AcoesDropdown({
+function DrawerUsuario({
   usuario,
   currentUserId,
-  onEdit,
-  onDelete,
-  onChangePerfil,
+  torneios,
+  onClose,
+  onSaved,
+  onDeleted,
 }: {
   usuario: UsuarioAdmin;
   currentUserId: string;
-  onEdit: () => void;
-  onDelete: () => void;
-  onChangePerfil: (p: PerfilUsuario) => void;
+  torneios: TorneioResumo[];
+  onClose: () => void;
+  onSaved: (usuario: UsuarioAdmin) => void;
+  onDeleted: (id: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [aba, setAba] = useState<AbaEdicao>("dados");
+  const [nome, setNome] = useState(usuario.nome);
+  const [email, setEmail] = useState(usuario.email ?? "");
+  const [perfil, setPerfil] = useState<PerfilUsuario>(usuario.perfil);
+  const [novaSenha, setNovaSenha] = useState("");
+  const [confirmarSenha, setConfirmarSenha] = useState("");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [sucesso, setSucesso] = useState<string | null>(null);
+  const [confirmarExclusao, setConfirmarExclusao] = useState(false);
+
   const isMe = usuario.id === currentUserId;
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
-
-  const perfisAlternativos = (["USUARIO", "GERENTE", "ADMIN"] as PerfilUsuario[]).filter(
-    (p) => p !== usuario.perfil
+  const torneiosDoUsuario = torneios.filter((torneio) =>
+    (torneio.organizadores ?? []).some((organizador) => organizador.usuarioId === usuario.id),
   );
 
+  const salvar = async (dados: Record<string, unknown>, mensagemSucesso: string) => {
+    setSaving(true);
+    setErro(null);
+    setSucesso(null);
+    try {
+      const atualizado = await api.request<UsuarioAdmin>(`/usuarios/${usuario.id}`, {
+        method: "PUT",
+        body: JSON.stringify(dados),
+      });
+      onSaved(atualizado);
+      setSucesso(mensagemSucesso);
+      return true;
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Não foi possível salvar as alterações");
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const salvarDados = () => {
+    if (!nome.trim()) return setErro("O nome é obrigatório");
+    if (!email.trim() && !usuario.username) {
+      return setErro("Esta conta precisa de e-mail para entrar");
+    }
+    return salvar({ nome: nome.trim(), email: email.trim() || null }, "Dados atualizados");
+  };
+
+  const redefinirSenha = async () => {
+    setErro(null);
+    if (novaSenha.length < 6) return setErro("A senha precisa ter pelo menos 6 caracteres");
+    if (novaSenha !== confirmarSenha) return setErro("As senhas não coincidem");
+    const ok = await salvar({ senha: novaSenha }, "Senha redefinida");
+    if (ok) {
+      setNovaSenha("");
+      setConfirmarSenha("");
+    }
+  };
+
+  const salvarPerfil = () => salvar({ perfil }, "Perfil atualizado");
+
+  const excluir = async () => {
+    setSaving(true);
+    setErro(null);
+    try {
+      await api.request(`/usuarios/${usuario.id}`, { method: "DELETE" });
+      onDeleted(usuario.id);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Não foi possível excluir o usuário");
+      setSaving(false);
+    }
+  };
+
+  const abas: { id: AbaEdicao; label: string }[] = [
+    { id: "dados", label: "Dados" },
+    { id: "acesso", label: "Acesso" },
+    { id: "perfil", label: "Perfil" },
+  ];
+
   return (
-    <div ref={ref} className="relative">
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className="p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm" onClick={onClose}>
+      <aside
+        className="flex h-full w-full max-w-md flex-col border-l border-border bg-background shadow-2xl"
+        onClick={(event) => event.stopPropagation()}
       >
-        <MoreVertical className="h-4 w-4" />
-      </button>
-
-      {open && (
-        <div className="absolute right-0 top-full mt-1 z-20 w-52 rounded-xl border border-border bg-popover shadow-xl overflow-hidden">
-          <button
-            onClick={() => { onEdit(); setOpen(false); }}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-foreground hover:bg-muted transition-colors text-left"
-          >
-            <UserCog className="h-4 w-4 text-muted-foreground" />
-            Editar dados
+        <div className="flex items-start justify-between border-b border-border px-6 py-5">
+          <div className="min-w-0">
+            <p className="truncate font-display text-lg font-bold text-foreground">{usuario.nome}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {usuario.username ? `@${usuario.username}` : usuario.email}
+            </p>
+          </div>
+          <button onClick={onClose} className="rounded-lg p-2 text-muted-foreground hover:bg-muted">
+            <X className="h-4 w-4" />
           </button>
+        </div>
 
-          {perfisAlternativos.length > 0 && (
+        <div className="flex gap-1 border-b border-border px-6">
+          {abas.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => {
+                setAba(item.id);
+                setErro(null);
+                setSucesso(null);
+              }}
+              className={cn(
+                "-mb-px border-b-2 px-3 py-3 text-sm font-semibold transition-colors",
+                aba === item.id
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6">
+          {erro && (
+            <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              <AlertCircle className="h-4 w-4 shrink-0" /> {erro}
+            </div>
+          )}
+          {sucesso && (
+            <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400">
+              <Check className="h-4 w-4 shrink-0" /> {sucesso}
+            </div>
+          )}
+
+          {aba === "dados" && (
             <>
-              <div className="h-px bg-border mx-3" />
-              <div className="px-3 py-2">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">
-                  Alterar perfil
+              <div className="space-y-1.5">
+                <Label className="text-sm font-semibold">Nome *</Label>
+                <Input value={nome} onChange={(event) => setNome(event.target.value)} className="h-11" />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-sm font-semibold">E-mail</Label>
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="email@exemplo.com"
+                  className="h-11"
+                />
+                {!usuario.username && (
+                  <p className="text-xs text-muted-foreground">Obrigatório: esta conta não tem nome de usuário.</p>
+                )}
+              </div>
+              <Button onClick={salvarDados} disabled={saving} className="h-11 w-full gap-2 font-semibold">
+                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                Salvar dados
+              </Button>
+            </>
+          )}
+
+          {aba === "acesso" && (
+            <>
+              <div className="space-y-1.5">
+                <Label className="text-sm font-semibold">Nome de usuário</Label>
+                <Input value={usuario.username ?? ""} disabled placeholder="Sem nome de usuário" className="h-11 font-mono" />
+                <p className="text-xs text-muted-foreground">
+                  Definido no cadastro e não pode ser alterado por aqui.
                 </p>
-                {perfisAlternativos.map((p) => {
-                  const cfg = PERFIL_CONFIG[p];
-                  const Icon = cfg.icon;
-                  return (
-                    <button
-                      key={p}
-                      onClick={() => { onChangePerfil(p); setOpen(false); }}
-                      className="w-full flex items-center gap-2.5 py-2 text-sm text-foreground hover:text-primary transition-colors text-left"
-                    >
-                      <Icon className={cn("h-4 w-4", cfg.color)} />
-                      Tornar {cfg.label}
-                    </button>
-                  );
-                })}
+              </div>
+
+              <div className="space-y-3 rounded-xl border border-border p-4">
+                <div className="flex items-center gap-2">
+                  <KeyRound className="h-4 w-4 text-muted-foreground" />
+                  <p className="text-sm font-semibold text-foreground">Redefinir senha</p>
+                </div>
+                <div className="relative">
+                  <Input
+                    type={mostrarSenha ? "text" : "password"}
+                    value={novaSenha}
+                    onChange={(event) => setNovaSenha(event.target.value)}
+                    placeholder="Nova senha (mín. 6)"
+                    className="h-11 pr-11"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setMostrarSenha((value) => !value)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    {mostrarSenha ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                <Input
+                  type={mostrarSenha ? "text" : "password"}
+                  value={confirmarSenha}
+                  onChange={(event) => setConfirmarSenha(event.target.value)}
+                  placeholder="Confirmar nova senha"
+                  className="h-11"
+                />
+                <Button
+                  variant="outline"
+                  onClick={redefinirSenha}
+                  disabled={saving || !novaSenha}
+                  className="h-11 w-full gap-2"
+                >
+                  {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Redefinir senha
+                </Button>
               </div>
             </>
           )}
 
-          {!isMe && (
+          {aba === "perfil" && (
             <>
-              <div className="h-px bg-border mx-3" />
-              <button
-                onClick={() => { onDelete(); setOpen(false); }}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-colors text-left"
+              <div className="space-y-2">
+                <Label className="text-sm font-semibold">Nível de acesso</Label>
+                <SeletorPerfil value={perfil} onChange={setPerfil} />
+              </div>
+              <Button
+                onClick={salvarPerfil}
+                disabled={saving || perfil === usuario.perfil || (isMe && perfil !== "ADMIN")}
+                className="h-11 w-full gap-2 font-semibold"
               >
-                <Trash2 className="h-4 w-4" />
-                Excluir usuário
-              </button>
+                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                Salvar perfil
+              </Button>
+              {isMe && (
+                <p className="text-xs text-muted-foreground">Você não pode remover o próprio acesso de admin.</p>
+              )}
+
+              <div className="space-y-2 border-t border-border pt-5">
+                <div className="flex items-center gap-2">
+                  <Trophy className="h-4 w-4 text-muted-foreground" />
+                  <p className="text-sm font-semibold text-foreground">
+                    Torneios como organizador ({torneiosDoUsuario.length})
+                  </p>
+                </div>
+                {torneiosDoUsuario.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Não organiza nenhum torneio.</p>
+                ) : (
+                  <ul className="divide-y divide-border rounded-xl border border-border">
+                    {torneiosDoUsuario.map((torneio) => (
+                      <li key={torneio.id} className="px-4 py-2.5 text-sm text-foreground">
+                        {torneio.nome}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {!isMe && (
+                <div className="space-y-2 border-t border-border pt-5">
+                  {!confirmarExclusao ? (
+                    <Button
+                      variant="ghost"
+                      onClick={() => setConfirmarExclusao(true)}
+                      className="w-full gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" /> Excluir usuário
+                    </Button>
+                  ) : (
+                    <div className="space-y-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4">
+                      <p className="text-sm text-foreground">
+                        Excluir <span className="font-semibold">{usuario.nome}</span> permanentemente?
+                      </p>
+                      <div className="flex gap-2">
+                        <Button variant="outline" onClick={() => setConfirmarExclusao(false)} className="h-9 flex-1">
+                          Cancelar
+                        </Button>
+                        <Button
+                          onClick={excluir}
+                          disabled={saving}
+                          className="h-9 flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                          Excluir
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </>
           )}
         </div>
-      )}
+      </aside>
     </div>
   );
 }
 
-/* ─── Stats cards ──────────────────────────────────────────── */
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  color,
-}: {
-  icon: React.ElementType;
-  label: string;
-  value: number;
-  color: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-border bg-card p-5 flex items-center gap-4 shadow-sm">
-      <div className={cn("h-12 w-12 rounded-xl grid place-items-center shrink-0", color)}>
-        <Icon className="h-6 w-6" />
-      </div>
-      <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
-        <p className="text-3xl font-black text-foreground mt-0.5">{value}</p>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Linha de usuário na tabela ───────────────────────────── */
-function UserRow({
+function LinhaUsuario({
   usuario,
-  currentUserId,
-  onEdit,
-  onDelete,
-  onChangePerfil,
+  isMe,
+  onClick,
 }: {
   usuario: UsuarioAdmin;
-  currentUserId: string;
-  onEdit: () => void;
-  onDelete: () => void;
-  onChangePerfil: (p: PerfilUsuario) => void;
+  isMe: boolean;
+  onClick: () => void;
 }) {
-  const cfg = PERFIL_CONFIG[usuario.perfil];
-  const Icon = cfg.icon;
-  const isMe = usuario.id === currentUserId;
-
+  const config = PERFIL_CONFIG[usuario.perfil];
+  const Icon = config.icon;
   return (
-    <tr className="border-b border-border hover:bg-muted/20 transition-colors group">
-      {/* Avatar + Nome */}
+    <tr onClick={onClick} className="cursor-pointer border-b border-border transition-colors hover:bg-muted/30">
       <td className="px-5 py-4">
         <div className="flex items-center gap-3">
           <div
             className={cn(
-              "h-9 w-9 rounded-xl grid place-items-center text-sm font-black text-white shrink-0",
+              "grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-black text-white",
               usuario.perfil === "ADMIN"
                 ? "bg-amber-500"
                 : usuario.perfil === "GERENTE"
-                ? "bg-primary"
-                : "bg-muted-foreground/60"
+                  ? "bg-primary"
+                  : "bg-muted-foreground/60",
             )}
           >
             {usuario.nome?.[0]?.toUpperCase() ?? "?"}
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-foreground truncate flex items-center gap-1.5">
+            <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-foreground">
               {usuario.nome}
               {isMe && (
-                <span className="text-[10px] font-bold text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">
+                <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">
                   você
                 </span>
               )}
             </p>
-            <p className="text-xs text-muted-foreground truncate">{usuario.username && "@"+usuario.username+" "}{usuario.email}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {[usuario.username && `@${usuario.username}`, usuario.email].filter(Boolean).join(" · ")}
+            </p>
           </div>
         </div>
       </td>
-
-      {/* Perfil */}
       <td className="px-4 py-4">
-        <div className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold", cfg.badgeClass)}>
+        <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold", config.badgeClass)}>
           <Icon className="h-3 w-3" />
-          {cfg.label}
-        </div>
+          {config.label}
+        </span>
       </td>
-
-      {/* Data de cadastro */}
       <td className="px-4 py-4 text-sm text-muted-foreground">
-        {usuario.criadoEm
-          ? new Date(usuario.criadoEm).toLocaleDateString("pt-BR")
-          : "—"}
-      </td>
-
-      {/* Ações */}
-      <td className="px-4 py-4 text-right">
-        <AcoesDropdown
-          usuario={usuario}
-          currentUserId={currentUserId}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          onChangePerfil={onChangePerfil}
-        />
+        {usuario.criadoEm ? new Date(usuario.criadoEm).toLocaleDateString("pt-BR") : "—"}
       </td>
     </tr>
   );
 }
 
-/* ─── Página principal ─────────────────────────────────────── */
 export default function AdminUsuarios() {
   const { user } = useAuth();
   const navigate = useNavigate();
-
   const [usuarios, setUsuarios] = useState<UsuarioAdmin[]>([]);
+  const [torneios, setTorneios] = useState<TorneioResumo[]>([]);
   const [loading, setLoading] = useState(true);
+  const [erroCarga, setErroCarga] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [filterPerfil, setFilterPerfil] = useState<PerfilUsuario | "TODOS">("TODOS");
+  const [filtroPerfil, setFiltroPerfil] = useState<PerfilUsuario | "TODOS">("TODOS");
+  const [modalCriar, setModalCriar] = useState(false);
+  const [editando, setEditando] = useState<UsuarioAdmin | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
-  const [modalUsuario, setModalUsuario] = useState<UsuarioAdmin | null | "new">(undefined as any);
-  const [modalDelete, setModalDelete] = useState<UsuarioAdmin | null>(null);
-  const [actionLoading, setActionLoading] = useState(false);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const mostrarToast = (mensagem: string) => {
+    setToast(mensagem);
+    window.setTimeout(() => setToast(null), 3000);
+  };
 
-  // Guard: só ADMIN pode acessar
-  useEffect(() => {
-    if (user && user.perfil !== "ADMIN") {
-      navigate("/torneios");
-    }
-  }, [user, navigate]);
-
-  const apiUrl = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:3000";
-
-  const load = async () => {
+  const carregar = async () => {
     setLoading(true);
+    setErroCarga(null);
     try {
-      const token = localStorage.getItem("vb_token");
-      const res = await fetch(`${apiUrl}/usuarios`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (!res.ok) throw new Error();
-      const data = await res.json();
-      setUsuarios(data);
-    } catch {
-      // fallback vazio
+      const [usuariosCarregados, torneiosCarregados] = await Promise.all([
+        api.request<UsuarioAdmin[]>("/usuarios"),
+        api.request<TorneioResumo[]>("/torneios").catch(() => []),
+      ]);
+      setUsuarios(usuariosCarregados);
+      setTorneios(torneiosCarregados);
+    } catch (e) {
+      setErroCarga(e instanceof Error ? e.message : "Erro desconhecido");
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { load(); }, []);
-
-  const showSuccess = (msg: string) => {
-    setSuccessMsg(msg);
-    setTimeout(() => setSuccessMsg(null), 3000);
-  };
-
-  const handleSaved = (saved: UsuarioAdmin) => {
-    setUsuarios((prev) => {
-      const idx = prev.findIndex((u) => u.id === saved.id);
-      if (idx >= 0) {
-        const next = [...prev];
-        next[idx] = saved;
-        return next;
-      }
-      return [...prev, saved];
-    });
-    setModalUsuario(undefined as any);
-    showSuccess(
-      modalUsuario === "new"
-        ? `Usuário ${saved.nome} criado com sucesso!`
-        : `Dados de ${saved.nome} atualizados.`
-    );
-  };
-
-  const handleDelete = async () => {
-    if (!modalDelete) return;
-    setActionLoading(true);
-    try {
-      const token = localStorage.getItem("vb_token");
-      await fetch(`${apiUrl}/usuarios/${modalDelete.id}`, {
-        method: "DELETE",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      setUsuarios((prev) => prev.filter((u) => u.id !== modalDelete.id));
-      showSuccess(`${modalDelete.nome} foi removido.`);
-    } catch {
-      // silencioso
-    } finally {
-      setActionLoading(false);
-      setModalDelete(null);
+  useEffect(() => {
+    if (user && user.perfil !== "ADMIN") {
+      navigate("/torneios");
+      return;
     }
-  };
-
-  const handleChangePerfil = async (usuario: UsuarioAdmin, novoPerfil: PerfilUsuario) => {
-    try {
-      const token = localStorage.getItem("vb_token");
-      const res = await fetch(`${apiUrl}/usuarios/${usuario.id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ perfil: novoPerfil }),
-      });
-      if (!res.ok) throw new Error();
-      const updated = await res.json();
-      setUsuarios((prev) => prev.map((u) => (u.id === usuario.id ? updated : u)));
-      showSuccess(`${usuario.nome} agora é ${PERFIL_CONFIG[novoPerfil].label}.`);
-    } catch {
-      // silencioso
+    if (user?.perfil === "ADMIN") {
+      void carregar();
     }
-  };
+  }, [user, navigate]);
 
-  /* Filtros */
-  const filtered = usuarios.filter((u) => {
-    const matchSearch =
-      u.nome.toLowerCase().includes(search.toLowerCase()) ||
-      (u.email??"").toLowerCase().includes(search.toLowerCase()) || (u.username??"").toLowerCase().includes(search.toLowerCase());
-    const matchPerfil = filterPerfil === "TODOS" || u.perfil === filterPerfil;
-    return matchSearch && matchPerfil;
+  const filtrados = usuarios.filter((usuario) => {
+    const termo = search.toLowerCase();
+    const bateBusca =
+      usuario.nome.toLowerCase().includes(termo) ||
+      (usuario.email ?? "").toLowerCase().includes(termo) ||
+      (usuario.username ?? "").toLowerCase().includes(termo);
+    const batePerfil = filtroPerfil === "TODOS" || usuario.perfil === filtroPerfil;
+    return bateBusca && batePerfil;
   });
 
-  const stats = {
+  const contagem = {
     total: usuarios.length,
-    admins: usuarios.filter((u) => u.perfil === "ADMIN").length,
-    gerentes: usuarios.filter((u) => u.perfil === "GERENTE").length,
-    usuarios: usuarios.filter((u) => u.perfil === "USUARIO").length,
+    admins: usuarios.filter((usuario) => usuario.perfil === "ADMIN").length,
+    gerentes: usuarios.filter((usuario) => usuario.perfil === "GERENTE").length,
+    usuarios: usuarios.filter((usuario) => usuario.perfil === "USUARIO").length,
   };
 
   if (user?.perfil !== "ADMIN") return null;
@@ -612,147 +684,132 @@ export default function AdminUsuarios() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
-      {/* Modais */}
-      {modalUsuario != null && (
-        <ModalUsuario
-          usuario={modalUsuario === "new" ? null : modalUsuario as UsuarioAdmin}
-          onClose={() => setModalUsuario(undefined as any)}
-          onSaved={handleSaved}
+      {modalCriar && (
+        <ModalCriarUsuario
+          onClose={() => setModalCriar(false)}
+          onCreated={(usuario) => {
+            setUsuarios((atuais) => [...atuais, usuario]);
+            setModalCriar(false);
+            mostrarToast(`Usuário ${usuario.nome} criado`);
+          }}
         />
       )}
 
-      {modalDelete && (
-        <ModalConfirmDelete
-          usuario={modalDelete}
-          onClose={() => setModalDelete(null)}
-          onConfirm={handleDelete}
+      {editando && (
+        <DrawerUsuario
+          usuario={editando}
+          currentUserId={user.id}
+          torneios={torneios}
+          onClose={() => setEditando(null)}
+          onSaved={(usuario) => {
+            setUsuarios((atuais) =>
+              atuais.map((atual) => (atual.id === usuario.id ? { ...atual, ...usuario } : atual)),
+            );
+            setEditando((atual) => (atual ? { ...atual, ...usuario } : atual));
+          }}
+          onDeleted={(id) => {
+            setUsuarios((atuais) => atuais.filter((usuario) => usuario.id !== id));
+            setEditando(null);
+            mostrarToast("Usuário excluído");
+          }}
         />
       )}
 
       <div className="container mx-auto max-w-5xl px-4 py-10">
-
-        {/* Header */}
-        <div className="flex items-end justify-between gap-4 mb-8">
+        <div className="mb-8 flex items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-4xl font-bold tracking-tight text-foreground">
-              Gerenciar Usuários
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Cadastre, edite e controle os níveis de acesso da plataforma.
-            </p>
+            <h1 className="font-display text-4xl font-bold tracking-tight text-foreground">Usuários</h1>
+            <p className="mt-1 text-muted-foreground">Cadastre contas e controle os níveis de acesso.</p>
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={load}
+              onClick={carregar}
               disabled={loading}
-              className="p-2.5 rounded-xl border border-border text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
               title="Recarregar"
+              className="rounded-xl border border-border p-2.5 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
             </button>
-            <Button onClick={() => setModalUsuario("new")} className="gap-2">
+            <Button onClick={() => setModalCriar(true)} className="gap-2">
               <Plus className="h-4 w-4" /> Novo usuário
             </Button>
           </div>
         </div>
 
-        {/* Toast de sucesso */}
-        {successMsg && (
-          <div className="mb-5 flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800 px-4 py-3 text-sm text-green-700 dark:text-green-400 shadow-sm">
-            <Check className="h-4 w-4 shrink-0" />
-            {successMsg}
+        {toast && (
+          <div className="mb-5 flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400">
+            <Check className="h-4 w-4 shrink-0" /> {toast}
           </div>
         )}
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <StatCard
-            icon={Users}
-            label="Total"
-            value={stats.total}
-            color="bg-muted text-foreground"
-          />
-          <StatCard
-            icon={Crown}
-            label="Admins"
-            value={stats.admins}
-            color="bg-amber-50 dark:bg-amber-900/20 text-amber-600"
-          />
-          <StatCard
-            icon={UserCog}
-            label="Gerentes"
-            value={stats.gerentes}
-            color="bg-primary/10 text-primary"
-          />
-          <StatCard
-            icon={User}
-            label="Usuários"
-            value={stats.usuarios}
-            color="bg-muted text-muted-foreground"
-          />
+        {erroCarga && (
+          <div className="mb-5 flex items-center justify-between gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <span className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" /> Não foi possível carregar: {erroCarga}
+            </span>
+            <Button size="sm" variant="outline" onClick={carregar}>
+              Tentar de novo
+            </Button>
+          </div>
+        )}
+
+        <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[
+            { icon: Users, label: "Total", value: contagem.total, color: "bg-muted text-foreground" },
+            { icon: Crown, label: "Admins", value: contagem.admins, color: "bg-amber-50 text-amber-600 dark:bg-amber-900/20" },
+            { icon: UserCog, label: "Gerentes", value: contagem.gerentes, color: "bg-primary/10 text-primary" },
+            { icon: User, label: "Usuários", value: contagem.usuarios, color: "bg-muted text-muted-foreground" },
+          ].map((stat) => (
+            <div key={stat.label} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <div className={cn("grid h-11 w-11 place-items-center rounded-xl", stat.color)}>
+                <stat.icon className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{stat.label}</p>
+                <p className="mt-0.5 text-2xl font-black text-foreground">{stat.value}</p>
+              </div>
+            </div>
+          ))}
         </div>
 
-        {/* Filtros */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-5">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <div className="mb-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+          <div className="relative max-w-sm flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por nome ou e-mail..."
-              className="pl-9 h-10"
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Buscar por nome, usuário ou e-mail…"
+              className="h-10 pl-9"
             />
-            {search && (
-              <button
-                onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
           </div>
-
-          {/* Filtro de perfil */}
-          <div className="flex gap-1.5 flex-wrap">
-            {(["TODOS", "ADMIN", "GERENTE", "USUARIO"] as const).map((p) => {
-              const isActive = filterPerfil === p;
-              const cfg = p !== "TODOS" ? PERFIL_CONFIG[p] : null;
-              return (
-                <button
-                  key={p}
-                  onClick={() => setFilterPerfil(p)}
-                  className={cn(
-                    "px-3 py-1.5 rounded-full text-xs font-bold transition-all border",
-                    isActive
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-card text-muted-foreground border-border hover:border-primary/40 hover:text-foreground"
-                  )}
-                >
-                  {p === "TODOS" ? "Todos" : cfg?.label}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap gap-1.5">
+            {(["TODOS", "ADMIN", "GERENTE", "USUARIO"] as const).map((perfil) => (
+              <button
+                key={perfil}
+                onClick={() => setFiltroPerfil(perfil)}
+                className={cn(
+                  "rounded-full border px-3 py-1.5 text-xs font-bold transition-all",
+                  filtroPerfil === perfil
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                )}
+              >
+                {perfil === "TODOS" ? "Todos" : PERFIL_CONFIG[perfil].label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Tabela */}
-        <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
           {loading ? (
             <div className="flex justify-center py-20">
               <Loader2 className="h-7 w-7 animate-spin text-primary" />
             </div>
-          ) : filtered.length === 0 ? (
+          ) : filtrados.length === 0 ? (
             <div className="py-20 text-center">
               <Users className="mx-auto h-10 w-10 text-muted-foreground/30" />
               <p className="mt-3 text-sm font-semibold text-foreground">
-                {search || filterPerfil !== "TODOS"
-                  ? "Nenhum usuário encontrado"
-                  : "Nenhum usuário cadastrado"}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                {search
-                  ? "Tente outros termos de busca"
-                  : "Crie o primeiro usuário clicando em \"Novo usuário\""}
+                {search || filtroPerfil !== "TODOS" ? "Nenhum usuário encontrado" : "Nenhum usuário cadastrado"}
               </p>
             </div>
           ) : (
@@ -760,83 +817,24 @@ export default function AdminUsuarios() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/40">
-                    <th className="text-left px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Usuário
-                    </th>
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Perfil
-                    </th>
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Cadastrado em
-                    </th>
-                    <th className="px-4 py-3" />
+                    <th className="px-5 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Usuário</th>
+                    <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Perfil</th>
+                    <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Cadastrado em</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map((u) => (
-                    <UserRow
-                      key={u.id}
-                      usuario={u}
-                      currentUserId={user?.id ?? ""}
-                      onEdit={() => setModalUsuario(u)}
-                      onDelete={() => setModalDelete(u)}
-                      onChangePerfil={(p) => handleChangePerfil(u, p)}
+                  {filtrados.map((usuario) => (
+                    <LinhaUsuario
+                      key={usuario.id}
+                      usuario={usuario}
+                      isMe={usuario.id === user.id}
+                      onClick={() => setEditando(usuario)}
                     />
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-
-          {/* Rodapé da tabela */}
-          {!loading && filtered.length > 0 && (
-            <div className="px-5 py-3 border-t border-border bg-muted/20 flex items-center justify-between text-xs text-muted-foreground">
-              <span>
-                {filtered.length} usuário{filtered.length !== 1 ? "s" : ""}
-                {(search || filterPerfil !== "TODOS") && ` de ${usuarios.length} total`}
-              </span>
-              {(search || filterPerfil !== "TODOS") && (
-                <button
-                  onClick={() => { setSearch(""); setFilterPerfil("TODOS"); }}
-                  className="text-primary hover:underline font-medium"
-                >
-                  Limpar filtros
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Legenda de perfis */}
-        <div className="mt-6 rounded-xl border border-border bg-card p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {(["ADMIN", "GERENTE", "USUARIO"] as PerfilUsuario[]).map((p) => {
-            const cfg = PERFIL_CONFIG[p];
-            const Icon = cfg.icon;
-            return (
-              <div key={p} className="flex items-start gap-3">
-                <div
-                  className={cn(
-                    "h-8 w-8 rounded-lg grid place-items-center shrink-0",
-                    p === "ADMIN"
-                      ? "bg-amber-50 dark:bg-amber-900/20"
-                      : p === "GERENTE"
-                      ? "bg-primary/10"
-                      : "bg-muted"
-                  )}
-                >
-                  <Icon className={cn("h-4 w-4", cfg.color)} />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-foreground">{cfg.label}</p>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    {p === "ADMIN" && "Acesso total ao sistema e gestão de usuários."}
-                    {p === "GERENTE" && "Cria e gerencia torneios, times e partidas."}
-                    {p === "USUARIO" && "Somente visualização de torneios e estatísticas."}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
         </div>
       </div>
     </div>

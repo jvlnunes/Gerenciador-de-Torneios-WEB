@@ -14,7 +14,7 @@ ADMIN_EMAIL=$email
 ADMIN_PASSWORD=$senha
 POSTGRES_PASSWORD=$banco
 JWT_SECRET=$jwt
-CORS_ORIGIN=https://volleyhub.web.app
+CORS_ORIGIN=https://volleyhub.web.app,https://localhost
 EOF
   printf 'Guarde a senha inicial do administrador em local seguro: %s\n' "$senha"
 fi

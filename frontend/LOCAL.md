@@ -35,7 +35,7 @@ O app grava no SQLite primeiro. Envia uma cópia JSON por torneio (até 5 MB por
 
 No backend, revise as migrações pendentes com npx prisma migrate status antes de aplicar npx prisma migrate deploy no ambiente escolhido. Publique a API atualizada. Configure JWT_SECRET e, se usar CORS_ORIGIN, inclua https://localhost para Android e a origem exata do Vite. A tabela TorneioOffline separa as cópias de visitante e conta por origem. A web mostra os torneios vinculados na lista normal do titular e do administrador. Apenas o administrador acessa a aba Torneios sem vinculação.
 
-No navegador, o padrão é http://localhost:3000. O APK usa https://voleihub.duckdns.org. Para substituir apenas o destino Android inclua VITE_ANDROID_API_URL=https://seu-servidor em frontend/.env.offline.local e execute npm run android:sync antes de compilar o APK. A URL do servidor é definida no build. A sessão usa localStorage nesta versão de teste. Evite dados sensíveis e aparelhos compartilhados.
+No navegador, o padrão é http://localhost:3000. O APK usa https://srvtorneios.taildc3d80.ts.net. Para substituir apenas o destino Android inclua VITE_ANDROID_API_URL=https://seu-servidor em frontend/.env.offline.local e execute npm run android:sync antes de compilar o APK. A URL do servidor é definida no build. A sessão usa localStorage nesta versão de teste. Evite dados sensíveis e aparelhos compartilhados.
 
 Teste com dados fictícios. Crie um torneio offline, confira o envio pendente e retome a rede. Verifique na tabela TorneioOffline se há uma linha com usuarioId nulo para o visitante, edite o placar e confira se a revisão da mesma linha aumentou. A mensagem Em dia indica ausência de pendências locais.
 
