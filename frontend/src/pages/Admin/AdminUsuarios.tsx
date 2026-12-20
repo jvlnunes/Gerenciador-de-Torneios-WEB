@@ -263,9 +263,7 @@ function ModalCriarUsuario({
   );
 }
 
-type AbaEdicao = "dados" | "acesso" | "perfil";
-
-function DrawerUsuario({
+function ModalEditarUsuario({
   usuario,
   currentUserId,
   torneios,
@@ -280,7 +278,6 @@ function DrawerUsuario({
   onSaved: (usuario: UsuarioAdmin) => void;
   onDeleted: (id: string) => void;
 }) {
-  const [aba, setAba] = useState<AbaEdicao>("dados");
   const [nome, setNome] = useState(usuario.nome);
   const [email, setEmail] = useState(usuario.email ?? "");
   const [perfil, setPerfil] = useState<PerfilUsuario>(usuario.perfil);
@@ -350,19 +347,16 @@ function DrawerUsuario({
     }
   };
 
-  const abas: { id: AbaEdicao; label: string }[] = [
-    { id: "dados", label: "Dados" },
-    { id: "acesso", label: "Acesso" },
-    { id: "perfil", label: "Perfil" },
-  ];
-
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm" onClick={onClose}>
-      <aside
-        className="flex h-full w-full max-w-md flex-col border-l border-border bg-background shadow-2xl"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="max-h-[90vh] w-full max-w-lg space-y-6 overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-border px-6 py-5">
+        <div className="flex items-start justify-between">
           <div className="min-w-0">
             <p className="truncate font-display text-lg font-bold text-foreground">{usuario.nome}</p>
             <p className="truncate text-xs text-muted-foreground">
@@ -374,28 +368,7 @@ function DrawerUsuario({
           </button>
         </div>
 
-        <div className="flex gap-1 border-b border-border px-6">
-          {abas.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => {
-                setAba(item.id);
-                setErro(null);
-                setSucesso(null);
-              }}
-              className={cn(
-                "-mb-px border-b-2 px-3 py-3 text-sm font-semibold transition-colors",
-                aba === item.id
-                  ? "border-primary text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6">
+        <div className="space-y-6">
           {erro && (
             <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               <AlertCircle className="h-4 w-4 shrink-0" /> {erro}
@@ -407,8 +380,8 @@ function DrawerUsuario({
             </div>
           )}
 
-          {aba === "dados" && (
-            <>
+          <section className="space-y-3">
+            <h3 className="text-sm font-bold text-foreground">Dados</h3>
               <div className="space-y-1.5">
                 <Label className="text-sm font-semibold">Nome *</Label>
                 <Input value={nome} onChange={(event) => setNome(event.target.value)} className="h-11" />
@@ -430,11 +403,10 @@ function DrawerUsuario({
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Salvar dados
               </Button>
-            </>
-          )}
+          </section>
 
-          {aba === "acesso" && (
-            <>
+          <section className="space-y-3 border-t border-border pt-6">
+            <h3 className="text-sm font-bold text-foreground">Acesso</h3>
               <div className="space-y-1.5">
                 <Label className="text-sm font-semibold">Nome de usuário</Label>
                 <Input value={usuario.username ?? ""} disabled placeholder="Sem nome de usuário" className="h-11 font-mono" />
@@ -481,11 +453,10 @@ function DrawerUsuario({
                   Redefinir senha
                 </Button>
               </div>
-            </>
-          )}
+          </section>
 
-          {aba === "perfil" && (
-            <>
+          <section className="space-y-4 border-t border-border pt-6">
+            <h3 className="text-sm font-bold text-foreground">Perfil</h3>
               <div className="space-y-2">
                 <Label className="text-sm font-semibold">Nível de acesso</Label>
                 <SeletorPerfil value={perfil} onChange={setPerfil} />
@@ -553,10 +524,9 @@ function DrawerUsuario({
                   )}
                 </div>
               )}
-            </>
-          )}
+          </section>
         </div>
-      </aside>
+      </div>
     </div>
   );
 }
@@ -696,7 +666,7 @@ export default function AdminUsuarios() {
       )}
 
       {editando && (
-        <DrawerUsuario
+        <ModalEditarUsuario
           usuario={editando}
           currentUserId={user.id}
           torneios={torneios}

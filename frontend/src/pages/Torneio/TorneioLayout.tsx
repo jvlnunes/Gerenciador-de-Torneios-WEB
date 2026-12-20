@@ -260,7 +260,7 @@ export default function TorneioLayout() {
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
-        <SiteHeader />
+        <SiteHeader nomeTorneio={torneio?.nome} />
         <div className="flex flex-1 items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
@@ -274,7 +274,7 @@ export default function TorneioLayout() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" }}>
-      <SiteHeader />
+      <SiteHeader nomeTorneio={torneio.nome} />
       <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
         <TorneioSidebar
           torneio={torneio}

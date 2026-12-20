@@ -644,6 +644,10 @@ export default function TorneioTimeDetalhe() {
   const [activeTab, setActiveTab] = useState<Tab>("elenco")
 
   const canManage = torneio ? api.torneios.podeGerenciarTorneio(torneio, user) : false
+  const voltarParaTimes = () => {
+    const idTorneio = time?.torneioId ?? torneioId;
+    navigate(idTorneio ? `/torneios/${idTorneio}/times` : "/torneios", { replace: true });
+  };
 
   useEffect(() => {
     if (!timeId) return
@@ -680,7 +684,7 @@ export default function TorneioTimeDetalhe() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <SiteHeader />
+      <SiteHeader nomeTorneio={torneio?.nome} nomeTime={time.nome} />
 
       <div
         className="relative overflow-hidden"
@@ -697,7 +701,7 @@ export default function TorneioTimeDetalhe() {
         )}
         <button
           type="button"
-          onClick={() => navigate(`/torneios/${torneioId}/times`)}
+          onClick={voltarParaTimes}
           aria-label="Voltar para os times"
           className="absolute left-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/30 text-white backdrop-blur-sm transition-transform active:scale-95"
         >

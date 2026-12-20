@@ -16,6 +16,7 @@ model Usuario {
   email               String?               @unique
   senha               String
   perfil              PerfilUsuario         @default(USUARIO)
+  ultimasRegras       Json?
   criadoEm            DateTime              @default(now())
   perfisJogador       Jogador[]
   torneiosOrganizados OrganizadorTorneios[]

@@ -1,10 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
 import api from "@/services/api";
+import { local } from "@/services/api/cliente";
 import type { RegrasTorneio } from "@/services/api/interfaces";
 import { cn } from "@/services/utils";
 import {
-  Loader2, Check, AlertCircle, Trophy, Zap,
-  Users, RotateCcw, Info,
+  Loader2, Check, AlertCircle, Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -160,53 +160,6 @@ function BooleanToggle({
   );
 }
 
-/* ─── Resumo das regras ──────────────────────────────────── */
-function ResumoRegras({ r }: { r: Omit<RegrasTorneio, "id" | "torneioId"> }) {
-  const totalSets = r.setsParaVencer * 2 - 1;
-  return (
-    <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-1.5 text-sm">
-      <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
-        Resumo
-      </p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-        <p className="text-muted-foreground flex items-center gap-2">
-          <Trophy className="h-3.5 w-3.5 text-primary shrink-0" />
-          <span>
-            Melhor de <strong className="text-foreground">{totalSets} sets</strong>{" "}
-            (primeiro a vencer <strong className="text-foreground">{r.setsParaVencer}</strong>)
-          </span>
-        </p>
-        <p className="text-muted-foreground flex items-center gap-2">
-          <Zap className="h-3.5 w-3.5 text-primary shrink-0" />
-          <span>
-            Sets regulares: <strong className="text-foreground">{r.pontosPorSet} pts</strong>
-          </span>
-        </p>
-        <p className="text-muted-foreground flex items-center gap-2">
-          <RotateCcw className="h-3.5 w-3.5 text-primary shrink-0" />
-          <span>
-            {r.setsParaVencer > 1 ? `${totalSets}º set` : "Set decisivo"}:{" "}
-            <strong className="text-foreground">{r.pontosTieBreak} pts</strong>
-          </span>
-        </p>
-        <p className="text-muted-foreground flex items-center gap-2">
-          <Users className="h-3.5 w-3.5 text-primary shrink-0" />
-          <span>
-            <strong className="text-foreground">{r.limiteJogadoresPorTime}</strong> titulares por equipe
-          </span>
-        </p>
-        <p className="text-muted-foreground flex items-center gap-2 sm:col-span-2">
-          <Info className="h-3.5 w-3.5 text-primary shrink-0" />
-          <span>
-            Vencer por 2 pontos de diferença:{" "}
-            <strong className="text-foreground">{r.vantagemDoisPontos ? "Sim" : "Não"}</strong>
-          </span>
-        </p>
-      </div>
-    </div>
-  );
-}
-
 /* ─── Componente principal ───────────────────────────────── */
 interface Props {
   torneioId: string;
@@ -219,6 +172,7 @@ export function RegrasTorneioForm({ torneioId, canManage }: Props) {
   const [success, setSuccess] = useState(false);
   const [error, setError]     = useState<string | null>(null);
   const [dirty, setDirty]     = useState(false);
+  const [presetAtivo, setPresetAtivo] = useState("Personalizado");
 
   const [form, setForm] = useState<Omit<RegrasTorneio, "id" | "torneioId">>({
     setsParaVencer: 3,
@@ -244,8 +198,9 @@ export function RegrasTorneioForm({ torneioId, canManage }: Props) {
       };
       setForm(values);
       setOriginal(values);
+      setPresetAtivo("Personalizado");
     } catch (e) {
-      setError("Não foi possível carregar as regras.");
+      setError(e instanceof Error ? e.message : "Não foi possível carregar as regras.");
     } finally {
       setLoading(false);
     }
@@ -255,13 +210,17 @@ export function RegrasTorneioForm({ torneioId, canManage }: Props) {
 
   const update = <K extends keyof typeof form>(key: K, value: typeof form[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+    setPresetAtivo("Personalizado");
     setDirty(true);
     setSuccess(false);
   };
 
   const applyPreset = (preset: Preset) => {
-    setForm(preset.values);
-    setDirty(true);
+    if (preset.label !== "Personalizado") {
+      setForm(preset.values);
+      setDirty(true);
+    }
+    setPresetAtivo(preset.label);
     setSuccess(false);
   };
 
@@ -270,6 +229,7 @@ export function RegrasTorneioForm({ torneioId, canManage }: Props) {
     setError(null);
     try {
       await api.torneios.atualizarRegras(torneioId, form);
+      if (!local) await api.usuarios.salvarUltimasRegras(form);
       setOriginal({ ...form });
       setDirty(false);
       setSuccess(true);
@@ -283,18 +243,10 @@ export function RegrasTorneioForm({ torneioId, canManage }: Props) {
 
   const handleReset = () => {
     setForm({ ...original });
+    setPresetAtivo("Personalizado");
     setDirty(false);
     setError(null);
   };
-
-  // Detecta qual preset está ativo (comparação de valores)
-  const activePreset = PRESETS.find(
-    (p) =>
-      p.values.setsParaVencer         === form.setsParaVencer &&
-      p.values.pontosPorSet           === form.pontosPorSet &&
-      p.values.pontosTieBreak         === form.pontosTieBreak &&
-      p.values.limiteJogadoresPorTime === form.limiteJogadoresPorTime
-  );
 
   if (loading) return (
     <div className="flex justify-center py-12">
@@ -316,7 +268,7 @@ export function RegrasTorneioForm({ torneioId, canManage }: Props) {
         <p className="text-sm font-bold text-foreground mb-3">Preset de regras</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {PRESETS.map((preset) => {
-            const isActive = activePreset?.label === preset.label;
+            const isActive = presetAtivo === preset.label;
             return (
               <button
                 key={preset.label}
@@ -403,9 +355,6 @@ export function RegrasTorneioForm({ torneioId, canManage }: Props) {
         onChange={(v) => update("vantagemDoisPontos", v)}
         disabled={!canManage}
       />
-
-      {/* Resumo */}
-      <ResumoRegras r={form} />
 
       {/* Ações */}
       {canManage && (

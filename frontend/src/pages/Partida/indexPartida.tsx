@@ -239,12 +239,12 @@ export default function PartidaLivePage() {
   };
 
   if (loading) return (
-    <div className="flex h-dvh items-center justify-center bg-background">
+    <div className="partida-viewport flex items-center justify-center bg-background">
       <Loader2 className="h-8 w-8 animate-spin text-primary" />
     </div>
   );
   if (!partida) return (
-    <div className="p-10 text-center text-muted-foreground bg-background h-dvh">
+    <div className="partida-viewport bg-background p-10 text-center text-muted-foreground">
       Partida não encontrada
     </div>
   );
@@ -283,8 +283,8 @@ export default function PartidaLivePage() {
   const podeClicarQuadra = podeGerenciar && isAoVivo && setStarted;
 
   const leftColOverflowClass = isFinalizada
-    ? "overflow-y-auto"
-    : "overflow-y-auto lg:overflow-hidden";
+    ? "min-h-0 flex-1 overflow-y-auto"
+    : "min-h-0 flex-1 overflow-y-auto lg:overflow-hidden";
 
   const handleJogadorClick = (jogador: JogadorPartida, lado: LadoPonto) => {
     if (!podeClicarQuadra) return;
@@ -345,7 +345,7 @@ export default function PartidaLivePage() {
   };
 
   return (
-    <div className="h-dvh bg-background text-foreground flex flex-col font-sans overflow-hidden">
+    <div className="partida-viewport bg-background text-foreground flex flex-col font-sans overflow-hidden">
 
       <PartidaModals
         acao={{
@@ -405,7 +405,7 @@ export default function PartidaLivePage() {
         }}
       />
 
-      <div className="max-w-[1400px] lg:w-[90vw] mx-auto flex flex-col flex-1 overflow-hidden bg-card rounded-none lg:rounded-3xl shadow-xl border-x lg:border border-border lg:my-4">
+      <div className="max-w-[1400px] lg:w-[90vw] mx-auto flex min-h-0 flex-1 flex-col overflow-hidden bg-card rounded-none lg:rounded-3xl shadow-xl border-x lg:border border-border lg:my-4">
 
         <PlacarHeader
           partida={partida}
@@ -462,7 +462,7 @@ export default function PartidaLivePage() {
           onToggleTimer={() => setTimerOn((v) => !v)}
         />
 
-        <main className="flex-1 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
+        <main className="min-h-0 flex-1 flex flex-col overflow-hidden lg:flex-row">
 
           <div className={cn("flex-1 flex flex-col", leftColOverflowClass)}>
             <div className="order-2 lg:order-none p-4 border-b border-border bg-card shadow-sm z-10 shrink-0">

@@ -7,14 +7,7 @@ import { cn } from "@/services/utils";
 import api from "@/services/api";
 import type { Jogador } from "@/services/api/interfaces";
 
-const POSICOES = [
-  { id: "Levantador", icon: "🙌" },
-  { id: "Ponteiro", icon: "⚡" },
-  { id: "Oposto", icon: "🎯" },
-  { id: "Central", icon: "🧱" },
-  { id: "Libero", icon: "🛡️" },
-  { id: "Outro", icon: "❔" },
-];
+const POSICOES = ["Levantador", "Ponteiro", "Oposto", "Central", "Líbero"];
 
 interface Props {
   teamId: string;
@@ -103,22 +96,21 @@ export function ModalJogador({
       </div>
 
       <div className="space-y-2">
-        <p className="text-sm font-semibold text-foreground">Posicao principal</p>
-        <div className="grid grid-cols-3 gap-2">
+        <p className="text-sm font-semibold text-foreground">Posição principal</p>
+        <div className="grid grid-cols-2 gap-2">
           {POSICOES.map((p) => (
             <button
-              key={p.id}
+              key={p}
               type="button"
-              onClick={() => setPosicao(p.id)}
+              onClick={() => setPosicao(p)}
               className={cn(
-                "flex flex-col items-center gap-1 rounded-xl border-2 py-3 transition-all",
-                posicao === p.id
-                  ? "border-primary bg-primary/5"
-                  : "border-border bg-card hover:border-primary/40",
+                "rounded-xl border-2 py-3 text-sm font-semibold transition-all",
+                posicao === p
+                  ? "border-primary bg-primary/5 text-foreground"
+                  : "border-border bg-card text-muted-foreground hover:border-primary/40",
               )}
             >
-              <span className="text-2xl">{p.icon}</span>
-              <span className="text-xs font-semibold text-foreground">{p.id}</span>
+              {p}
             </button>
           ))}
         </div>

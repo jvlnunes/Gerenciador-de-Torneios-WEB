@@ -24,8 +24,13 @@ const TABS: { id: AbaEstatisticas; label: string }[] = [
 
 export default function TorneioEstatisticas() {
   const { torneio, torneioId } = useOutletContext<TorneioCtx>();
-  const { stats, times, loading } = usePlayerStats(torneioId);
+  const { stats, times, funcoes, loading } = usePlayerStats(torneioId);
   const [activeTab, setActiveTab] = useState<AbaEstatisticas>("resumo");
+  const [funcaoSelecionada, setFuncaoSelecionada] = useState("todas");
+  const funcaoAplicada = funcoes.includes(funcaoSelecionada) ? funcaoSelecionada : "todas";
+  const statsFiltradas = funcaoAplicada === "todas"
+    ? stats
+    : stats.filter((stat) => stat.funcao === funcaoAplicada);
 
   if (loading) {
     return (
@@ -59,17 +64,38 @@ export default function TorneioEstatisticas() {
         ))}
       </div>
 
+      {activeTab !== "partida" && (
+        <div className="mb-5">
+          <label htmlFor="filtro-funcao" className="mb-1.5 block text-sm font-medium text-muted-foreground">
+            Filtrar por função
+          </label>
+          <select
+            id="filtro-funcao"
+            value={funcaoAplicada}
+            onChange={(event) => setFuncaoSelecionada(event.target.value)}
+            className="h-10 min-w-48 rounded-md border border-input bg-background px-3 text-sm"
+          >
+            <option value="todas">Todas as funções</option>
+            {funcoes.map((funcao) => (
+              <option key={funcao} value={funcao}>{funcao}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
       {activeTab === "partida" ? (
         <EstatisticasPorPartida torneioId={torneioId} />
-      ) : stats.length === 0 ? (
+      ) : statsFiltradas.length === 0 ? (
         <div className="rounded-2xl border-2 border-dashed border-border py-16 text-center">
           <BarChart3 className="mx-auto h-10 w-10 text-muted-foreground/30" />
-          <p className="mt-3 text-sm text-muted-foreground">Nenhum evento registrado ainda.</p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            {stats.length === 0 ? "Nenhum evento registrado ainda." : "Nenhum atleta encontrado para esta função."}
+          </p>
         </div>
       ) : activeTab === "resumo" ? (
-        <EstatisticasLideres stats={stats} />
+        <EstatisticasLideres stats={statsFiltradas} />
       ) : (
-        <EstatisticasTabelaCompleta stats={stats} times={times} />
+        <EstatisticasTabelaCompleta stats={statsFiltradas} times={times} />
       )}
     </div>
   );

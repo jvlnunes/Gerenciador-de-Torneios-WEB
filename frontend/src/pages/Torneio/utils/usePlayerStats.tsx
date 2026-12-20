@@ -7,6 +7,7 @@ export interface PlayerStat {
   nomeJogador: string;
   timeId: string;
   nomeTime: string;
+  funcao: string | null;
   saques: number;
   ataques: number;
   bloqueios: number;
@@ -27,6 +28,7 @@ export interface TimeResumo {
 export function usePlayerStats(torneioId: string) {
   const [stats, setStats] = useState<PlayerStat[]>([]);
   const [times, setTimes] = useState<TimeResumo[]>([]);
+  const [funcoes, setFuncoes] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -39,6 +41,23 @@ export function usePlayerStats(torneioId: string) {
         api.times.listarPorTorneio(torneioId),
       ]);
       if (cancelado) return;
+
+      const jogadoresDosTimes = await Promise.all(ts.map((time) => api.times.listarJogadores(time.id)));
+      if (cancelado) return;
+
+      const funcaoPorJogador = new Map<string, string>();
+      const funcoesDisponiveis = new Set<string>();
+      jogadoresDosTimes.flat().forEach((jogador) => {
+        const funcao = jogador.posicao?.trim();
+        if (!funcao) return;
+        const funcaoNormalizada = funcao.toLocaleLowerCase("pt-BR");
+        const nomeFuncao = funcaoNormalizada === "libero" || funcaoNormalizada === "líbero"
+          ? "Líbero"
+          : funcao;
+        funcaoPorJogador.set(jogador.id, nomeFuncao);
+        funcoesDisponiveis.add(nomeFuncao);
+      });
+      setFuncoes(Array.from(funcoesDisponiveis).sort((a, b) => a.localeCompare(b, "pt-BR")));
 
       setTimes(ts.map((t) => ({ id: t.id, nome: t.nome })));
       const timeNomeMap = new Map(ts.map((t) => [t.id, t.nome]));
@@ -66,6 +85,7 @@ export function usePlayerStats(torneioId: string) {
               nomeJogador: ev.jogadorNome,
               timeId,
               nomeTime: timeNomeMap.get(timeId) ?? "Desconhecido",
+              funcao: funcaoPorJogador.get(ev.jogadorId) ?? null,
               saques: 0, ataques: 0, bloqueios: 0,
               erroSaque: 0, erroAtaque: 0, outrosErros: 0,
               totalPontos: 0, totalErros: 0, eficiencia: 0,
@@ -97,5 +117,5 @@ export function usePlayerStats(torneioId: string) {
     return () => { cancelado = true; };
   }, [torneioId]);
 
-  return { stats, times, loading };
+  return { stats, times, funcoes, loading };
 }

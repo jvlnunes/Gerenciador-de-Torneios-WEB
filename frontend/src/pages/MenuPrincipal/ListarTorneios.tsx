@@ -1,8 +1,8 @@
 import { useConfirm } from "@/components/ui/confirm-dialog"
 import type { Torneio } from "@/services/api/interfaces";
-import { Trophy, Plus, MapPin, Calendar, Lock, Eye } from "lucide-react";
+import { Trophy, Plus, MapPin, Calendar, Lock, Eye, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { SiteHeader } from "@/components/site-header";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/services/utils";
 
 import api from "@/services/api";
-import { separarCatalogo, type Item } from "@/services/api/catalogo";
 import { local } from "@/services/api/cliente";
 
 const statusColor: Record<string, string> = {
@@ -141,56 +140,82 @@ function TournamentGrid({
   );
 }
 
+function SolicitarGerencia() {
+  const [estado, setEstado] = useState<"parado" | "enviando" | "enviado" | "erro">("parado");
+  const [mensagem, setMensagem] = useState<string | null>(null);
+
+  const solicitar = async () => {
+    setEstado("enviando");
+    setMensagem(null);
+    try {
+      await api.request("/usuarios/solicitar-gerencia", { method: "POST" });
+      setEstado("enviado");
+    } catch (e) {
+      setEstado("erro");
+      setMensagem(e instanceof Error ? e.message : "Não foi possível enviar a solicitação");
+    }
+  };
+
+  if (estado === "enviado") {
+    return (
+      <div className="mt-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+        Solicitação enviada. Assim que o acesso for liberado, você poderá criar torneios.
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-6 flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <p className="font-semibold text-foreground">Você ainda não pode criar torneios</p>
+        <p className="text-sm text-muted-foreground">Peça autorização a um administrador.</p>
+        {mensagem && <p className="mt-1 text-sm text-destructive">{mensagem}</p>}
+      </div>
+      <Button onClick={solicitar} disabled={estado === "enviando"} className="shrink-0 gap-2">
+        {estado === "enviando" && <Loader2 className="h-4 w-4 animate-spin" />}
+        Pedir autorização para criar torneios
+      </Button>
+    </div>
+  );
+}
+
 export default function TorneiosListPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [params,setParams]=useSearchParams()
-  const adminWeb=!local && user?.perfil==="ADMIN"
-  const semConta=adminWeb && params.get("aba")==="sem-vinculacao"
-  const [catalogo,setCatalogo]=useState<Item[]>([])
-  const [erroApp,setErroApp]=useState(false)
-  const [web, setList] = useState<Torneio[]>([]);
+  const [torneios, setTorneios] = useState<Torneio[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
   const confirm = useConfirm();
+
   const isGerente = user?.perfil === "GERENTE";
-  const canCreate = user?.perfil === "ADMIN" || user?.perfil === "GERENTE";
+  const canCreate = user?.perfil === "ADMIN" || isGerente;
+  const podeSolicitar = !local && user?.perfil === "USUARIO";
 
   const load = async () => {
     setLoading(true);
     try {
-      setList(await api.torneios.listarTorneios());
+      setTorneios(await api.torneios.listarTorneios());
       setError(null);
     } catch (e) {
-      setError((e as Error).message);
+      setError(e instanceof Error ? e.message : "Não foi possível carregar os torneios");
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    void load();
+  }, []);
 
   const remove = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (!await confirm({title:"Excluir este torneio?",message:"Esta ação não pode ser desfeita.",variant:"destructive"})) return;
+    if (!await confirm({ title: "Excluir este torneio?", message: "Esta ação não pode ser desfeita.", variant: "destructive" })) return;
     await api.torneios.removerTorneio(id);
-    load();
+    void load();
   };
 
-  useEffect(()=>{
-    if(!user||local||loading)return
-    const controller=new AbortController()
-    setErroApp(false)
-    api.request<Item[]>("/offline/torneios/catalogo",{signal:controller.signal})
-      .then(itens=>{if(!controller.signal.aborted)setCatalogo(itens)})
-      .catch(()=>{if(!controller.signal.aborted)setErroApp(true)})
-    return ()=>controller.abort()
-  },[user?.id,loading])
-  const {vinculados,visitantes}=separarCatalogo(user?catalogo:[],user?.id??"")
-  const list=semConta?visitantes:[...web,...vinculados]
-  const meus   = isGerente ? list.filter((t) =>  api.torneios.souOrganizador(t, user?.id)) : [];
-  const outros = isGerente ? list.filter((t) => !api.torneios.souOrganizador(t, user?.id)) : list;
+  const meus = isGerente ? torneios.filter((t) => api.torneios.souOrganizador(t, user?.id)) : [];
+  const outros = isGerente ? torneios.filter((t) => !api.torneios.souOrganizador(t, user?.id)) : torneios;
 
   return (
     <div className="min-h-screen bg-background">
@@ -207,19 +232,15 @@ export default function TorneiosListPage() {
                   : "Explore os torneios de vôlei."}
             </p>
           </div>
-          {canCreate && !semConta && (
+          {canCreate && (
             <Button asChild>
               <Link to="/torneios/novo"><Plus className="mr-1 h-4 w-4" /> Novo torneio</Link>
             </Button>
           )}
         </div>
 
-        {adminWeb && <nav aria-label="Vinculação dos torneios" className="mt-7 flex flex-wrap gap-2 border-b pb-3">
-          <Button variant={!semConta?"default":"outline"} aria-pressed={!semConta} onClick={()=>setParams({})}>Torneios ({web.length+vinculados.length})</Button>
-          <Button variant={semConta?"default":"outline"} aria-pressed={semConta} onClick={()=>setParams({aba:"sem-vinculacao"})}>Torneios sem vinculação ({visitantes.length})</Button>
-          <Button variant="ghost" disabled={loading} onClick={load}>Atualizar</Button>
-        </nav>}
-        {erroApp && <p role="alert" className="mt-4 text-destructive">Não foi possível carregar os torneios do aplicativo. <button className="underline" onClick={load}>Tentar novamente</button></p>}
+        {podeSolicitar && <SolicitarGerencia />}
+
         {error && (
           <div className="mt-6 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
             {error}
@@ -230,9 +251,7 @@ export default function TorneiosListPage() {
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((i) => <div key={i} className="h-64 animate-pulse rounded-2xl bg-muted" />)}
           </div>
-        ) : semConta && !list.length ? (
-          <p className="mt-10 text-muted-foreground">Nenhum torneio sem vinculação.</p>
-        ) : list.length === 0 ? (
+        ) : torneios.length === 0 ? (
           <div className="mt-16 rounded-2xl border-2 border-dashed border-border py-20 text-center">
             <Trophy className="mx-auto h-12 w-12 text-muted-foreground/40" />
             <h2 className="mt-4 font-display text-2xl font-bold text-foreground">Nenhum torneio ainda</h2>
@@ -250,7 +269,7 @@ export default function TorneiosListPage() {
         ) : isGerente ? (
           <>
             <section>
-              <h2 className="mt-10 font-display text-xl font-bold text-foreground flex items-center gap-2">
+              <h2 className="mt-10 flex items-center gap-2 font-display text-xl font-bold text-foreground">
                 <Trophy className="h-5 w-5 text-primary" /> Meus torneios
                 <Badge variant="secondary" className="text-xs">{meus.length}</Badge>
               </h2>
@@ -260,13 +279,12 @@ export default function TorneiosListPage() {
                 <TournamentGrid list={meus} user={user} navigate={navigate} onDelete={remove} />
               )}
             </section>
-
             <section>
-              <h2 className="mt-12 font-display text-xl font-bold text-foreground flex items-center gap-2">
+              <h2 className="mt-12 flex items-center gap-2 font-display text-xl font-bold text-foreground">
                 <Eye className="h-5 w-5 text-muted-foreground" /> Outros torneios
                 <Badge variant="secondary" className="text-xs">{outros.length}</Badge>
               </h2>
-              <p className="text-sm text-muted-foreground mt-1">Você pode visualizar, mas não editar estes torneios.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Você pode visualizar, mas não editar estes torneios.</p>
               {outros.length === 0 ? (
                 <p className="mt-3 text-sm text-muted-foreground">Nenhum outro torneio cadastrado.</p>
               ) : (
@@ -275,7 +293,7 @@ export default function TorneiosListPage() {
             </section>
           </>
         ) : (
-          <TournamentGrid list={list} user={user} navigate={navigate} onDelete={remove} />
+          <TournamentGrid list={torneios} user={user} navigate={navigate} onDelete={remove} />
         )}
       </div>
     </div>

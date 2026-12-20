@@ -101,7 +101,9 @@ export function Quadra({
   };
 
   return (
-    <div className="w-full bg-[#E89D78] rounded-xl border-4 border-white relative flex overflow-hidden aspect-[1.8/1] shadow-sm max-w-lg mx-auto">
+    <div
+      className="relative mx-auto flex aspect-[1.8/1] max-h-full w-full max-w-lg overflow-hidden rounded-xl border-4 border-white bg-[#E89D78] shadow-sm"
+    >
       {/* Antenas / Rede */}
       <div className="absolute top-0 bottom-0 left-1/2 w-1.5 bg-white -translate-x-1/2 z-20 flex flex-col justify-between items-center py-1">
         <div className="w-3.5 h-3.5 bg-red-500 rounded-full absolute -top-1.5 border border-white" />

@@ -6,11 +6,12 @@ import {
   Param,
   Post,
   Put,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { UsuariosService } from './usuarios.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { JwtAuthGuard, AuthenticatedUser } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 
@@ -75,5 +76,29 @@ export class UsuariosController {
   @ApiOperation({ summary: 'Remove um usuário (apenas ADMIN)' })
   remover(@Param('id') id: string) {
     return this.usuariosService.remover(id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('solicitar-gerencia')
+  @ApiOperation({
+    summary: 'Envia ao administrador o pedido para criar torneios',
+  })
+  solicitarGerencia(@Req() req: { user: AuthenticatedUser }) {
+    return this.usuariosService.solicitarGerencia(req.user);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('me/ultimas-regras')
+  buscarUltimasRegras(@Req() req: { user: AuthenticatedUser }) {
+    return this.usuariosService.buscarUltimasRegras(req.user.id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Put('me/ultimas-regras')
+  salvarUltimasRegras(
+    @Req() req: { user: AuthenticatedUser },
+    @Body() dados: Record<string, unknown>,
+  ) {
+    return this.usuariosService.salvarUltimasRegras(req.user.id, dados);
   }
 }

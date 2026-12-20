@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { atualizarBarraStatus } from "@/local/barraStatus";
 
 type Theme = "light" | "dark";
 const STORAGE_KEY = "volleyhub_theme";
@@ -22,6 +23,7 @@ export function useTheme() {
   useEffect(() => {
     applyTheme(theme);
     localStorage.setItem(STORAGE_KEY, theme);
+    void atualizarBarraStatus(theme === "dark");
   }, [theme]);
 
   const setTheme = useCallback((t: Theme) => setThemeState(t), []);

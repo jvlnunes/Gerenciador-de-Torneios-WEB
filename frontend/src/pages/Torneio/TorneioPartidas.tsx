@@ -15,7 +15,7 @@ import { RegrasTorneioForm } from "@/components/torneio/RegrasTorneioForm";
 import {
   Plus, Loader2, Swords, Trophy, Play, Clock,
   CheckCircle2, MapPin, Trash2,
-  ChevronDown, Target, X,
+  ChevronDown, Pencil, X,
 } from "lucide-react";
 
 interface TorneioCtx {
@@ -297,7 +297,7 @@ export default function TorneioPartidas() {
         <div className="flex items-center gap-2">
           {canManage && (
             <Button variant="outline" onClick={() => setShowRegras(true)} className="gap-1.5">
-              <Target className="h-4 w-4" /> Regras
+              <Pencil className="h-4 w-4" /> Editar regras
             </Button>
           )}
           {canManage && teams.length >= 2 && (

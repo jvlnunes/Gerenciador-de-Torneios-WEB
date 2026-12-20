@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
   ArrowLeft, ChevronRight, CheckCircle2, Loader2, MapPin, Calendar,
@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/services/utils";
 
 import api from "@/services/api";
+import { local } from "@/services/api/cliente";
 
 /* ─── Tipos ──────────────────────────────────────────────── */
 type Status = "RASCUNHO" | "ABERTO" | "EM_ANDAMENTO" | "FINALIZADO";
@@ -405,11 +406,13 @@ function RegrasFaseEditor({
 function StepFases({
   phases,
   setPhases,
+  regrasPadrao,
   onNext,
   onBack,
 }: {
   phases: Phase[];
   setPhases: (p: Phase[]) => void;
+  regrasPadrao: PhaseRules;
   onNext: () => void;
   onBack: () => void;
 }) {
@@ -421,7 +424,7 @@ function StepFases({
         name: `Fase ${phases.length + 1}`,
         format: "HIBRIDO",
         regrasPersonalizadas: false,
-        regras: { ...REGRAS_PADRAO_FASE },
+        regras: { ...regrasPadrao },
       },
     ]);
   };
@@ -875,6 +878,7 @@ export default function CriarTorneioPage() {
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [erroUltimasRegras, setErroUltimasRegras] = useState<string | null>(null);
 
   const [tipoTorneio, setTipoTorneio] = useState<TipoTorneio | null>(null);
 
@@ -892,8 +896,46 @@ export default function CriarTorneioPage() {
       regras: { ...REGRAS_PADRAO_FASE },
     },
   ]);
+  const [regrasPadraoFase, setRegrasPadraoFase] = useState<PhaseRules>({
+    ...REGRAS_PADRAO_FASE,
+  });
 
   const [racha, setRacha] = useState<RachaConfig>({ ...RACHA_PADRAO });
+
+  useEffect(() => {
+    if (local) return;
+    let ativo = true;
+    api.usuarios.buscarUltimasRegras()
+      .then((regras) => {
+        if (!ativo || !regras) return;
+        const regrasPadrao: PhaseRules = { ...regras };
+        setRegrasPadraoFase(regrasPadrao);
+        setPhases((atuais) =>
+          atuais.map((fase) =>
+            !fase.regrasPersonalizadas &&
+            fase.regras.setsParaVencer === REGRAS_PADRAO_FASE.setsParaVencer &&
+            fase.regras.pontosPorSet === REGRAS_PADRAO_FASE.pontosPorSet &&
+            fase.regras.pontosTieBreak === REGRAS_PADRAO_FASE.pontosTieBreak &&
+            fase.regras.vantagemDoisPontos === REGRAS_PADRAO_FASE.vantagemDoisPontos &&
+            fase.regras.limiteJogadoresPorTime === REGRAS_PADRAO_FASE.limiteJogadoresPorTime
+              ? { ...fase, regras: regrasPadrao }
+              : fase,
+          ),
+        );
+      })
+      .catch((e: unknown) => {
+        if (ativo) {
+          setErroUltimasRegras(
+            e instanceof Error
+              ? `Não foi possível carregar suas últimas regras: ${e.message}`
+              : "Não foi possível carregar suas últimas regras.",
+          );
+        }
+      });
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   const STEP_TITLES =
     tipoTorneio === "RACHA"
@@ -986,6 +1028,15 @@ export default function CriarTorneioPage() {
           </p>
         </div>
 
+        {erroUltimasRegras && (
+          <div
+            role="alert"
+            className="mb-5 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+          >
+            {erroUltimasRegras}
+          </div>
+        )}
+
         <Stepper current={step} labels={STEP_TITLES} />
 
         <div className="rounded-2xl border border-border bg-card p-6 shadow-md">
@@ -1017,6 +1068,7 @@ export default function CriarTorneioPage() {
             <StepFases
               phases={phases}
               setPhases={setPhases}
+              regrasPadrao={regrasPadraoFase}
               onNext={() => setStep(3)}
               onBack={() => setStep(1)}
             />

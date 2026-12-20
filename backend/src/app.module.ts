@@ -11,6 +11,7 @@ import { JogadoresModule } from './jogadores/jogadores.module';
 import { RegrasTorneioModule } from './regras-torneio/regras-torneio.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { FasesTorneioModule } from './fases-torneio/fases-torneio.module';
+import { ImagensModule } from './imagens/imagens.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { FasesTorneioModule } from './fases-torneio/fases-torneio.module';
     RegrasTorneioModule,
     UsuariosModule,
     FasesTorneioModule,
+    ImagensModule,
   ],
   controllers: [AppController, OfflineController],
   providers: [AppService],
