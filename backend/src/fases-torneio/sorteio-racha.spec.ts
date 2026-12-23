@@ -59,3 +59,20 @@ describe('montarTimes', () => {
     expect(new Set([...times.flat(), ...banco]).size).toBe(10);
   });
 });
+
+import { notasCoringa } from './sorteio-racha';
+
+describe('notasCoringa', () => {
+  it('usa a média arredondada de ofensiva e defensiva', () => {
+    expect(
+      notasCoringa([
+        { notaOfensiva: 5, notaDefensiva: 3 },
+        { notaOfensiva: 1, notaDefensiva: 1 },
+      ]),
+    ).toEqual({ notaOfensiva: 3, notaDefensiva: 2 });
+  });
+
+  it('zera quando não há jogadores reais', () => {
+    expect(notasCoringa([])).toEqual({ notaOfensiva: 0, notaDefensiva: 0 });
+  });
+});

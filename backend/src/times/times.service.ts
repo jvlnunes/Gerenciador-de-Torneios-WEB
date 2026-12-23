@@ -37,8 +37,11 @@ export class TimesService {
   async criar(dados: any, user: AuthenticatedUser) {
     await this.verificarPermissaoTorneio(dados.torneioId, user);
 
+    const fase = await this.prisma.faseTorneio.findFirst({
+      where: { torneioId: dados.torneioId, tipo: 'RACHA' }, select: { id: true },
+    });
     return this.prisma.time.create({
-      data: dados,
+      data: fase ? { ...dados, faseId: fase.id } : dados,
     });
   }
 
@@ -46,23 +49,20 @@ export class TimesService {
     const times = await this.prisma.time.findMany({
       where: { torneioId },
       include: {
-        jogadores: true,
-        _count: { select: { jogadores: true } },
+        torneio: { select: { tipo: true } },
+        jogadores: { include: { jogadorRacha: { select: { id: true } } } },
       },
     });
 
-    return times.map((time) => ({
-      ...time,
-      quantidadeJogadores: time._count.jogadores,
-    }));
+    return times.map(elencoTime);
   }
 
   async buscarPorId(id: string) {
     const time = await this.prisma.time.findUnique({
       where: { id },
       include: {
-        jogadores: true,
-        _count: { select: { jogadores: true } },
+        torneio: { select: { tipo: true } },
+        jogadores: { include: { jogadorRacha: { select: { id: true } } } },
       },
     });
 
@@ -70,10 +70,7 @@ export class TimesService {
       throw new NotFoundException('Time não encontrado');
     }
 
-    return {
-      ...time,
-      quantidadeJogadores: time._count.jogadores,
-    };
+    return elencoTime(time);
   }
 
   async atualizar(id: string, dados: any, user: AuthenticatedUser) {
@@ -108,4 +105,9 @@ export class TimesService {
       where: { id },
     });
   }
+}
+
+function elencoTime<T extends { torneio: {tipo:string}; jogadores: {jogadorRacha: {id:string} | null}[] }>({ torneio, jogadores, ...time }: T) {
+  const elenco = jogadores.filter(j=>torneio.tipo !== 'RACHA' || j.jogadorRacha).map(({jogadorRacha,...j})=>j);
+  return { ...time, jogadores: elenco, quantidadeJogadores: elenco.length };
 }

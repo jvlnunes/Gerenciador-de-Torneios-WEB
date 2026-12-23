@@ -1,4 +1,4 @@
-import { montarTimes } from "../../../backend/src/fases-torneio/sorteio-racha";
+import { montarTimes, gerarCoringas } from "../../../backend/src/fases-torneio/sorteio-racha";
 import type {
   ConfiguracaoRacha,
   FaseTorneio,
@@ -12,6 +12,7 @@ const uuid = () => crypto.randomUUID();
 type Agendar = (casa: string, visitante: string) => Partida;
 type Dados = Partial<ConfiguracaoRacha & JogadorRacha> & {
   jogadores?: JogadorRacha[];
+  quantidadeTimes?: number;
   nomesTimes?: string[];
   timeVencedorId?: string;
   configurada?: boolean;
@@ -30,6 +31,7 @@ export function criarFaseRacha(torneioId: string): FaseTorneio {
       faseId: id,
       modoFormacaoTimes: "MANUAL",
       equilibrios: [],
+      mostrarNotas: true,
       modoGeracaoPartidas: "MANUAL",
       jogadoresPorTime: 4,
       vitoriasSeguidasParaSair: 2,
@@ -86,6 +88,8 @@ export function operarRacha(
 ) {
   const config = fase.configuracaoRacha;
   if (!config) throw Error("Racha sem configuração.");
+  config.mostrarNotas ??= true;
+  config.equilibrios ??= [];
   const faseId = fase.id;
   if (sub === "configuracao-racha") {
     if (metodo === "PUT") {
@@ -100,6 +104,18 @@ export function operarRacha(
       positivo(nova.jogadoresPorTime);
       positivo(nova.vitoriasSeguidasParaSair);
       if ((nova.rotuloCategoria?.length ?? 0) > 40) throw Error("Nome da categoria muito longo.");
+      if (nova.modoFormacaoTimes === "MANUAL") nova.equilibrios = [];
+      if (nova.equilibrios.includes("CATEGORIA")) {
+        if (!nova.rotuloCategoria?.trim()) throw Error("Informe o nome da categoria especial.");
+      } else {
+        nova.rotuloCategoria = null;
+        if (campos.equilibrios || campos.modoFormacaoTimes === "MANUAL")
+          for (const jogador of d.jogadores) jogador.categoria = null;
+      }
+      if (campos.jogadoresPorTime !== undefined) {
+        d.regras.limiteJogadoresPorTime = nova.jogadoresPorTime;
+        d.regras.titularesEmQuadra = Math.min(6,nova.jogadoresPorTime);
+      }
       fase.configuracaoRacha = nova;
       if (nova.modoGeracaoPartidas === "MANUAL") delete d.filaRacha;
       return nova;
@@ -110,7 +126,7 @@ export function operarRacha(
   const listar = () =>
     d.jogadores
       .map((j) => ({
-        id: j.id,
+        id: j.id, jogadorId: j.id, coringa: !!j.coringa,
         faseId,
         nome: j.nome,
         timeId: j.timeId ?? null,
@@ -120,6 +136,8 @@ export function operarRacha(
         posicao: j.posicao ?? null,
       }))
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  if (sub === "racha" && metodo === "GET")
+    return { configuracao: config, jogadores: listar(), organizador: !!d.torneio.podeGerenciar };
   if (sub === "jogadores") {
     const preencher = (j: Documento["jogadores"][number], entrada: Partial<JogadorRacha>) => {
       const nome = (entrada.nome ?? j.nome).trim();
@@ -146,7 +164,10 @@ export function operarRacha(
       j.nome = nome;
       if ("notaOfensiva" in entrada) j.notaOfensiva = entrada.notaOfensiva;
       if ("notaDefensiva" in entrada) j.notaDefensiva = entrada.notaDefensiva;
-      if ("categoria" in entrada) j.categoria = entrada.categoria?.trim() || null;
+      if ("categoria" in entrada)
+        j.categoria = config.equilibrios.includes("CATEGORIA")
+          ? entrada.categoria?.trim() || null
+          : null;
       if ("posicao" in entrada) j.posicao = entrada.posicao ?? undefined;
       if ("timeId" in entrada) j.timeId = entrada.timeId;
       return j;
@@ -162,7 +183,11 @@ export function operarRacha(
       const j = d.jogadores.find((j) => j.id === chave);
       if (!j) throw Error("Jogador não encontrado.");
       if (metodo === "PUT") preencher(j, dados);
-      else d.jogadores.splice(d.jogadores.indexOf(j), 1);
+      else {
+        if (d.eventos.some(e=>e.jogadorId===j.id)) throw Error("Este jogador já tem eventos registrados.");
+        d.emprestimos = d.emprestimos?.filter(e=>e.jogadorId!==j.id);
+        d.jogadores.splice(d.jogadores.indexOf(j), 1);
+      }
     }
     return listar();
   }
@@ -172,16 +197,19 @@ export function operarRacha(
       throw Error("Defina o nome da categoria antes de sortear.");
     if (d.times.length) throw Error("Remova os times existentes antes de sortear novamente.");
     const tamanho = positivo(dados.jogadoresPorTime ?? config.jogadoresPorTime);
-    const quantidade = Math.floor(d.jogadores.length / tamanho);
-    if (quantidade < 2) throw Error(`Cadastre pelo menos ${2 * tamanho} jogadores para sortear.`);
+    const quantidade = dados.quantidadeTimes ?? Math.max(2,Math.ceil(d.jogadores.length/tamanho));
+    if (!Number.isInteger(quantidade) || quantidade < 2 || quantidade > 32) throw Error("Informe entre 2 e 32 times.");
+    const reais = listar().filter(j=>!j.coringa);
+    const coringas = Math.max(0,quantidade*tamanho-d.jogadores.length);
+    for(const extra of gerarCoringas(reais,coringas,d.jogadores.length-reais.length)) {
+      d.jogadores.push({...extra, id:uuid(),posicao:extra.posicao ?? undefined, criadoEm:new Date().toISOString()});
+    }
     const resultado = montarTimes(
       listar().map((jogador) => ({
         id: jogador.id,
         posicao: jogador.posicao ?? null,
         categoria: jogador.categoria ?? null,
-        forca:
-          (jogador.notaOfensiva ?? 0) +
-          (jogador.notaDefensiva ?? 0),
+        forca: (jogador.notaOfensiva ?? 0) + (jogador.notaDefensiva ?? 0),
       })),
       quantidade,
       tamanho,
@@ -198,7 +226,7 @@ export function operarRacha(
       });
       for (const jogador of ids) porId.get(jogador)!.timeId = id;
     });
-    return { times: d.times, banco: listar().filter((j) => !j.timeId) };
+    return { times: d.times, coringas, banco: listar().filter((j) => !j.timeId).map(j=>j.nome) };
   }
   if (sub === "fila-racha") {
     if (metodo === "GET") return d.filaRacha ?? null;

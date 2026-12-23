@@ -94,3 +94,25 @@ export function montarTimes(
       .map((jogador) => jogador.id),
   };
 }
+
+/** Notas do coringa: média arredondada de ofensiva e defensiva dos jogadores reais. */
+export function notasCoringa(
+  reais: { notaOfensiva: number | null; notaDefensiva: number | null }[],
+): { notaOfensiva: number; notaDefensiva: number } {
+  if (!reais.length) return { notaOfensiva: 0, notaDefensiva: 0 };
+  const media = (f: (j: (typeof reais)[number]) => number | null) =>
+    Math.round(reais.reduce((s, j) => s + (f(j) ?? 0), 0) / reais.length);
+  return {
+    notaOfensiva: media((j) => j.notaOfensiva),
+    notaDefensiva: media((j) => j.notaDefensiva),
+  };
+}
+
+export function gerarCoringas(reais: { posicao: string | null; notaOfensiva: number | null; notaDefensiva: number | null }[], quantidade: number, existentes: number, aleatorio = Math.random) {
+  const notas = notasCoringa(reais);
+  return Array.from({ length: quantidade }, (_, i) => ({
+    nome: 'Coringa ' + (existentes + i + 1),
+    posicao: reais[Math.floor(aleatorio() * reais.length)]?.posicao ?? null,
+    coringa: true, ...notas,
+  }));
+}

@@ -1,3 +1,4 @@
+import { ModalEmprestimosRacha } from "@/components/racha/ModalEmprestimosRacha";
 import { PainelSuico } from "./components/PainelSuico";
 import { PainelGeracaoRacha } from "./components/PainelGeracaoRacha";
 import type { Torneio, Partida, Time, FaseTorneio } from "@/services/api/interfaces";
@@ -60,6 +61,7 @@ function MatchCard({
   canManage,
   resultadosSets,
   onStart,
+  onEmprestimos,
   onDelete,
   onOpen,
 }: {
@@ -67,6 +69,7 @@ function MatchCard({
   canManage: boolean;
   resultadosSets?: ResultadoSet[];
   onStart: () => void;
+  onEmprestimos?: () => void;
   onDelete: () => void;
   onOpen: () => void;
 }) {
@@ -160,6 +163,7 @@ function MatchCard({
           </div>
         )}
 
+        {canManage && onEmprestimos && !isFinished && <Button size="sm" variant="outline" className="mt-3 w-full" onClick={onEmprestimos}>Empréstimos · {match.setsCasa+match.setsVisitante+1}º set</Button>}
         {!canManage && isFinished && <Button onClick={onOpen} variant="outline" className="mt-3 w-full">Ver resultado e pontos</Button>}
         {!canManage && isLive && <Button onClick={onOpen} className="mt-3 w-full">Acompanhar ao vivo</Button>}
         {canManage && (
@@ -201,6 +205,7 @@ export default function TorneioPartidas() {
 
   const [matches, setMatches] = useState<Partida[]>([]);
   const [fases, setFases] = useState<FaseTorneio[]>([]);
+  const [emprestimos,setEmprestimos]=useState<Partida|null>(null);
   const [teams, setTeams] = useState<Time[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -271,6 +276,7 @@ export default function TorneioPartidas() {
 
   return (
     <div className="p-6 max-w-2xl mx-auto">
+      {emprestimos && <ModalEmprestimosRacha partida={emprestimos} onClose={()=>setEmprestimos(null)} />}
       {showCreate && (
         <ModalCriarPartida
           tournamentId={torneioId}
@@ -372,6 +378,7 @@ export default function TorneioPartidas() {
                 <MatchCard
                   key={m.id}
                   match={m}
+                  onEmprestimos={faseRacha ? ()=>setEmprestimos(m) : undefined}
                   canManage={canManage}
                   onStart={() => handleStart(m.id)}
                   onDelete={() => deleteMatch(m.id)}
@@ -397,6 +404,7 @@ export default function TorneioPartidas() {
                 <MatchCard
                   key={m.id}
                   match={m}
+                  onEmprestimos={faseRacha ? ()=>setEmprestimos(m) : undefined}
                   canManage={canManage}
                   resultadosSets={resultadosPorPartida[m.id]}
                   onStart={() => handleStart(m.id)}
@@ -415,6 +423,7 @@ export default function TorneioPartidas() {
                 <MatchCard
                   key={m.id}
                   match={m}
+                  onEmprestimos={faseRacha ? ()=>setEmprestimos(m) : undefined}
                   canManage={canManage}
                   onStart={() => handleStart(m.id)}
                   onDelete={() => deleteMatch(m.id)}

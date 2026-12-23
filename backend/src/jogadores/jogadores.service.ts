@@ -55,6 +55,15 @@ export class JogadoresService {
   }
 
   async listarPorTime(timeId: string) {
+    const time = await this.prisma.time.findUnique({
+      where: { id: timeId }, select: { torneio: { select: { tipo: true } } },
+    });
+    if (time?.torneio.tipo === 'RACHA') {
+      return this.prisma.jogador.findMany({
+        where: { timeId, jogadorRacha: {isNot:null} }, orderBy: { nome: 'asc' },
+        select: { id: true, nome: true, posicao: true, timeId: true },
+      });
+    }
     return this.prisma.jogador.findMany({
       where: { timeId },
     });

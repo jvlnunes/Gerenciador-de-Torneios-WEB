@@ -11,7 +11,13 @@ import {
 
 type EscalacaoEntrada = Omit<EscalacaoTimeApi, "id" | "partidaId" | "indiceSet">;
 
+export type PainelEmprestimos = ReturnType<typeof import("../../../../backend/src/fases-torneio/emprestimos-racha").painelEmprestimos>;
 export const partidasApi = {
+    emprestimos: (id: string, indiceSet: number, acao?: string | { jogadorId: string; timeId: string }) => {
+        const remover = typeof acao === "string";
+        return request<PainelEmprestimos>(`/partidas/${id}/emprestimos${remover ? "/" + acao : ""}?indiceSet=${indiceSet}`,
+          remover ? {method:"DELETE"} : acao ? {method:"POST",body:JSON.stringify(acao)} : {});
+    },
     /* ── Partidas (Core) ────────────────────────────────────── */
 
     /**
@@ -82,8 +88,8 @@ export const partidasApi = {
     /**
      * Lista os jogadores que foram convocados/relacionados para esta partida.
      */
-    listarJogadoresRelacionados: async (partidaId: string): Promise<JogadorPartida[]> => {
-        return request<JogadorPartida[]>(`/partidas/${partidaId}/jogadores`);
+    listarJogadoresRelacionados: async (partidaId: string, indiceSet?: number): Promise<JogadorPartida[]> => {
+        return request<JogadorPartida[]>(`/partidas/${partidaId}/jogadores${indiceSet===undefined?"":"?indiceSet="+indiceSet}`);
     },
 
     /**

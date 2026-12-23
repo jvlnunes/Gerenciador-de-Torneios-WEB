@@ -11,27 +11,17 @@ import { AlertCircle, Loader2, X } from "lucide-react";
 interface Props {
   faseId: string;
   jogador?: JogadorRacha;
-  rotuloCategoria: string;
+  categoriaEspecial: string | null;
   onClose: () => void;
-  onSaved: (lista: JogadorRacha[]) => void;
+  onSaved: () => void;
 }
 
-export function ModalJogadorRacha({
-  faseId,
-  jogador,
-  rotuloCategoria,
-  onClose,
-  onSaved,
-}: Props) {
+export function ModalJogadorRacha({ faseId, jogador, categoriaEspecial, onClose, onSaved }: Props) {
   const [nome, setNome] = useState(jogador?.nome ?? "");
   const [posicao, setPosicao] = useState(jogador?.posicao ?? "");
   const [categoria, setCategoria] = useState(jogador?.categoria ?? "");
-  const [ofensiva, setOfensiva] = useState<number | null>(
-    jogador?.notaOfensiva ?? null,
-  );
-  const [defensiva, setDefensiva] = useState<number | null>(
-    jogador?.notaDefensiva ?? null,
-  );
+  const [ofensiva, setOfensiva] = useState<number | null>(jogador?.notaOfensiva ?? null);
+  const [defensiva, setDefensiva] = useState<number | null>(jogador?.notaDefensiva ?? null);
   const [saving, setSaving] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -43,17 +33,16 @@ export function ModalJogadorRacha({
     const dados = {
       nome: nome.trim(),
       posicao: posicao || null,
-      categoria: categoria.trim() || null,
+      categoria: categoriaEspecial ? categoria.trim() || null : null,
       notaOfensiva: ofensiva,
       notaDefensiva: defensiva,
     };
     setSaving(true);
     setErro(null);
     try {
-      const lista = jogador
-        ? await api.fases.atualizarJogadorRacha(faseId, jogador.id, dados)
-        : await api.fases.adicionarJogadoresRacha(faseId, [dados]);
-      onSaved(lista);
+      if (jogador) await api.fases.atualizarJogadorRacha(faseId, jogador.id, dados);
+      else await api.fases.adicionarJogadoresRacha(faseId, [dados]);
+      onSaved();
     } catch (e) {
       setErro((e as Error).message);
     } finally {
@@ -81,7 +70,7 @@ export function ModalJogadorRacha({
         <Input value={nome} onChange={(e) => setNome(e.target.value)} autoFocus maxLength={80} />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className={categoriaEspecial ? "grid grid-cols-2 gap-3" : "grid gap-3"}>
         <div className="space-y-1">
           <label className="text-sm font-medium">Posição</label>
           <select
@@ -91,18 +80,22 @@ export function ModalJogadorRacha({
           >
             <option value="">Sem posição</option>
             {POSICOES_RACHA.map((posicaoItem) => (
-              <option key={posicaoItem} value={posicaoItem}>{posicaoItem}</option>
+              <option key={posicaoItem} value={posicaoItem}>
+                {posicaoItem}
+              </option>
             ))}
           </select>
         </div>
-        <div className="space-y-1">
-          <label className="text-sm font-medium">{rotuloCategoria || "Categoria"}</label>
-          <Input
-            value={categoria}
-            onChange={(e) => setCategoria(e.target.value)}
-            maxLength={40}
-          />
-        </div>
+        {categoriaEspecial && (
+          <div className="space-y-1">
+            <label className="text-sm font-medium">{categoriaEspecial}</label>
+            <Input
+              value={categoria}
+              onChange={(e) => setCategoria(e.target.value)}
+              maxLength={40}
+            />
+          </div>
+        )}
       </div>
 
       <div className="space-y-3 rounded-xl border p-4">
@@ -124,7 +117,9 @@ export function ModalJogadorRacha({
       )}
 
       <div className="flex justify-end gap-3">
-        <Button variant="outline" onClick={onClose}>Cancelar</Button>
+        <Button variant="outline" onClick={onClose}>
+          Cancelar
+        </Button>
         <Button onClick={salvar} disabled={saving} className="gap-2">
           {saving && <Loader2 className="h-4 w-4 animate-spin" />} Salvar
         </Button>

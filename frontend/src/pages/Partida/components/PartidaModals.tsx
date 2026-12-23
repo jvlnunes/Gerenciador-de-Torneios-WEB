@@ -44,6 +44,7 @@ interface AcaoModalProps {
 }
 
 interface EscalacaoModalProps {
+  emprestar?: () => void;
   aberto: boolean;
   indiceSet: number;
   partida: Partida;
@@ -145,6 +146,8 @@ export function PartidaModals({ config, cartao, alerta, acao, escalacao, substit
 
       {escalacao.aberto && (
         <ModalEscalacao
+          emprestar={escalacao.emprestar}
+          titularesPorTime={Math.min(6,escalacao.partida.titularesPorTime ?? 6)}
           aberto={escalacao.aberto}
           indiceSet={escalacao.indiceSet}
           timeCasaId={escalacao.partida.timeCasaId}

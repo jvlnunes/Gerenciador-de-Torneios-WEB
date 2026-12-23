@@ -197,6 +197,36 @@ function PlayerRow({
 }
 
 /* ─── Aba Elenco + Formação ──────────────────────────────── */
+function ElencoRacha({ time, gerenciar }: { time: Time; gerenciar: boolean }) {
+  const navigate = useNavigate()
+  const [jogadores, setJogadores] = useState<Jogador[] | null>(null)
+  const [erro, setErro] = useState(false)
+  useEffect(() => {
+    let ativo = true
+    api.times.listarJogadores(time.id)
+      .then(lista => { if (ativo) setJogadores(lista) })
+      .catch(() => { if (ativo) setErro(true) })
+    return () => { ativo = false }
+  }, [time.id])
+  if (erro) return <p role="alert">Não foi possível carregar o elenco.</p>
+  if (!jogadores) return <Loader2 className="h-5 w-5 animate-spin" />
+  return (
+    <section className="rounded-2xl border bg-card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">Elenco ({jogadores.length})</h2>
+        {gerenciar && <Button size="sm" onClick={() => navigate(`/torneios/${time.torneioId}/jogadores`)}>Gerenciar jogadores</Button>}
+      </div>
+      {!jogadores.length && <p className="mt-3 text-sm text-muted-foreground">Nenhum jogador neste time.</p>}
+      <ul className="divide-y">
+        {jogadores.map(j => <li key={j.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+          <span className="font-medium">{j.nome}</span>
+          <span className="text-muted-foreground">{j.posicao || "Sem posição"}</span>
+        </li>)}
+      </ul>
+    </section>
+  )
+}
+
 function TabElencoFormacao({ time, canManage }: { time: Time; canManage: boolean }) {
   const [players, setPlayers] = useState<Jogador[]>([])
   const [loading, setLoading] = useState(true)
@@ -680,7 +710,7 @@ export default function TorneioTimeDetalhe() {
   const corSec = time.corSecundaria || "#ffffff"
 
   const tabs: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: "elenco", label: "Elenco & Formação", icon: LayoutGrid },
+    { id: "elenco", label: torneio?.tipo === "RACHA" ? "Elenco" : "Elenco & Formação", icon: LayoutGrid },
     { id: "identidade", label: "Identidade", icon: Shield },
   ]
 
@@ -757,7 +787,9 @@ export default function TorneioTimeDetalhe() {
 
       {/* Conteúdo */}
       <div className="mx-auto w-full max-w-5xl px-4 py-8">
-        {activeTab === "elenco" && <TabElencoFormacao time={time} canManage={canManage} />}
+        {activeTab === "elenco" && (torneio?.tipo === "RACHA"
+          ? <ElencoRacha key={time.id} time={time} gerenciar={canManage} />
+          : <TabElencoFormacao time={time} canManage={canManage} />)}
         {activeTab === "identidade" && <TabIdentidade key={time.id} time={time} canManage={podeEditarIdentidade} onSaved={setTime} />}
       </div>
       </main>

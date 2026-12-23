@@ -25,7 +25,9 @@ export interface Documento {
   regras: RegrasTorneio;
   fases: FaseTorneio[];
   times: Time[];
+  emprestimos?: import("../../../backend/src/fases-torneio/emprestimos-racha").VinculoSet[];
   jogadores: (Jogador & {
+    coringa?: boolean;
     categoria?: string | null;
     notaOfensiva?: number | null;
     notaDefensiva?: number | null;

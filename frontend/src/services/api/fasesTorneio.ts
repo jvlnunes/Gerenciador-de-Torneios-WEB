@@ -2,7 +2,16 @@ import { request } from "./cliente";
 import { FaseTorneio, FilaRachaEstado, Time, ConfiguracaoRacha, JogadorRacha } from "./interfaces";
 import { FormatoFase } from "./types";
 
+export interface EstadoRacha {
+    configuracao: ConfiguracaoRacha;
+    jogadores: JogadorRacha[];
+    organizador: boolean;
+}
+
 export const fasesTorneioApi = {
+    buscarEstadoRacha: (faseId: string) =>
+        request<EstadoRacha>(`/fases/${faseId}/racha`),
+
     /**
      * Cria uma nova fase (Racha, Mata-Mata ou Pontos Corridos) para um torneio.
      */
@@ -68,9 +77,9 @@ export const fasesTorneioApi = {
      */
     sortearTimes: async (
         faseId: string,
-        data: { jogadoresPorTime?: number; nomesTimes?: string[] }
-    ): Promise<{ times: Time[]; banco: JogadorRacha[] }> => {
-        return request<{ times: Time[]; banco: JogadorRacha[] }>(
+        data: { quantidadeTimes?: number; jogadoresPorTime?: number; nomesTimes?: string[] }
+    ): Promise<{ times: Time[]; banco: string[]; coringas: number }> => {
+        return request<{ times: Time[]; banco: string[]; coringas: number }>(
             `/fases/${faseId}/sortear`,
             {
                 method: "POST",

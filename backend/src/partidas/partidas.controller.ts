@@ -5,7 +5,7 @@ import {
   Put,
   Delete,
   Body,
-  Param,
+  Param, ParseIntPipe, Header,
   Query,
   UseGuards,
   Req,
@@ -81,10 +81,31 @@ export class PartidasController {
     return this.partidasService.remover(id, req.user);
   }
 
+  @Get(':id/emprestimos')
+  @Header('Cache-Control','private, no-store')
+  @UseGuards(JwtAuthGuard)
+  emprestimos(@Param('id') id:string,@Query('indiceSet',ParseIntPipe) set:number,@Req() req:AuthenticatedRequest) {
+    return this.partidasService.emprestimos(id,set,req.user);
+  }
+
+  @Post(':id/emprestimos')
+  @UseGuards(JwtAuthGuard)
+  emprestar(@Param('id') id:string,@Query('indiceSet',ParseIntPipe) set:number,@Req() req:AuthenticatedRequest,
+    @Body('jogadorId') jogadorId:string,@Body('timeId') timeId:string) {
+    return this.partidasService.emprestimos(id,set,req.user,{jogadorId,timeId});
+  }
+
+  @Delete(':id/emprestimos/:emprestimoId')
+  @UseGuards(JwtAuthGuard)
+  devolver(@Param('id') id:string,@Query('indiceSet',ParseIntPipe) set:number,@Req() req:AuthenticatedRequest,
+    @Param('emprestimoId') remover:string) {
+    return this.partidasService.emprestimos(id,set,req.user,{remover});
+  }
+
   @Get(':id/jogadores')
   @ApiOperation({ summary: 'Lista o elenco disponível (casa + visitante) para a partida' })
-  listarJogadoresPt(@Param('id') id: string) {
-    return this.partidasService.listarJogadores(id);
+  listarJogadoresPt(@Param('id') id: string, @Query('indiceSet',new ParseIntPipe({optional:true})) set?: number) {
+    return this.partidasService.listarJogadores(id,set);
   }
 
   @Get(':id/sets')

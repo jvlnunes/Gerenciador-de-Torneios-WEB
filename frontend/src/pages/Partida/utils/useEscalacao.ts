@@ -268,7 +268,7 @@ export function useEscalacao(partidaId: string | undefined, indiceSetAtual: numb
     });
 
     // Completa até 6 apenas com jogadores ainda não usados (evita duplicar)
-    if (resultado.length < 6) {
+    if (!escalacaoTime && resultado.length < 6) {
       for (const j of fallback) {
         if (resultado.length >= 6) break;
         if (!idsUsados.has(j.id)) {

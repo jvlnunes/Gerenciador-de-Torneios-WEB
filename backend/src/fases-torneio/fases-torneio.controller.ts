@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   Param,
   Post,
   Put,
@@ -12,7 +13,7 @@ import {
 import { Request } from 'express';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { FasesTorneioService } from './fases-torneio.service';
-import { JwtAuthGuard, AuthenticatedUser } from '../auth/jwt-auth.guard';
+import { JwtAuthGuard, JwtOpcionalGuard, AuthenticatedUser } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 
@@ -99,6 +100,13 @@ export class FaseController {
     @Req() req: AuthenticatedRequest,
   ) {
     return this.service.atualizarConfiguracaoRacha(id, dados, req.user);
+  }
+
+  @Get(':id/racha')
+  @Header('Cache-Control', 'private, no-store')
+  @UseGuards(JwtOpcionalGuard)
+  buscarEstadoRacha(@Param('id') id: string, @Req() req: Request & { user?: AuthenticatedUser }) {
+    return this.service.buscarEstadoRacha(id, req.user);
   }
 
   @Get(':id/jogadores')

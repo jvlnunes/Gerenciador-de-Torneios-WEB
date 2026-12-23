@@ -51,3 +51,10 @@ export class JwtAuthGuard implements CanActivate {
     }
   }
 }
+@Injectable()
+export class JwtOpcionalGuard extends JwtAuthGuard {
+  async canActivate(context: ExecutionContext) {
+    const request = context.switchToHttp().getRequest<Request>();
+    return request.headers.authorization ? super.canActivate(context) : true;
+  }
+}

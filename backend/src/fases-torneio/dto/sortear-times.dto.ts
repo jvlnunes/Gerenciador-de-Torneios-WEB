@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { IsArray, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class SortearTimesDto {
   @ApiPropertyOptional({
@@ -10,6 +10,9 @@ export class SortearTimesDto {
   @IsInt()
   @Min(1)
   jogadoresPorTime?: number;
+
+  @IsOptional() @IsInt() @Min(2) @Max(32)
+  quantidadeTimes?: number;
 
   @ApiPropertyOptional({
     type: [String],

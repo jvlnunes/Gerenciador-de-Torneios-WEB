@@ -51,6 +51,8 @@ export interface RegistroSubstituicao {
 }
 
 export interface ModalEscalacaoProps {
+  titularesPorTime?: number;
+  emprestar?: () => void;
   aberto: boolean;
   indiceSet: number;
   timeCasaId: string;

@@ -589,14 +589,68 @@ function StepRevisao({
   );
 }
 
+interface RachaRegras { pontos:number; vantagem:boolean; jogadoresPorTime:number; sets:number }
+function StepRegrasRacha({
+  value, onChange, onNext, onBack,
+}: {
+  value: RachaRegras;
+  onChange: (r: Partial<RachaRegras>) => void;
+  onNext: () => void;
+  onBack: () => void;
+}) {
+  const presets = [11, 15, 21, 25];
+  const valido = Number.isInteger(value.pontos) && value.pontos >= 5 && value.pontos <= 50 && Number.isInteger(value.jogadoresPorTime) && value.jogadoresPorTime >= 1 && value.jogadoresPorTime <= 12;
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold">Pontos para vencer</Label>
+        <p className="text-xs text-muted-foreground">Por padrão, cada partida tem um set. Você pode alterar isso nas configurações da partida.</p>
+        <div className="flex flex-wrap gap-2">
+          {presets.map((p) => (
+            <button key={p} type="button" onClick={() => onChange({ pontos: p })}
+              className={cn("rounded-lg border-2 px-4 py-2 text-sm font-bold",
+                value.pontos === p ? "border-primary bg-primary/5" : "border-border")}>
+              {p}
+            </button>
+          ))}
+        </div>
+        <Input type="number" min={5} max={50} className="h-10 w-28" value={value.pontos}
+          onChange={(e) => onChange({ pontos: Number(e.target.value) })} />
+      </div>
+
+      <label className="block space-y-2 text-sm font-semibold">Sets para vencer a partida
+        <select className="block rounded-md border bg-background p-2" value={value.sets} onChange={e=>onChange({sets:Number(e.target.value)})}>
+          {[1,2,3,4,5].map(n=><option key={n} value={n}>{n===1?"1 · set único":n+" · melhor de "+(n*2-1)}</option>)}
+        </select>
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={value.vantagem} onChange={(e) => onChange({ vantagem: e.target.checked })} />
+        Vencer por 2 pontos de diferença
+      </label>
+
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold">Jogadores por time</Label>
+        <Input type="number" min={1} max={12} className="h-10 w-28" value={value.jogadoresPorTime}
+          onChange={(e) => onChange({ jogadoresPorTime: Number(e.target.value) })} />
+        <p className="text-xs text-muted-foreground">Até 6 titulares em quadra. Os demais ficam na reserva.</p>
+      </div>
+
+      <div className="flex justify-between pt-2">
+        <Button variant="outline" onClick={onBack} className="gap-2 h-11">← Voltar</Button>
+        <Button onClick={onNext} disabled={!valido} className="gap-2 h-11 px-8 font-semibold">
+          Próximo <ChevronRight className="h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function StepRevisaoRacha({
-  basicInfo,
-  submitting,
-  error,
-  onBack,
-  onSubmit,
+  basicInfo, racha, submitting, error, onBack, onSubmit,
 }: {
   basicInfo: BasicInfo;
+  racha: RachaRegras;
   submitting: boolean;
   error: string | null;
   onBack: () => void;
@@ -609,19 +663,16 @@ function StepRevisaoRacha({
           <AlertCircle className="h-4 w-4 shrink-0" /> {error}
         </div>
       )}
-
       <ResumoInfoBasica basicInfo={basicInfo} />
-
+      <div className="rounded-xl border border-border bg-card p-5 space-y-2 text-sm">
+        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Regras da partida</p>
+        <p>{racha.sets === 1 ? "Set único" : "Melhor de " + (racha.sets * 2 - 1) + " sets"} · {racha.pontos} pontos{racha.vantagem ? " e 2 de diferença" : ""}.</p>
+        <p>{racha.jogadoresPorTime} jogadores por time.</p>
+      </div>
       <div className="flex justify-between pt-2">
-        <Button variant="outline" onClick={onBack} disabled={submitting} className="gap-2 h-11">
-          ← Voltar
-        </Button>
+        <Button variant="outline" onClick={onBack} disabled={submitting} className="gap-2 h-11">← Voltar</Button>
         <Button onClick={onSubmit} disabled={submitting} className="gap-2 h-11 px-8 font-semibold">
-          {submitting ? (
-            <><Loader2 className="h-4 w-4 animate-spin" /> Criando...</>
-          ) : (
-            <><CheckCircle2 className="h-4 w-4" /> Criar torneio</>
-          )}
+          {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Criando...</> : <><CheckCircle2 className="h-4 w-4" /> Criar torneio</>}
         </Button>
       </div>
     </div>
@@ -631,6 +682,7 @@ function StepRevisaoRacha({
 /* ─── Página principal ───────────────────────────────────── */
 export default function CriarTorneioPage() {
   const navigate = useNavigate();
+  const [racha,setRacha]=useState<RachaRegras>({pontos:15,vantagem:true,jogadoresPorTime:4,sets:1});
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -693,7 +745,7 @@ export default function CriarTorneioPage() {
 
   const STEP_TITLES =
     tipoTorneio === "RACHA"
-      ? ["Tipo de torneio", "Informações básicas", "Revisão"]
+      ? ["Tipo de torneio", "Informações básicas", "Regras da partida", "Revisão"]
       : ["Tipo de torneio", "Informações básicas", "Fases do torneio", "Revisão"];
 
   const STEP_DESCS =
@@ -701,6 +753,7 @@ export default function CriarTorneioPage() {
       ? [
           "Escolha entre torneio normal ou racha.",
           "Defina as informações principais.",
+          "Defina as regras das partidas do racha.",
           "Revise tudo antes de criar.",
         ]
       : [
@@ -725,6 +778,17 @@ export default function CriarTorneioPage() {
         tipo: tipoTorneio,
       } as any);
 
+      if (tipoTorneio === "RACHA") {
+        try {
+          await api.torneios.atualizarRegras(torneio.id, {
+            setsParaVencer:racha.sets, pontosPorSet:racha.pontos, pontosTieBreak:racha.pontos,
+            limiteJogadoresPorTime:racha.jogadoresPorTime, vantagemDoisPontos:racha.vantagem,
+          });
+        } catch (e) {
+          setError("Racha criado. Abra o torneio e complete as regras em Configurações. " + (e as Error).message);
+          return;
+        }
+      }
       if (tipoTorneio === "NORMAL") {
         for (let i = 0; i < phases.length; i++) {
           const phase = phases[i];
@@ -739,7 +803,7 @@ export default function CriarTorneioPage() {
               await api.torneios.atualizarRegras(torneio.id, phase.regras);
             }
           } catch (e) {
-            setError("Torneio criado, mas não foi possível salvar a fase " + phase.name + ". " + (e as Error).message);
+            setError("Torneio criado, mas abra o torneio para completar a configuração da fase " + phase.name + ". " + (e as Error).message);
             setSubmitting(false); return;
           }
         }
@@ -824,11 +888,14 @@ export default function CriarTorneioPage() {
           )}
 
           {step === 2 && tipoTorneio === "RACHA" && (
-            <StepRevisaoRacha
+            <StepRegrasRacha value={racha} onChange={r=>setRacha(atual=>({...atual,...r}))} onNext={()=>setStep(3)} onBack={()=>setStep(1)} />
+          )}
+          {step === 3 && tipoTorneio === "RACHA" && (
+            <StepRevisaoRacha racha={racha}
               basicInfo={basicInfo}
               submitting={submitting}
               error={error}
-              onBack={() => setStep(1)}
+              onBack={() => setStep(2)}
               onSubmit={handleSubmit}
             />
           )}

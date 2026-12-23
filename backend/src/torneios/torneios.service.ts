@@ -58,6 +58,7 @@ export class TorneiosService {
       data: {
         ...dadosTratados,
         tipo,
+        ...(tipo === "RACHA" && { regras: {create: {setsParaVencer:1,pontosPorSet:15,pontosTieBreak:15,limiteJogadoresPorTime:4,titularesEmQuadra:4}} }),
         organizadores: { create: { usuarioId: user.id } },
       },
     });

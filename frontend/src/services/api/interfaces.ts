@@ -209,6 +209,7 @@ export interface OrganizadorTorneio {
 }
 
 export interface ConfiguracaoRacha {
+    mostrarNotas: boolean;
     id: string;
     faseId: string;
     modoFormacaoTimes: ModoFormacaoTimes;
@@ -221,6 +222,8 @@ export interface ConfiguracaoRacha {
 }
 
 export interface JogadorRacha {
+    jogadorId: string;
+    coringa: boolean;
     id: string;
     faseId: string;
     nome: string;

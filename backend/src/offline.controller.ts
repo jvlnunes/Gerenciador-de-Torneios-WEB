@@ -63,6 +63,7 @@ export class OfflineController {
         "dados"->'torneio' AS torneio
       FROM "TorneioOffline"
       WHERE "dados" IS NOT NULL AND (${perfil === 'ADMIN'} OR "usuarioId" = ${id})
+        AND ("usuarioId" = ${id} OR ("dados" #>> '{torneio,tipo}') IS DISTINCT FROM 'RACHA')
       ORDER BY "atualizadoEm" DESC, "origem", "torneioId"`;
   }
 
@@ -81,6 +82,7 @@ export class OfflineController {
     >`
       SELECT "dados", "revisao" FROM "TorneioOffline"
       WHERE "dados" IS NOT NULL AND (${perfil === 'ADMIN'} OR "usuarioId" = ${id})
+        AND ("usuarioId" = ${id} OR ("dados" #>> '{torneio,tipo}') IS DISTINCT FROM 'RACHA')
         AND md5("origem" || ':' || "torneioId") = ${chave}`;
     if (!registro) throw new NotFoundException('Torneio não encontrado');
     return registro;
@@ -184,7 +186,7 @@ export class OfflineController {
       UPDATE "TorneioOffline" SET "dados"=${dados}::jsonb,"revisao"="revisao"+1,
         "edicaoWeb"=true,"atualizadoEm"=CURRENT_TIMESTAMP
       WHERE md5("origem" || ':' || "torneioId")=${chave}
-        AND "dados" IS NOT NULL AND (${perfil === 'ADMIN'} OR "usuarioId"=${id})
+        AND "dados" IS NOT NULL AND ((${perfil === 'ADMIN'} AND ("dados" #>> '{torneio,tipo}') IS DISTINCT FROM 'RACHA') OR "usuarioId"=${id})
         AND "revisao"=${body.revisao} AND (${doc === null} OR "torneioId"=${doc?.torneio.id ?? ''})
       RETURNING "revisao"`;
     if (!row)

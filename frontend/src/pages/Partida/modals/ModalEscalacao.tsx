@@ -21,21 +21,21 @@ const ORDEM_VISITANTE: IndicePosicao[] = [5, 1, 4, 2, 3, 0];
 const LABEL_CASA: Record<number, string> = { 0: "5", 1: "1●", 2: "6", 3: "4", 4: "3", 5: "2" };
 const LABEL_VIS: Record<number, string> = { 5: "2", 1: "1●", 4: "3", 2: "6", 3: "4", 0: "5" };
 
-function montarEscalacaoPadrao(timeId: string, jogadores: JogadorPartida[]): EscalacaoTime {
+function montarEscalacaoPadrao(timeId: string, jogadores: JogadorPartida[], titularesPorTime: number): EscalacaoTime {
   const titularesComPosicao = jogadores.filter(
     (j) => j.titular && j.indicePosicao != null
   );
 
   let titulares: TitularEmQuadra[];
 
-  if (titularesComPosicao.length === 6) {
+  if (titularesComPosicao.length === titularesPorTime) {
     titulares = titularesComPosicao.map((j) => ({
       jogadorId: j.jogadorId,
       indicePosicao: j.indicePosicao as IndicePosicao,
     }));
   } else {
     const titularesSemPosicao = jogadores.filter((j) => j.titular);
-    const base = titularesSemPosicao.length === 6 ? titularesSemPosicao : jogadores.slice(0, 6);
+    const base = titularesSemPosicao.length === titularesPorTime ? titularesSemPosicao : jogadores.slice(0, titularesPorTime);
     titulares = base.map((j, i) => ({
       jogadorId: j.jogadorId,
       indicePosicao: i as IndicePosicao,
@@ -119,12 +119,14 @@ function Slot({
 // ─── Quadra de uma equipe (meia-quadra) com drag-and-drop ────────────────────
 function MeiaQuadra({
   esc,
+  titularesPorTime,
   jogadores,
   isCasa,
   titulo,
   onChange,
 }: {
   esc: EscalacaoTime;
+  titularesPorTime: number;
   jogadores: JogadorPartida[];
   isCasa: boolean;
   titulo: string;
@@ -163,6 +165,7 @@ function MeiaQuadra({
       } else {
         // Slot vazio: entra direto
         novoBanco.splice(bancIdx, 1);
+        if(novosTitulares.length >= titularesPorTime) return;
         novosTitulares.push({ jogadorId, indicePosicao: toIndice });
       }
     } else {
@@ -206,11 +209,11 @@ function MeiaQuadra({
         {titulo}
         <span className={cn(
           "ml-1.5 font-black text-[10px] px-1.5 py-0.5 rounded-full",
-          esc.titulares.length === 6
+          esc.titulares.length === titularesPorTime
             ? isCasa ? "bg-emerald-100 text-emerald-700" : "bg-orange-100 text-orange-700"
             : "bg-muted text-muted-foreground"
         )}>
-          {esc.titulares.length}/6
+          {esc.titulares.length}/{titularesPorTime}
         </span>
       </p>
 
@@ -322,6 +325,8 @@ function MeiaQuadra({
 
 // ─── Modal Principal ──────────────────────────────────────────────────────────
 export function ModalEscalacao({
+  emprestar,
+  titularesPorTime = 6,
   aberto,
   indiceSet,
   timeCasaId,
@@ -337,24 +342,24 @@ export function ModalEscalacao({
   const jVis = jogadores.filter(j => j.timeId === timeVisitanteId);
 
   const [escCasa, setEscCasa] = useState<EscalacaoTime>(() =>
-    escalacaoAnterior?.casa ?? montarEscalacaoPadrao(timeCasaId, jCasa)
+    escalacaoAnterior?.casa ?? montarEscalacaoPadrao(timeCasaId, jCasa, titularesPorTime)
   );
   const [escVis, setEscVis] = useState<EscalacaoTime>(() =>
-    escalacaoAnterior?.visitante ?? montarEscalacaoPadrao(timeVisitanteId, jVis)
+    escalacaoAnterior?.visitante ?? montarEscalacaoPadrao(timeVisitanteId, jVis, titularesPorTime)
   );
   const [equipeQueIniciaSaque, setEquipeQueIniciaSaque] = useState<"CASA" | "VISITANTE">("CASA");
 
   useEffect(() => {
     if (!aberto) return;
-    setEscCasa(escalacaoAnterior?.casa ?? montarEscalacaoPadrao(timeCasaId, jCasa));
-    setEscVis(escalacaoAnterior?.visitante ?? montarEscalacaoPadrao(timeVisitanteId, jVis));
+    setEscCasa(escalacaoAnterior?.casa ?? montarEscalacaoPadrao(timeCasaId, jCasa, titularesPorTime));
+    setEscVis(escalacaoAnterior?.visitante ?? montarEscalacaoPadrao(timeVisitanteId, jVis, titularesPorTime));
     setEquipeQueIniciaSaque(escalacaoAnterior?.visitante.sacaPrimeiro ? "VISITANTE" : "CASA");
-  }, [aberto, indiceSet]);
+  }, [aberto, indiceSet, titularesPorTime, jogadores]);
 
   if (!aberto) return null;
 
-  const casaOk = escCasa.titulares.length === 6;
-  const visOk = escVis.titulares.length === 6;
+  const casaOk = escCasa.titulares.length === titularesPorTime;
+  const visOk = escVis.titulares.length === titularesPorTime;
   const canConfirm = casaOk && visOk;
 
   const handleConfirmar = () => {
@@ -393,6 +398,7 @@ export function ModalEscalacao({
 
       <div className="p-4 space-y-4">
 
+        {emprestar && <button type="button" className="rounded-lg border px-3 py-2 text-sm font-semibold" onClick={emprestar}>Empréstimos deste set</button>}
         {/* Quem inicia o saque — apenas entre equipes */}
         <div className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3">
           <p className="text-xs font-bold uppercase tracking-widest text-blue-700 mb-2.5 text-center">
@@ -429,6 +435,7 @@ export function ModalEscalacao({
         {/* Quadras lado a lado — idênticas ao visual da partida ao vivo */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <MeiaQuadra
+            titularesPorTime={titularesPorTime}
             esc={escCasa}
             jogadores={jCasa}
             isCasa={true}
@@ -436,6 +443,7 @@ export function ModalEscalacao({
             onChange={setEscCasa}
           />
           <MeiaQuadra
+            titularesPorTime={titularesPorTime}
             esc={escVis}
             jogadores={jVis}
             isCasa={false}
@@ -447,8 +455,8 @@ export function ModalEscalacao({
         {/* Aviso de validação */}
         {!canConfirm && (
           <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center">
-            {!casaOk && `${nomeTimeCasa}: posicione mais ${6 - escCasa.titulares.length} jogador(es) na quadra. `}
-            {!visOk && `${nomeTimeVisitante}: posicione mais ${6 - escVis.titulares.length} jogador(es) na quadra.`}
+            {!casaOk && `${nomeTimeCasa}: posicione mais ${titularesPorTime - escCasa.titulares.length} jogador(es) na quadra. `}
+            {!visOk && `${nomeTimeVisitante}: posicione mais ${titularesPorTime - escVis.titulares.length} jogador(es) na quadra.`}
           </p>
         )}
       </div>

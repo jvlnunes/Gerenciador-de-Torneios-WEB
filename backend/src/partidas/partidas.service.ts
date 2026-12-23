@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { painelEmprestimos } from '../fases-torneio/emprestimos-racha';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/jwt-auth.guard';
 import { FasesTorneioService } from '../fases-torneio/fases-torneio.service';
@@ -110,8 +111,12 @@ export class PartidasService {
   async criar(dados: any, user: AuthenticatedUser) {
     await this.verificarPermissaoTorneio(dados.torneioId, user);
 
+    const racha = await this.prisma.faseTorneio.findFirst({where:{torneioId:dados.torneioId,tipo:'RACHA'}});
+    if (racha && await this.prisma.time.count({where:{torneioId:dados.torneioId,id:{in:[dados.timeCasaId,dados.timeVisitanteId]}}}) !== 2)
+      throw new BadRequestException('Escolha dois times do torneio');
     const dadosFormatados = {
       ...dados,
+      ...(racha && {faseId:racha.id}),
       agendadoPara: this.normalizarDateTime(dados.agendadoPara),
     };
 
@@ -203,12 +208,60 @@ export class PartidasService {
     });
   }
 
-  async listarJogadores(partidaId: string) {
+  async emprestimos(partidaId: string, indiceSet: number, user: AuthenticatedUser,
+    acao?: {jogadorId: string; timeId: string} | {remover: string}) {
+    return this.prisma.$transaction(async tx=>{
+      if (acao) await tx.$queryRaw`SELECT id FROM "Partida" WHERE id = ${partidaId} FOR UPDATE`;
+      const p = await tx.partida.findUnique({where:{id:partidaId}});
+      if (!p) throw new NotFoundException('Partida não encontrada');
+      const organizador = await tx.organizadorTorneios.findUnique({
+        where:{torneioId_usuarioId:{torneioId:p.torneioId,usuarioId:user.id}},
+      });
+      if (!organizador) throw new ForbiddenException('Somente o organizador pode gerir empréstimos');
+      const fase = await tx.faseTorneio.findFirst({where:{torneioId:p.torneioId,tipo:'RACHA'},include:{configuracaoRacha:true}});
+      const config = fase?.configuracaoRacha;
+      if (!config) throw new BadRequestException('Esta partida não é de Racha');
+      if (p.status === 'FINALIZADA' || indiceSet !== p.setsCasa + p.setsVisitante)
+        throw new BadRequestException('Atualize a partida para o set atual.');
+      const where = {partidaId,indiceSet};
+      if (acao && (await tx.eventoPartida.count({where:{...where,anulado:false}}) || await tx.escalacaoSet.count({where})))
+        throw new BadRequestException('Altere os empréstimos antes de confirmar a escalação do set.');
+      const jogadores = await tx.jogadorRacha.findMany({where:{faseId:config.faseId},include:{jogador:true}});
+      const montar = async () => painelEmprestimos(
+        jogadores.map(j=>({id:j.jogadorId,nome:j.jogador.nome,timeId:j.jogador.timeId,posicao:j.jogador.posicao,
+          categoria:j.categoria,forca:(j.notaOfensiva??0)+(j.notaDefensiva??0)})),
+        [p.timeCasaId,p.timeVisitanteId], await tx.emprestimoSet.findMany({where}),
+        config.jogadoresPorTime,config.equilibrios);
+      if (acao && 'remover' in acao) {
+        const r=await tx.emprestimoSet.deleteMany({where:{...where,id:acao.remover}});
+        if (!r.count) throw new NotFoundException('Empréstimo não encontrado');
+      } else if (acao) {
+        const alvo=(await montar()).find(t=>t.timeId===acao.timeId);
+        if (!alvo?.sugestoes.some(j=>j.jogadorId===acao.jogadorId))
+          throw new BadRequestException('Sem vaga ou jogador indisponível para este time.');
+        await tx.emprestimoSet.create({data:{...where,timeId:acao.timeId,jogadorId:acao.jogadorId}});
+      }
+      return montar();
+    });
+  }
+
+  async listarJogadores(partidaId: string, indiceSet?: number) {
     const partida = await this.prisma.partida.findUnique({
       where: { id: partidaId },
-      select: { timeCasaId: true, timeVisitanteId: true },
+      select: { timeCasaId: true, timeVisitanteId: true, setsCasa:true, setsVisitante:true, status:true, torneio:{select:{tipo:true}} },
     });
     if (!partida) return [];
+    if (partida.torneio.tipo === 'RACHA') {
+      const atual = Math.max(0,partida.setsCasa + partida.setsVisitante - Number(partida.status==='FINALIZADA'));
+      const set = indiceSet ?? atual;
+      const emprestimos = await this.prisma.emprestimoSet.findMany({where:{partidaId,indiceSet:set}});
+      const destino = new Map(emprestimos.map(e=>[e.jogadorId,e.timeId]));
+      const jogadores = await this.prisma.jogador.findMany({
+        where:{jogadorRacha:{isNot:null}, OR:[{timeId:{in:[partida.timeCasaId,partida.timeVisitanteId]}},{id:{in:[...destino.keys()]}}]},
+      });
+      return jogadores.map(j=>({id:j.id,jogadorId:j.id,partidaId,timeId:destino.get(j.id)??j.timeId,
+        nomeJogador:j.nome,numeroCamisa:j.numeroCamisa,posicao:j.posicao,titular:j.titular,indicePosicao:j.indicePosicao}));
+    }
 
     const relacionados = await this.prisma.jogadorPartida.findMany({
       where:{ partidaId },include:{jogador:{select:{nome:true}}}

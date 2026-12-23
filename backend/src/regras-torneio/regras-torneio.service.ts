@@ -36,9 +36,15 @@ export class RegrasTorneioService {
     });
     if (!torneio) throw new NotFoundException('Torneio não encontrado');
 
-    return this.prisma.regrasTorneio.upsert({
+    const tamanho = dados.limiteJogadoresPorTime;
+    return this.prisma.$transaction(async tx => {
+    if (torneio.tipo === 'RACHA' && tamanho) {
+      await tx.configuracaoRacha.updateMany({where:{fase:{torneioId}},data:{jogadoresPorTime:tamanho}});
+    }
+    return tx.regrasTorneio.upsert({
       where: { torneioId },
       update: {
+        ...(torneio.tipo === "RACHA" && tamanho && { titularesEmQuadra:Math.min(6,tamanho) }),
         ...(dados.setsParaVencer !== undefined && { setsParaVencer: dados.setsParaVencer }),
         ...(dados.pontosPorSet !== undefined && { pontosPorSet: dados.pontosPorSet }),
         ...(dados.pontosTieBreak !== undefined && { pontosTieBreak: dados.pontosTieBreak }),
@@ -53,6 +59,7 @@ export class RegrasTorneioService {
         vantagemDoisPontos:    dados.vantagemDoisPontos    ?? true,
         limiteJogadoresPorTime: dados.limiteJogadoresPorTime ?? 6,
       },
+    });
     });
   }
 

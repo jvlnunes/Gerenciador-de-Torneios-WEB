@@ -41,6 +41,11 @@ export class AtualizarConfiguracaoRachaDto {
   @Min(1)
   vitoriasSeguidasParaSair?: number;
 
+  @ApiPropertyOptional({ description: 'Exibir estrelas na lista dos organizadores' })
+  @IsOptional()
+  @IsBoolean()
+  mostrarNotas?: boolean;
+
   @ApiPropertyOptional({ description: 'Marca a configuração inicial como concluída' })
   @IsOptional()
   @IsBoolean()

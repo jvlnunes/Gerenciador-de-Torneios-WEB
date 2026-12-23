@@ -1,3 +1,4 @@
+import { ModalEmprestimosRacha } from "@/components/racha/ModalEmprestimosRacha";
 import { toast } from "sonner"
 import { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
@@ -39,6 +40,7 @@ export default function PartidaLivePage() {
     load, executarRegistro, executarCartao,
   } = usePartidaAoVivo(partidaId);
 
+  const [emprestar,setEmprestar]=useState(false);
   const [setAtivo, setSetAtivo] = useState(0);
 
   const [setStarted, setSetStarted] = useState(false);
@@ -147,6 +149,7 @@ export default function PartidaLivePage() {
 
   const recarregarTudo = async () => {
     const dados = await load();
+    if(dados) setSetAtivo(Math.max(0,dados.partida.setsCasa+dados.partida.setsVisitante-Number(dados.partida.status==="FINALIZADA")));
     await recarregar();
     return dados;
   };
@@ -368,6 +371,10 @@ export default function PartidaLivePage() {
   return (
     <div className="partida-viewport bg-background text-foreground flex flex-col font-sans overflow-hidden">
 
+      {emprestar && <ModalEmprestimosRacha partida={partida} onClose={async ()=>{
+        setEmprestar(false);
+        try {await recarregarTudo(); abrirModalEscalacao()} catch(e){toast.error((e as Error).message)}
+      }} />}
       <PartidaModals
         acao={{
           modal: null,
@@ -405,7 +412,8 @@ export default function PartidaLivePage() {
           indiceSet: setAtivo,
           partida,
           jogadores,
-          escalacaoAnterior: isFinalizada ? obterEscalacao(setAtivo) : setAtivo > 0 ? obterEscalacao(setAtivo - 1) : undefined,
+          emprestar: torneio?.tipo==="RACHA" && !isFinalizada && !setStarted ? ()=>{fecharModalEscalacao();setEmprestar(true)} : undefined,
+          escalacaoAnterior: torneio?.tipo==="RACHA" ? obterEscalacao(setAtivo) : isFinalizada ? obterEscalacao(setAtivo) : setAtivo > 0 ? obterEscalacao(setAtivo - 1) : undefined,
           aoConfirmar: handleConfirmarEscalacao,
           aoFechar: fecharModalEscalacao,
         }}

@@ -95,6 +95,7 @@ model FaseTorneio {
 }
 
 model ConfiguracaoRacha {
+  mostrarNotas Boolean @default(true)
   id     String      @id @default(uuid())
   faseId String      @unique
   fase   FaseTorneio @relation(fields: [faseId], references: [id], onDelete: Cascade)
@@ -113,17 +114,30 @@ model ConfiguracaoRacha {
 model JogadorRacha {
   id            String      @id @default(uuid())
   faseId        String
-  nome          String
-  notaOfensiva  Int?
-  notaDefensiva Int?
-  posicao       String?
+  jogadorId     String      @unique
+  coringa       Boolean     @default(false)
+  notaOfensiva  Int?        // 0 a 5
+  notaDefensiva Int?        // 0 a 5
   categoria     String?
-  timeId        String?
   criadoEm      DateTime    @default(now())
   fase          FaseTorneio @relation(fields: [faseId], references: [id], onDelete: Cascade)
-  time          Time?       @relation(fields: [timeId], references: [id], onDelete: SetNull)
+  jogador       Jogador     @relation(fields: [jogadorId], references: [id], onDelete: Cascade)
 
   @@index([faseId])
+}
+
+model EmprestimoSet {
+  id        String   @id @default(uuid())
+  partidaId String
+  indiceSet Int
+  jogadorId String   // Jogador emprestado (de um time em espera)
+  timeId    String   // time que recebe o jogador neste set
+  criadoEm  DateTime @default(now())
+  partida   Partida  @relation(fields: [partidaId], references: [id], onDelete: Cascade)
+  jogador   Jogador  @relation(fields: [jogadorId], references: [id], onDelete: Cascade)
+  time      Time     @relation(fields: [timeId], references: [id], onDelete: Cascade)
+
+  @@unique([partidaId, indiceSet, jogadorId])
 }
 
 model FilaRachaEstado {
@@ -161,10 +175,12 @@ model Time {
   partidasComoVisita  Partida[]        @relation("PartidaVisitante")
   torneio             Torneio          @relation(fields: [torneioId], references: [id], onDelete: Cascade)
   fase                FaseTorneio?     @relation(fields: [faseId], references: [id], onDelete: SetNull)
-  jogadoresRacha      JogadorRacha[]
+  emprestimosRecebidos EmprestimoSet[]
 }
 
 model Jogador {
+  jogadorRacha JogadorRacha?
+  emprestimosSet EmprestimoSet[]
   codigoCbv        String?
   id               String           @id @default(uuid())
   nome             String
@@ -187,6 +203,7 @@ model Jogador {
 }
 
 model Partida {
+  emprestimos EmprestimoSet[]
   faseId             String?
   fase               FaseTorneio?          @relation(fields: [faseId], references: [id], onDelete: SetNull)
   externalId         String?
