@@ -127,6 +127,11 @@ export async function request<T>(path: string, opts: RequestInit = {}): Promise<
         throw new Error(mensagem);
     }
 
+    // O Nest pode enviar 200 sem corpo quando ainda não há regras salvas.
+    if (path === "/usuarios/me/ultimas-regras" && (opts.method ?? "GET") === "GET") {
+        const corpo = await res.text();
+        return corpo.trim() ? JSON.parse(corpo) : null as T;
+    }
     if (res.status === 204) return undefined as T;
 
     return res.json();
