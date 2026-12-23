@@ -14,6 +14,7 @@ import type {
   EscalacaoTimeApi,
   SubstituicaoApi,
   FaseTorneio,
+  FilaRachaEstado,
   RegrasTorneio,
 } from "../services/api/interfaces";
 
@@ -24,7 +25,12 @@ export interface Documento {
   regras: RegrasTorneio;
   fases: FaseTorneio[];
   times: Time[];
-  jogadores: Jogador[];
+  jogadores: (Jogador & {
+    categoria?: string | null;
+    notaOfensiva?: number | null;
+    notaDefensiva?: number | null;
+  })[];
+  filaRacha?: FilaRachaEstado;
   partidas: Partida[];
   relacionados: JogadorPartida[];
   escalacao: EscalacaoTimeApi[];

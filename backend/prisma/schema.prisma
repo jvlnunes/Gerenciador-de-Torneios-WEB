@@ -9,7 +9,7 @@ datasource db {
 }
 
 model Usuario {
-  torneiosOffline TorneioOffline[]
+  torneiosOffline     TorneioOffline[]
   id                  String                @id @default(uuid())
   nome                String
   username            String?               @unique
@@ -24,7 +24,7 @@ model Usuario {
 }
 
 model Torneio {
-  fonte String? @unique
+  fonte         String?               @unique
   id            String                @id @default(uuid())
   nome          String
   descricao     String?
@@ -47,14 +47,14 @@ model Torneio {
 }
 
 model RegrasTorneio {
-  perfil String?
-  titularesEmQuadra Int?
-  substituicoesPorSet Int @default(6)
-  temposPorSet Int @default(2)
-  segundosPorTempo Int @default(30)
-  intervaloSegundos Int @default(180)
-  desafiosPorSet Int @default(0)
-  liberoPodeSacar Boolean @default(false)
+  perfil                 String?
+  titularesEmQuadra      Int?
+  substituicoesPorSet    Int     @default(6)
+  temposPorSet           Int     @default(2)
+  segundosPorTempo       Int     @default(30)
+  intervaloSegundos      Int     @default(180)
+  desafiosPorSet         Int     @default(0)
+  liberoPodeSacar        Boolean @default(false)
   id                     String  @id @default(uuid())
   setsParaVencer         Int     @default(2)
   pontosPorSet           Int     @default(25)
@@ -76,18 +76,18 @@ model OrganizadorTorneios {
 }
 
 model FaseTorneio {
-  rodadasSuicas Json @default("[]")
-  partidas Partida[]
-  id        String         @id @default(uuid())
-  torneioId String
-  tipo      FormatoTorneio
-  ordem     Int
-  nome      String?
-  criadoEm  DateTime       @default(now())
+  rodadasSuicas Json           @default("[]")
+  partidas      Partida[]
+  id            String         @id @default(uuid())
+  torneioId     String
+  tipo          FormatoTorneio
+  ordem         Int
+  nome          String?
+  criadoEm      DateTime       @default(now())
 
   torneio           Torneio            @relation(fields: [torneioId], references: [id], onDelete: Cascade)
   configuracaoRacha ConfiguracaoRacha?
-  poolJogadores     PoolJogadorRacha[]
+  jogadoresRacha    JogadorRacha[]
   filaRacha         FilaRachaEstado?
   times             Time[]
 
@@ -99,26 +99,31 @@ model ConfiguracaoRacha {
   faseId String      @unique
   fase   FaseTorneio @relation(fields: [faseId], references: [id], onDelete: Cascade)
 
-  modoFormacaoTimes        ModoFormacaoTimes   @default(MANUAL)
-  criterioSorteio          CriterioSorteio     @default(ALEATORIO)
-  modoGeracaoPartidas      ModoGeracaoPartidas @default(MANUAL)
-  jogadoresPorTime         Int                 @default(4)
-  vitoriasSeguidasParaSair Int                 @default(2)
+  modoFormacaoTimes        ModoFormacaoTimes    @default(MANUAL)
+  equilibrios              CriterioEquilibrio[] @default([])
+  rotuloCategoria          String?
+  modoGeracaoPartidas      ModoGeracaoPartidas  @default(MANUAL)
+  jogadoresPorTime         Int                  @default(4)
+  vitoriasSeguidasParaSair Int                  @default(2)
+  configuradoEm            DateTime?
 
   atualizadoEm DateTime @updatedAt
 }
 
-model PoolJogadorRacha {
-  id        String   @id @default(uuid())
-  faseId    String
-  jogadorId String
-  alocado   Boolean  @default(false)
-  criadoEm  DateTime @default(now())
+model JogadorRacha {
+  id            String      @id @default(uuid())
+  faseId        String
+  nome          String
+  notaOfensiva  Int?
+  notaDefensiva Int?
+  posicao       String?
+  categoria     String?
+  timeId        String?
+  criadoEm      DateTime    @default(now())
+  fase          FaseTorneio @relation(fields: [faseId], references: [id], onDelete: Cascade)
+  time          Time?       @relation(fields: [timeId], references: [id], onDelete: SetNull)
 
-  fase    FaseTorneio @relation(fields: [faseId], references: [id], onDelete: Cascade)
-  jogador Jogador     @relation(fields: [jogadorId], references: [id], onDelete: Cascade)
-
-  @@unique([faseId, jogadorId])
+  @@index([faseId])
 }
 
 model FilaRachaEstado {
@@ -156,40 +161,39 @@ model Time {
   partidasComoVisita  Partida[]        @relation("PartidaVisitante")
   torneio             Torneio          @relation(fields: [torneioId], references: [id], onDelete: Cascade)
   fase                FaseTorneio?     @relation(fields: [faseId], references: [id], onDelete: SetNull)
+  jogadoresRacha      JogadorRacha[]
 }
 
 model Jogador {
-  codigoCbv String?
-  @@unique([timeId, codigoCbv])
-  id               String             @id @default(uuid())
+  codigoCbv        String?
+  id               String           @id @default(uuid())
   nome             String
   numeroCamisa     Int?
   posicao          String?
   fotoUrl          String?
-  entrouPorLink    Boolean            @default(false)
-  titular          Boolean            @default(false)
+  entrouPorLink    Boolean          @default(false)
+  titular          Boolean          @default(false)
   indicePosicao    Int?
   notaHabilidade   Float?
-  criadoEm         DateTime           @default(now())
+  criadoEm         DateTime         @default(now())
   timeId           String?
   usuarioId        String?
   eventosPartida   EventoPartida[]
-  time             Time?              @relation(fields: [timeId], references: [id], onDelete: SetNull)
-  usuario          Usuario?           @relation(fields: [usuarioId], references: [id])
+  time             Time?            @relation(fields: [timeId], references: [id], onDelete: SetNull)
+  usuario          Usuario?         @relation(fields: [usuarioId], references: [id])
   aparicoesPartida JogadorPartida[]
-  aparicoesPool    PoolJogadorRacha[]
+
+  @@unique([timeId, codigoCbv])
 }
 
 model Partida {
-  faseId String?
-  fase FaseTorneio? @relation(fields:[faseId],references:[id],onDelete:SetNull)
-  externalId String?
-  partidaCbvId Int?
-  rodada Int?
-  turno String?
-  parciais SetPartida[]
-  @@unique([torneioId,externalId])
-  @@unique([torneioId,partidaCbvId])
+  faseId             String?
+  fase               FaseTorneio?          @relation(fields: [faseId], references: [id], onDelete: SetNull)
+  externalId         String?
+  partidaCbvId       Int?
+  rodada             Int?
+  turno              String?
+  parciais           SetPartida[]
   id                 String                @id @default(uuid())
   status             StatusPartida         @default(AGENDADA)
   agendadoPara       DateTime?
@@ -210,6 +214,9 @@ model Partida {
   timeCasa           Time                  @relation("PartidaCasa", fields: [timeCasaId], references: [id], onDelete: Cascade)
   timeVisitante      Time                  @relation("PartidaVisitante", fields: [timeVisitanteId], references: [id], onDelete: Cascade)
   torneio            Torneio               @relation(fields: [torneioId], references: [id], onDelete: Cascade)
+
+  @@unique([torneioId, externalId])
+  @@unique([torneioId, partidaCbvId])
 }
 
 model EscalacaoSet {
@@ -262,12 +269,11 @@ model JogadorPartida {
 }
 
 model EventoPartida {
-  ordem Int?
-  inicioRally DateTime?
-  codigoScout String?
-  validacao String?
-  acoes Json?
-  @@unique([partidaId,ordem])
+  ordem                 Int?
+  inicioRally           DateTime?
+  codigoScout           String?
+  validacao             String?
+  acoes                 Json?
   id                    String      @id @default(uuid())
   indiceSet             Int
   lado                  LadoPonto
@@ -289,16 +295,19 @@ model EventoPartida {
   sacadorDepois         LadoPonto?
   jogador               Jogador?    @relation(fields: [jogadorId], references: [id])
   partida               Partida     @relation(fields: [partidaId], references: [id], onDelete: Cascade)
+
+  @@unique([partidaId, ordem])
 }
 
 enum ModoFormacaoTimes {
   MANUAL
-  POOL_SORTEIO
+  SORTEIO
 }
 
-enum CriterioSorteio {
-  ALEATORIO
+enum CriterioEquilibrio {
   NOTA
+  POSICAO
+  CATEGORIA
 }
 
 enum ModoGeracaoPartidas {
@@ -375,31 +384,33 @@ enum TipoTorneio {
 }
 
 model TorneioOffline {
-  origem String
-  torneioId String
-  usuarioId String?
-  usuario Usuario? @relation(fields:[usuarioId], references:[id], onDelete:Cascade)
-  revisao Int
-  edicaoWeb Boolean @default(false)
-  dados Json?
+  origem       String
+  torneioId    String
+  usuarioId    String?
+  usuario      Usuario? @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  revisao      Int
+  edicaoWeb    Boolean  @default(false)
+  dados        Json?
   atualizadoEm DateTime @default(now())
+
   @@id([origem, torneioId])
   @@index([usuarioId])
 }
 
 model SetPartida {
-  partidaId String
-  indiceSet Int
-  casa Int
-  visitante Int
-  inicio DateTime?
-  fim DateTime?
-  duracaoMin Int?
-  relogioConfere Boolean
+  partidaId       String
+  indiceSet       Int
+  casa            Int
+  visitante       Int
+  inicio          DateTime?
+  fim             DateTime?
+  duracaoMin      Int?
+  relogioConfere  Boolean
   formacaoInicial Json
-  ocorrencias Json
-  desafios Json
-  disciplina Json
-  partida Partida @relation(fields:[partidaId],references:[id],onDelete:Cascade)
-  @@id([partidaId,indiceSet])
+  ocorrencias     Json
+  desafios        Json
+  disciplina      Json
+  partida         Partida   @relation(fields: [partidaId], references: [id], onDelete: Cascade)
+
+  @@id([partidaId, indiceSet])
 }

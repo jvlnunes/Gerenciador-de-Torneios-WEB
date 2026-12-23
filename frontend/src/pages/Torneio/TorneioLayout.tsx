@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/site-header";
 import { useAuth } from "@/hooks/use-auth";
 import {
   Home, Swords, Users, BarChart3, Settings,
-  ChevronLeft, ChevronRight, Loader2, Trophy, Shuffle,
+  ChevronLeft, ChevronRight, Loader2, Trophy, UserPlus,
 } from "lucide-react";
 
 interface NavItem {
@@ -24,7 +24,6 @@ interface TorneioSidebarProps {
   liveCount: number;
   collapsed: boolean;
   canManage: boolean;
-  faseRacha: FaseTorneio | null;
   onToggle: () => void;
 }
 
@@ -54,17 +53,17 @@ function TorneioSidebar({
   liveCount,
   collapsed,
   canManage,
-  faseRacha,
   onToggle,
 }: TorneioSidebarProps) {
   const base = `/torneios/${torneioId}`;
+  const ehRacha = torneio.tipo === "RACHA";
 
   const navItems: NavItem[] = [
     { to: base, icon: Home, label: "Visão geral", end: true },
     { to: `${base}/partidas`, icon: Swords, label: "Partidas", badge: liveCount > 0 ? liveCount : undefined },
     { to: `${base}/times`, icon: Users, label: "Times" },
-    ...(faseRacha
-      ? [{ to: `${base}/racha`, icon: Shuffle, label: "Racha" } as NavItem]
+    ...(ehRacha
+      ? [{ to: `${base}/jogadores`, icon: UserPlus, label: "Jogadores" } as NavItem]
       : []),
     { to: `${base}/classificacao`, icon: Trophy, label: "Classificação" },
     { to: `${base}/estatisticas`, icon: BarChart3, label: "Estatísticas" },
@@ -284,7 +283,6 @@ export default function TorneioLayout() {
           collapsed={collapsed}
           onToggle={() => setCollapsed((c) => !c)}
           canManage={canManage}
-          faseRacha={faseRacha}
         />
         <main style={{ flex: 1, minHeight: 0, overflowY: "auto", background: "var(--background)" }}>
           <Outlet context={{ torneio, setTorneio, torneioId, liveCount, canManage, faseRacha }} />

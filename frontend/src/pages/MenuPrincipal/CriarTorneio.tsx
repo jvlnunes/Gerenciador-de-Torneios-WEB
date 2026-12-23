@@ -19,9 +19,6 @@ import { local } from "@/services/api/cliente";
 type Visibilidade = "PUBLICO" | "PRIVADO";
 type PhaseFormat = "MATA_MATA" | "PONTOS" | "SUICO";
 type TipoTorneio = "NORMAL" | "RACHA";
-type ModoFormacaoTimes = "MANUAL" | "POOL_SORTEIO";
-type CriterioSorteio = "ALEATORIO" | "NOTA";
-type ModoGeracaoPartidas = "MANUAL" | "AUTOMATICO";
 
 interface PhaseRules {
   setsParaVencer: number;
@@ -48,14 +45,6 @@ interface BasicInfo {
   visibilidade: Visibilidade;
 }
 
-interface RachaConfig {
-  jogadoresPorTime: number;
-  modoFormacaoTimes: ModoFormacaoTimes;
-  criterioSorteio: CriterioSorteio;
-  modoGeracaoPartidas: ModoGeracaoPartidas;
-  vitoriasSeguidasParaSair: number;
-}
-
 const REGRAS_PADRAO_FASE: PhaseRules = {
   setsParaVencer: 3,
   pontosPorSet: 25,
@@ -64,13 +53,6 @@ const REGRAS_PADRAO_FASE: PhaseRules = {
   limiteJogadoresPorTime: 6,
 };
 
-const RACHA_PADRAO: RachaConfig = {
-  jogadoresPorTime: 4,
-  modoFormacaoTimes: "MANUAL",
-  criterioSorteio: "ALEATORIO",
-  modoGeracaoPartidas: "MANUAL",
-  vitoriasSeguidasParaSair: 2,
-};
 
 // Mapeia o formato usado na UI para o enum aceito pelo backend em /torneios/:id/fases
 const FORMATO_BACKEND: Record<PhaseFormat, "MATA_MATA" | "PONTOS_CORRIDOS" | "SUICO"> = {
@@ -116,42 +98,6 @@ function Stepper({ current, labels }: { current: number; labels: string[] }) {
   );
 }
 
-/* ─── Card de opção genérico (usado no tipo de torneio e configs do racha) ── */
-function OpcaoCard<T extends string>({
-  value,
-  current,
-  onSelect,
-  icon,
-  label,
-  desc,
-  disabled,
-}: {
-  value: T;
-  current: T;
-  onSelect: (v: T) => void;
-  icon: string;
-  label: string;
-  desc: string;
-  disabled?: boolean;
-}) {
-  const ativo = value === current;
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={() => onSelect(value)}
-      className={cn(
-        "flex flex-col items-start gap-1 rounded-xl border-2 p-4 text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed",
-        ativo ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-card hover:border-primary/40",
-      )}
-    >
-      <span className="text-xl">{icon}</span>
-      <span className="text-sm font-bold text-foreground">{label}</span>
-      <span className="text-xs text-muted-foreground leading-tight">{desc}</span>
-    </button>
-  );
-}
-
 /* ─── Step 0: Tipo de torneio ────────────────────────────── */
 function StepTipoTorneio({
   value,
@@ -187,7 +133,7 @@ function StepTipoTorneio({
 
         <button
           type="button"
-          hidden={import.meta.env.VITE_MODE==="local"} onClick={() => onSelect("RACHA")}
+          onClick={() => onSelect("RACHA")}
           className={cn(
             "text-left rounded-2xl border-2 p-6 transition-all",
             value === "RACHA"
@@ -198,7 +144,7 @@ function StepTipoTorneio({
           <span className="text-3xl">🤝</span>
           <p className="font-display text-lg font-bold text-foreground mt-3">Racha</p>
           <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-            Pool de jogadores, sorteio de times e fila "rei da quadra". Ideal para peladas recorrentes.
+            Elenco de jogadores, formação dos times e fila "rei da quadra". Ideal para peladas recorrentes.
           </p>
           {value === "RACHA" && (
             <span className="inline-flex items-center gap-1 text-xs font-bold text-primary mt-3">
@@ -208,12 +154,6 @@ function StepTipoTorneio({
         </button>
       </div>
 
-      <div className="flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 p-4">
-        <Info className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
-        <p className="text-sm text-blue-700">
-          Essa escolha define toda a estrutura do torneio e não pode ser alterada depois de criado.
-        </p>
-      </div>
     </div>
   );
 }
@@ -548,134 +488,6 @@ function StepFases({
   );
 }
 
-/* ─── Step 2 (Racha): Configuração do racha ──────────────── */
-function StepConfigRacha({
-  racha,
-  setRacha,
-  onNext,
-  onBack,
-}: {
-  racha: RachaConfig;
-  setRacha: (r: Partial<RachaConfig>) => void;
-  onNext: () => void;
-  onBack: () => void;
-}) {
-  return (
-    <div className="space-y-6">
-      <div className="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-        <Info className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
-        <p className="text-sm text-emerald-700">
-          Essas opções definem como os times serão formados e como as partidas serão geradas.
-          Você pode ajustá-las depois na aba <strong>Racha</strong> do torneio.
-        </p>
-      </div>
-
-      <div className="space-y-2">
-        <Label className="text-sm font-semibold text-foreground">Formação dos times</Label>
-        <div className="grid grid-cols-2 gap-2">
-          <OpcaoCard<ModoFormacaoTimes>
-            value="MANUAL"
-            current={racha.modoFormacaoTimes}
-            onSelect={(v) => setRacha({ modoFormacaoTimes: v })}
-            icon="🧑‍🤝‍🧑"
-            label="Manual"
-            desc="Você cria e monta os times normalmente."
-          />
-          <OpcaoCard<ModoFormacaoTimes>
-            value="POOL_SORTEIO"
-            current={racha.modoFormacaoTimes}
-            onSelect={(v) => setRacha({ modoFormacaoTimes: v })}
-            icon="🎲"
-            label="Pool + sorteio"
-            desc="Jogadores entram numa pool e os times são sorteados."
-          />
-        </div>
-      </div>
-
-      {racha.modoFormacaoTimes === "POOL_SORTEIO" && (
-        <div className="space-y-2 pl-1 border-l-2 border-primary/20 ml-1">
-          <Label className="text-sm font-semibold text-foreground pl-3">Critério do sorteio</Label>
-          <div className="grid grid-cols-2 gap-2 pl-3">
-            <OpcaoCard<CriterioSorteio>
-              value="ALEATORIO"
-              current={racha.criterioSorteio}
-              onSelect={(v) => setRacha({ criterioSorteio: v })}
-              icon="🔀"
-              label="Aleatório"
-              desc="Distribuição totalmente aleatória entre os times."
-            />
-            <OpcaoCard<CriterioSorteio>
-              value="NOTA"
-              current={racha.criterioSorteio}
-              onSelect={(v) => setRacha({ criterioSorteio: v })}
-              icon="⭐"
-              label="Por nota"
-              desc="Equilibra a nota de habilidade de cada jogador."
-            />
-          </div>
-        </div>
-      )}
-
-      <div className="space-y-2">
-        <Label className="text-sm font-semibold text-foreground">Geração de partidas</Label>
-        <div className="grid grid-cols-2 gap-2">
-          <OpcaoCard<ModoGeracaoPartidas>
-            value="MANUAL"
-            current={racha.modoGeracaoPartidas}
-            onSelect={(v) => setRacha({ modoGeracaoPartidas: v })}
-            icon="🗒️"
-            label="Manual"
-            desc="Você cria cada confronto na aba Partidas."
-          />
-          <OpcaoCard<ModoGeracaoPartidas>
-            value="AUTOMATICO"
-            current={racha.modoGeracaoPartidas}
-            onSelect={(v) => setRacha({ modoGeracaoPartidas: v })}
-            icon="👑"
-            label='Automático ("rei da quadra")'
-            desc="O vencedor fica na quadra até perder ou bater o limite de vitórias seguidas."
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <Label className="text-sm font-semibold text-foreground">Jogadores por time</Label>
-          <Input
-            type="number"
-            min={1}
-            value={racha.jogadoresPorTime}
-            onChange={(e) => setRacha({ jogadoresPorTime: Number(e.target.value) })}
-            className="h-10"
-          />
-        </div>
-
-        {racha.modoGeracaoPartidas === "AUTOMATICO" && (
-          <div className="space-y-1.5">
-            <Label className="text-sm font-semibold text-foreground">Vitórias seguidas p/ sair</Label>
-            <Input
-              type="number"
-              min={1}
-              value={racha.vitoriasSeguidasParaSair}
-              onChange={(e) => setRacha({ vitoriasSeguidasParaSair: Number(e.target.value) })}
-              className="h-10"
-            />
-          </div>
-        )}
-      </div>
-
-      <div className="flex justify-between pt-2">
-        <Button variant="outline" onClick={onBack} className="gap-2 h-11">
-          ← Voltar
-        </Button>
-        <Button onClick={onNext} className="gap-2 h-11 px-8 font-semibold">
-          Próximo <ChevronRight className="h-4 w-4" />
-        </Button>
-      </div>
-    </div>
-  );
-}
-
 /* ─── Step 3 (Normal): Revisão ───────────────────────────── */
 const FORMAT_LABELS: Record<string, string> = {
   MATA_MATA: "⚔️ Mata-Mata", PONTOS: "📊 Pontos corridos", SUICO: "🔀 Suíço",
@@ -777,30 +589,14 @@ function StepRevisao({
   );
 }
 
-/* ─── Step 3 (Racha): Revisão ─────────────────────────────── */
-const MODO_FORMACAO_LABELS: Record<ModoFormacaoTimes, string> = {
-  MANUAL: "Manual",
-  POOL_SORTEIO: "Pool + sorteio",
-};
-const CRITERIO_SORTEIO_LABELS: Record<CriterioSorteio, string> = {
-  ALEATORIO: "Aleatório",
-  NOTA: "Por nota",
-};
-const MODO_GERACAO_LABELS: Record<ModoGeracaoPartidas, string> = {
-  MANUAL: "Manual",
-  AUTOMATICO: 'Automático ("rei da quadra")',
-};
-
 function StepRevisaoRacha({
   basicInfo,
-  racha,
   submitting,
   error,
   onBack,
   onSubmit,
 }: {
   basicInfo: BasicInfo;
-  racha: RachaConfig;
   submitting: boolean;
   error: string | null;
   onBack: () => void;
@@ -815,32 +611,6 @@ function StepRevisaoRacha({
       )}
 
       <ResumoInfoBasica basicInfo={basicInfo} />
-
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="px-5 py-3 bg-muted/50 border-b border-border">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-            🤝 Configuração do racha
-          </h3>
-        </div>
-        <div className="p-5 space-y-2">
-          {[
-            { label: "Formação dos times", value: MODO_FORMACAO_LABELS[racha.modoFormacaoTimes] },
-            ...(racha.modoFormacaoTimes === "POOL_SORTEIO"
-              ? [{ label: "Critério do sorteio", value: CRITERIO_SORTEIO_LABELS[racha.criterioSorteio] }]
-              : []),
-            { label: "Geração de partidas", value: MODO_GERACAO_LABELS[racha.modoGeracaoPartidas] },
-            { label: "Jogadores por time", value: String(racha.jogadoresPorTime) },
-            ...(racha.modoGeracaoPartidas === "AUTOMATICO"
-              ? [{ label: "Vitórias seguidas p/ sair", value: String(racha.vitoriasSeguidasParaSair) }]
-              : []),
-          ].map(({ label, value }) => (
-            <div key={label} className="flex justify-between gap-4 py-2 border-b border-border last:border-0">
-              <span className="text-sm text-muted-foreground">{label}</span>
-              <span className="text-sm font-medium text-foreground text-right">{value}</span>
-            </div>
-          ))}
-        </div>
-      </div>
 
       <div className="flex justify-between pt-2">
         <Button variant="outline" onClick={onBack} disabled={submitting} className="gap-2 h-11">
@@ -886,8 +656,6 @@ export default function CriarTorneioPage() {
     ...REGRAS_PADRAO_FASE,
   });
 
-  const [racha, setRacha] = useState<RachaConfig>({ ...RACHA_PADRAO });
-
   useEffect(() => {
     if (local) return;
     let ativo = true;
@@ -925,7 +693,7 @@ export default function CriarTorneioPage() {
 
   const STEP_TITLES =
     tipoTorneio === "RACHA"
-      ? ["Tipo de torneio", "Informações básicas", "Configuração do racha", "Revisão"]
+      ? ["Tipo de torneio", "Informações básicas", "Revisão"]
       : ["Tipo de torneio", "Informações básicas", "Fases do torneio", "Revisão"];
 
   const STEP_DESCS =
@@ -933,7 +701,6 @@ export default function CriarTorneioPage() {
       ? [
           "Escolha entre torneio normal ou racha.",
           "Defina as informações principais.",
-          "Configure como os times e partidas do racha funcionam.",
           "Revise tudo antes de criar.",
         ]
       : [
@@ -958,17 +725,7 @@ export default function CriarTorneioPage() {
         tipo: tipoTorneio,
       } as any);
 
-      if (tipoTorneio === "RACHA") {
-        try {
-          const fases = await api.torneios.listarFases(torneio.id);
-          const faseRacha = fases.find((f) => f.tipo === "RACHA");
-          if (faseRacha) {
-            await api.fases.atualizarConfiguracaoRacha(faseRacha.id, racha);
-          }
-        } catch (e) {
-          console.error("Falha ao salvar configuração inicial do racha:", e);
-        }
-      } else {
+      if (tipoTorneio === "NORMAL") {
         for (let i = 0; i < phases.length; i++) {
           const phase = phases[i];
           try {
@@ -988,7 +745,11 @@ export default function CriarTorneioPage() {
         }
       }
 
-      navigate(`/torneios/${torneio.id}`);
+      navigate(
+        tipoTorneio === "RACHA"
+          ? `/torneios/${torneio.id}/jogadores`
+          : `/torneios/${torneio.id}`,
+      );
     } catch (e) {
       setError((e as Error).message);
       setSubmitting(false);
@@ -1063,21 +824,11 @@ export default function CriarTorneioPage() {
           )}
 
           {step === 2 && tipoTorneio === "RACHA" && (
-            <StepConfigRacha
-              racha={racha}
-              setRacha={(u) => setRacha((p) => ({ ...p, ...u }))}
-              onNext={() => setStep(3)}
-              onBack={() => setStep(1)}
-            />
-          )}
-
-          {step === 3 && tipoTorneio === "RACHA" && (
             <StepRevisaoRacha
               basicInfo={basicInfo}
-              racha={racha}
               submitting={submitting}
               error={error}
-              onBack={() => setStep(2)}
+              onBack={() => setStep(1)}
               onSubmit={handleSubmit}
             />
           )}

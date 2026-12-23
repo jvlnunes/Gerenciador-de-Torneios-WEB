@@ -1,4 +1,5 @@
 import { PainelSuico } from "./components/PainelSuico";
+import { PainelGeracaoRacha } from "./components/PainelGeracaoRacha";
 import type { Torneio, Partida, Time, FaseTorneio } from "@/services/api/interfaces";
 import { useEffect, useState, useCallback } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom";
@@ -266,6 +267,7 @@ export default function TorneioPartidas() {
   const live = exibidas.filter((m) => m.status === "AO_VIVO");
   const scheduled = exibidas.filter((m) => m.status === "AGENDADA" || m.status === "AQUECIMENTO");
   const finished = exibidas.filter((m) => m.status === "FINALIZADA");
+  const faseRacha = fases.find((fase) => fase.tipo === "RACHA");
 
   return (
     <div className="p-6 max-w-2xl mx-auto">
@@ -320,6 +322,14 @@ export default function TorneioPartidas() {
       </div>
 
       {fases.filter(f=>f.tipo==="SUICO").map(f=><PainelSuico key={f.id} fase={f} times={teams} jogos={matches.filter(m=>m.faseId===f.id)} gerenciar={canManage} atualizar={load}/>)}
+      {torneio.tipo === "RACHA" && faseRacha && (
+        <PainelGeracaoRacha
+          fase={faseRacha}
+          times={teams}
+          canManage={canManage}
+          onMudou={() => void load()}
+        />
+      )}
       {superliga && (
         <select aria-label="Rodada" className="mb-5 bg-background border rounded p-2 w-full text-sm" value={rodada} onChange={e=>setRodada(+e.target.value)}>
           <option value={0}>Todas as rodadas</option>

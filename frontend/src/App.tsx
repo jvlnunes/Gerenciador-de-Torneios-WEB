@@ -22,7 +22,7 @@ import TorneioTimeDetalhe from "./pages/Time/TimeDetalhe";
 import TorneioEstatisticas from "./pages/Torneio/TorneioEstatisticas";
 import TorneioConfiguracoes from "./pages/Torneio/TorneioConfiguracoes";
 import TorneioClassificacao from "./pages/Torneio/TorneioClassificacao";
-import TorneioRacha from "./pages/Torneio/TorneioRacha";
+import TorneioJogadoresRacha from "./pages/Torneio/TorneioJogadoresRacha";
 
 import IndexPage from "./pages/IndexTorneio";
 import { BoasVindasLocal } from "./components/BoasVindasLocal";
@@ -164,7 +164,7 @@ export default function App() {
               <Route path="/torneios/:torneioId" element={<TorneioLayout />}>
                 <Route index element={<TorneioOverview />} />
                 <Route path="fases" element={<TorneioFases />} />
-                <Route path="racha" element={<TorneioRacha />} />
+                <Route path="jogadores" element={<TorneioJogadoresRacha />} />
                 <Route path="partidas" element={<TorneioPartidas />} />
                 <Route path="times" element={<TorneioTimes />} />
                 <Route path="classificacao" element={<TorneioClassificacao />} />

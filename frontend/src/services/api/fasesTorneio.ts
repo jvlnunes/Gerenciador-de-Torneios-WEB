@@ -1,5 +1,5 @@
 import { request } from "./cliente";
-import { FaseTorneio, PoolJogadorRacha, FilaRachaEstado, Jogador, Time, ConfiguracaoRacha } from "./interfaces";
+import { FaseTorneio, FilaRachaEstado, Time, ConfiguracaoRacha, JogadorRacha } from "./interfaces";
 import { FormatoFase } from "./types";
 
 export const fasesTorneioApi = {
@@ -26,44 +26,42 @@ export const fasesTorneioApi = {
     /**
      * Atualiza as configurações de uma fase de racha.
      */
-    atualizarConfiguracaoRacha: async (faseId: string, data: Partial<ConfiguracaoRacha>): Promise<ConfiguracaoRacha> => {
+    atualizarConfiguracaoRacha: async (
+        faseId: string,
+        data: Partial<ConfiguracaoRacha> & { configurada?: boolean },
+    ): Promise<ConfiguracaoRacha> => {
         return request<ConfiguracaoRacha>(`/fases/${faseId}/configuracao-racha`, {
             method: "PUT",
             body: JSON.stringify(data),
         });
     },
 
-    /**
-     * Lista todos os jogadores que fazem parte da pool de racha desta fase.
-     */
-    listarPool: async (faseId: string): Promise<PoolJogadorRacha[]> => {
-        return request<PoolJogadorRacha[]>(`/fases/${faseId}/pool`);
-    },
+    listarJogadoresRacha: async (faseId: string): Promise<JogadorRacha[]> =>
+        request<JogadorRacha[]>(`/fases/${faseId}/jogadores`),
 
-    /**
-     * Adiciona jogadores à pool de racha (seja vinculando IDs existentes ou criando novos jogadores temporários).
-     */
-    adicionarPool: async (
+    adicionarJogadoresRacha: async (
         faseId: string,
-        data: {
-            jogadorIds?: string[];
-            novosJogadores?: { nome: string; notaHabilidade?: number }[]
-        },
-    ): Promise<PoolJogadorRacha[]> => {
-        return request<PoolJogadorRacha[]>(`/fases/${faseId}/pool`, {
+        jogadores: { nome: string; notaOfensiva?: number | null; notaDefensiva?: number | null; posicao?: string | null; categoria?: string | null }[],
+    ): Promise<JogadorRacha[]> =>
+        request<JogadorRacha[]>(`/fases/${faseId}/jogadores`, {
             method: "POST",
-            body: JSON.stringify(data),
-        });
-    },
+            body: JSON.stringify({ jogadores }),
+        }),
 
-    /**
-     * Remove um jogador específico da pool de racha.
-     */
-    removerDaPool: async (faseId: string, jogadorId: string): Promise<PoolJogadorRacha[]> => {
-        return request<PoolJogadorRacha[]>(`/fases/${faseId}/pool/${jogadorId}`, {
+    atualizarJogadorRacha: async (
+        faseId: string,
+        jogadorId: string,
+        data: { nome?: string; notaOfensiva?: number | null; notaDefensiva?: number | null; posicao?: string | null; categoria?: string | null; timeId?: string | null },
+    ): Promise<JogadorRacha[]> =>
+        request<JogadorRacha[]>(`/fases/${faseId}/jogadores/${jogadorId}`, {
+            method: "PUT",
+            body: JSON.stringify(data),
+        }),
+
+    removerJogadorRacha: async (faseId: string, jogadorId: string): Promise<JogadorRacha[]> =>
+        request<JogadorRacha[]>(`/fases/${faseId}/jogadores/${jogadorId}`, {
             method: "DELETE",
-        });
-    },
+        }),
 
     /**
      * Executa o algoritmo de sorteio equilibrado para gerar as equipas (times) automaticamente.
@@ -71,9 +69,9 @@ export const fasesTorneioApi = {
     sortearTimes: async (
         faseId: string,
         data: { jogadoresPorTime?: number; nomesTimes?: string[] }
-    ): Promise<{ times: Time[]; jogadoresNaoAlocados: Jogador[] }> => {
-        return request<{ times: Time[]; jogadoresNaoAlocados: Jogador[] }>(
-            `/fases/${faseId}/pool/sortear`,
+    ): Promise<{ times: Time[]; banco: JogadorRacha[] }> => {
+        return request<{ times: Time[]; banco: JogadorRacha[] }>(
+            `/fases/${faseId}/sortear`,
             {
                 method: "POST",
                 body: JSON.stringify(data)

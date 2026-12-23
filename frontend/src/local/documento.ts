@@ -1,5 +1,6 @@
 import { sortearSuico } from "../../../backend/src/fases-torneio/suico";
 import type { Documento } from "./storage";
+import { criarFaseRacha, operarRacha, finalizarRacha } from "./racha";
 import type { Partida, Time, Jogador } from "../services/api/interfaces";
 const uuid = () => crypto.randomUUID();
 function exigir<T>(item: T | undefined): T {
@@ -38,7 +39,6 @@ export function operar<T>(
   });
   if (grupo === "torneios" && !id) {
     if (get) return resposta(docs.map((d) => d.torneio));
-    if (dados.tipo === "RACHA") throw Error("Racha indisponível no modo local");
     const torneioId = uuid();
     const torneio = {
       status: "RASCUNHO",
@@ -64,7 +64,7 @@ export function operar<T>(
       escalacao: [],
       eventos: [],
       substituicoes: [],
-      fases: [],
+      fases: dados.tipo === "RACHA" ? [criarFaseRacha(torneioId)] : [],
     });
   }
   const tid = url.searchParams.get("torneioId") ?? dados.torneioId;
@@ -101,6 +101,8 @@ export function operar<T>(
     }
     if (sub === "fases") {
       if (get) return ok(d.fases);
+      if (d.torneio.tipo === "RACHA" || dados.tipo === "RACHA")
+        throw Error("O Racha tem uma única fase, criada com o torneio.");
       const fase = { ...dados, id: uuid(), torneioId };
       d.fases.push(fase);
       return ok(fase);
@@ -111,6 +113,14 @@ export function operar<T>(
     }
   }
   if (grupo === "fases" && !sub) return ok(alterar(d.fases, id, metodo, dados));
+  const racha = d.torneio.tipo === "RACHA" ? d.fases.find(f => f.tipo === "RACHA") : undefined;
+  const agendar = (timeCasaId: string, timeVisitanteId: string) =>
+    operar<Partida>([d], "/partidas", {
+      method: "POST",
+      body: JSON.stringify({ torneioId, faseId: racha?.id, timeCasaId, timeVisitanteId }),
+    }, usuario).result;
+  if (grupo === "fases" && racha && racha.id === id)
+    return ok(operarRacha(d, racha, sub, chave, metodo, dados, agendar));
   const equipe = (id: string) => exigir(d.times.find((t) => t.id === id));
   if (grupo === "times") {
     if (sub === "jogadores") {
@@ -124,6 +134,7 @@ export function operar<T>(
     }
     if (post) {
       const time: Time = { ...dados, id: uuid(), torneioId };
+      if (racha) time.faseId = racha.id;
       d.times.push(time);
       return ok(time);
     }
@@ -135,7 +146,10 @@ export function operar<T>(
     if (del) {
       if (d.partidas.some((p) => [p.timeCasaId, p.timeVisitanteId].includes(id)))
         throw Error("Remova as partidas deste time primeiro");
-      d.jogadores = d.jogadores.filter((j) => j.timeId !== id);
+      if (racha) {
+        for (const j of d.jogadores) if (j.timeId === id) j.timeId = null;
+        if (d.filaRacha) d.filaRacha.timesAguardando = d.filaRacha.timesAguardando.filter(t => t !== id);
+      } else d.jogadores = d.jogadores.filter((j) => j.timeId !== id);
     }
     return ok(contar(alterar(d.times, id, metodo, dados)));
   }
@@ -190,7 +204,12 @@ export function operar<T>(
       }
       if (dados.setsCasa + dados.setsVisitante > p.setsCasa + p.setsVisitante)
         p.sets.push({ casa: p.setAtualCasa, visitante: p.setAtualVisitante });
-      return ok(formatar(alterar(d.partidas, id, metodo, dados)));
+      const partida = alterar(d.partidas, id, metodo, dados);
+      if (racha && d.filaRacha?.partidaAtualId === id) {
+        if (del) delete d.filaRacha;
+        else if (metodo === "PUT") finalizarRacha(d, racha, partida, agendar);
+      }
+      return ok(formatar(partida));
     }
     if (sub === "jogadores") {
       if (post) {

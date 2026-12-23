@@ -1,8 +1,8 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEnum, IsInt, IsOptional, Min } from 'class-validator';
+import { IsArray, IsBoolean, IsEnum, IsInt, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 import {
   ModoFormacaoTimes,
-  CriterioSorteio,
+  CriterioEquilibrio,
   ModoGeracaoPartidas,
 } from '@prisma/client';
 
@@ -12,10 +12,17 @@ export class AtualizarConfiguracaoRachaDto {
   @IsEnum(ModoFormacaoTimes)
   modoFormacaoTimes?: ModoFormacaoTimes;
 
-  @ApiPropertyOptional({ enum: CriterioSorteio })
+  @ApiPropertyOptional({ enum: CriterioEquilibrio, isArray: true })
   @IsOptional()
-  @IsEnum(CriterioSorteio)
-  criterioSorteio?: CriterioSorteio;
+  @IsArray()
+  @IsEnum(CriterioEquilibrio, { each: true })
+  equilibrios?: CriterioEquilibrio[];
+
+  @ApiPropertyOptional({ example: 'Gênero' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  rotuloCategoria?: string | null;
 
   @ApiPropertyOptional({ enum: ModoGeracaoPartidas })
   @IsOptional()
@@ -33,4 +40,9 @@ export class AtualizarConfiguracaoRachaDto {
   @IsInt()
   @Min(1)
   vitoriasSeguidasParaSair?: number;
+
+  @ApiPropertyOptional({ description: 'Marca a configuração inicial como concluída' })
+  @IsOptional()
+  @IsBoolean()
+  configurada?: boolean;
 }

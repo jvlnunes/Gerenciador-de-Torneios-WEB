@@ -18,8 +18,11 @@ import { Roles } from '../auth/roles.decorator';
 
 import { CriarFaseDto } from './dto/criar-fase.dto';
 import { AtualizarConfiguracaoRachaDto } from './dto/atualizar-configuracao-racha.dto';
-import { AdicionarPoolDto } from './dto/adicionar-pool.dto';
 import { SortearTimesDto } from './dto/sortear-times.dto';
+import {
+  AdicionarJogadoresRachaDto,
+  AtualizarJogadorRachaDto,
+} from './dto/racha-jogadores.dto';
 
 type AuthenticatedRequest = Request & { user: AuthenticatedUser };
 
@@ -98,45 +101,57 @@ export class FaseController {
     return this.service.atualizarConfiguracaoRacha(id, dados, req.user);
   }
 
-  /* Pool de jogadores */
-  @Get(':id/pool')
-  @ApiOperation({ summary: 'Lista a pool de jogadores da fase' })
-  listarPool(@Param('id') id: string) {
-    return this.service.listarPool(id);
+  @Get(':id/jogadores')
+  @ApiOperation({ summary: 'Lista os jogadores do racha' })
+  listarJogadoresRacha(@Param('id') id: string) {
+    return this.service.listarJogadoresRacha(id);
   }
 
   @ApiBearerAuth('access-token')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'GERENTE')
-  @Post(':id/pool')
-  @ApiOperation({ summary: 'Adiciona jogadores (existentes e/ou novos) à pool da fase' })
-  adicionarPool(
+  @Post(':id/jogadores')
+  @ApiOperation({ summary: 'Adiciona jogadores ao racha' })
+  adicionarJogadoresRacha(
     @Param('id') id: string,
-    @Body() dados: AdicionarPoolDto,
+    @Body() dados: AdicionarJogadoresRachaDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.service.adicionarPool(id, dados, req.user);
+    return this.service.adicionarJogadoresRacha(id, dados, req.user);
   }
 
   @ApiBearerAuth('access-token')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'GERENTE')
-  @Delete(':id/pool/:jogadorId')
-  @ApiOperation({ summary: 'Remove um jogador da pool da fase' })
-  removerDaPool(
+  @Put(':id/jogadores/:jogadorId')
+  @ApiOperation({ summary: 'Atualiza um jogador do racha' })
+  atualizarJogadorRacha(
+    @Param('id') id: string,
+    @Param('jogadorId') jogadorId: string,
+    @Body() dados: AtualizarJogadorRachaDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.service.atualizarJogadorRacha(id, jogadorId, dados, req.user);
+  }
+
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'GERENTE')
+  @Delete(':id/jogadores/:jogadorId')
+  @ApiOperation({ summary: 'Remove um jogador do racha' })
+  removerJogadorRacha(
     @Param('id') id: string,
     @Param('jogadorId') jogadorId: string,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.service.removerDaPool(id, jogadorId, req.user);
+    return this.service.removerJogadorRacha(id, jogadorId, req.user);
   }
 
-  /* Sorteio de times */
   @ApiBearerAuth('access-token')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'GERENTE')
-  @Post(':id/pool/sortear')
-  @ApiOperation({ summary: 'Sorteia times a partir da pool de jogadores da fase' })
+  @Post(':id/sortear')
+  @ApiOperation({ summary: 'Sorteia os times a partir dos jogadores do racha' })
   sortearTimes(
     @Param('id') id: string,
     @Body() dados: SortearTimesDto,

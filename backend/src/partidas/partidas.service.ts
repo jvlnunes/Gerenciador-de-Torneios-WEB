@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/jwt-auth.guard';
+import { FasesTorneioService } from '../fases-torneio/fases-torneio.service';
 
 const INCLUIR_PARTIDA = {
   timeCasa: true,
@@ -26,7 +27,10 @@ const REGRAS_PADRAO = {
 
 @Injectable()
 export class PartidasService {
-  constructor(private prisma: PrismaService) { }
+  constructor(
+    private prisma: PrismaService,
+    private fasesService: FasesTorneioService,
+  ) { }
 
   private normalizarDateTime(valor: any): string | undefined {
     if (!valor) return undefined;
@@ -172,10 +176,15 @@ export class PartidasService {
       dadosFormatados.agendadoPara = new Date().toISOString();
     }
 
-    return this.prisma.partida.update({
+    const atualizada = await this.prisma.partida.update({
       where: { id },
       data: dadosFormatados,
     });
+
+    if (dados.status === 'FINALIZADA') {
+      await this.fasesService.avancarAposPartida(atualizada, user);
+    }
+    return atualizada;
   }
 
   async remover(id: string, user: AuthenticatedUser) {

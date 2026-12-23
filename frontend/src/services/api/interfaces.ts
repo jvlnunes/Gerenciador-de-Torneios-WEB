@@ -10,7 +10,7 @@ import {
     FormatoTorneio,
     FormatoFase,
     ModoFormacaoTimes,
-    CriterioSorteio,
+    CriterioEquilibrio,
     ModoGeracaoPartidas
 } from './types';
 
@@ -212,10 +212,23 @@ export interface ConfiguracaoRacha {
     id: string;
     faseId: string;
     modoFormacaoTimes: ModoFormacaoTimes;
-    criterioSorteio: CriterioSorteio;
+    equilibrios: CriterioEquilibrio[];
+    rotuloCategoria?: string | null;
     modoGeracaoPartidas: ModoGeracaoPartidas;
     jogadoresPorTime: number;
     vitoriasSeguidasParaSair: number;
+    configuradoEm?: string | null;
+}
+
+export interface JogadorRacha {
+    id: string;
+    faseId: string;
+    nome: string;
+    notaOfensiva?: number | null;
+    notaDefensiva?: number | null;
+    posicao?: string | null;
+    categoria?: string | null;
+    timeId?: string | null;
 }
 
 export interface FaseTorneio {
@@ -228,13 +241,6 @@ export interface FaseTorneio {
     configuracaoRacha?: ConfiguracaoRacha | null;
 }
 
-export interface PoolJogadorRacha {
-    id: string;
-    faseId: string;
-    jogadorId: string;
-    alocado: boolean;
-    jogador: Jogador;
-}
 
 export interface FilaRachaEstado {
     id: string;

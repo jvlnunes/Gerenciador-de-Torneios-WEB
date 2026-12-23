@@ -59,14 +59,16 @@ export type FormatoFase =
 
 export type ModoFormacaoTimes =
     | "MANUAL"
-    | "POOL_SORTEIO";
+    | "SORTEIO";
 
-export type CriterioSorteio =
-    | "ALEATORIO"
-    | "NOTA";
+export type CriterioEquilibrio =
+    | "NOTA"
+    | "POSICAO"
+    | "CATEGORIA";
     
 export type ModoGeracaoPartidas =
     | "AUTOMATICO"
     | "MANUAL";
 
+export const POSICOES_RACHA = ["Levantador", "Ponteiro", "Oposto", "Central", "Líbero"] as const;
 
