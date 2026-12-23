@@ -3,7 +3,7 @@
     {
       "site": "volleyhub",
       "public": "site",
-      "ignore": ["**/*.apk", "**/.*", "**/*.map"],
+      "ignore": ["**/*.apk", "**/.*", "**/*.map", "superliga/temporada.bin"],
       "redirects": [
         {
           "source": "/downloads/:file",

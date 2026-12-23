@@ -6,6 +6,7 @@ export function verificarFimSet(
     setsParaVencerPartida?: number;
     pontosParaVencerUltimoSet?: number;
     pontosParaVencerSet?: number;
+    vantagemDoisPontos?: boolean;
   },
   pCasa: number,
   pVis: number,
@@ -27,7 +28,7 @@ export function verificarFimSet(
   const maxPontos = Math.max(pCasa, pVis);
   const diff = Math.abs(pCasa - pVis);
 
-  if (maxPontos >= pontoMin && diff >= 2) {
+  if (maxPontos >= pontoMin && diff >= (p.vantagemDoisPontos === false ? 1 : 2)) {
     const vencedorSet: LadoPonto = pCasa > pVis ? "CASA" : "VISITANTE";
     const novoSetsCasa = p.setsCasa + (vencedorSet === "CASA" ? 1 : 0);
     const novoSetsVisitante =

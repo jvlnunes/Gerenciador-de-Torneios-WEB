@@ -1,0 +1,1374 @@
+{
+  "incidents": [
+    {
+      "text": "3. set",
+      "homeScore": 21,
+      "awayScore": 25,
+      "isLive": false,
+      "period": "period3",
+      "time": -1,
+      "timeSeconds": -60,
+      "incidentType": "period"
+    },
+    {
+      "homeScore": 21,
+      "awayScore": 25,
+      "period": "period3",
+      "id": 367182627,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 21,
+      "awayScore": 24,
+      "period": "period3",
+      "id": 367182506,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 20,
+      "awayScore": 24,
+      "period": "period3",
+      "id": 367182505,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 20,
+      "awayScore": 23,
+      "period": "period3",
+      "id": 367182469,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 20,
+      "awayScore": 22,
+      "period": "period3",
+      "id": 367182468,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 19,
+      "awayScore": 22,
+      "period": "period3",
+      "id": 367182228,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 19,
+      "awayScore": 21,
+      "period": "period3",
+      "id": 367182227,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 19,
+      "awayScore": 20,
+      "period": "period3",
+      "id": 367182151,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 18,
+      "awayScore": 20,
+      "period": "period3",
+      "id": 367182150,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 18,
+      "awayScore": 19,
+      "period": "period3",
+      "id": 367182119,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 17,
+      "awayScore": 19,
+      "period": "period3",
+      "id": 367182083,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 16,
+      "awayScore": 19,
+      "period": "period3",
+      "id": 367182004,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 15,
+      "awayScore": 19,
+      "period": "period3",
+      "id": 367182003,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 15,
+      "awayScore": 18,
+      "period": "period3",
+      "id": 367181835,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 14,
+      "awayScore": 18,
+      "period": "period3",
+      "id": 367181804,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 14,
+      "awayScore": 17,
+      "period": "period3",
+      "id": 367181803,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 13,
+      "awayScore": 17,
+      "period": "period3",
+      "id": 367181779,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 13,
+      "awayScore": 16,
+      "period": "period3",
+      "id": 367181752,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 12,
+      "awayScore": 16,
+      "period": "period3",
+      "id": 367181751,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 11,
+      "awayScore": 16,
+      "period": "period3",
+      "id": 367181750,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 11,
+      "awayScore": 15,
+      "period": "period3",
+      "id": 367181684,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 10,
+      "awayScore": 15,
+      "period": "period3",
+      "id": 367181683,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 10,
+      "awayScore": 14,
+      "period": "period3",
+      "id": 367181648,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 10,
+      "awayScore": 13,
+      "period": "period3",
+      "id": 367181647,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 9,
+      "awayScore": 13,
+      "period": "period3",
+      "id": 367181620,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 8,
+      "awayScore": 13,
+      "period": "period3",
+      "id": 367181619,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 7,
+      "awayScore": 13,
+      "period": "period3",
+      "id": 367181584,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 7,
+      "awayScore": 12,
+      "period": "period3",
+      "id": 367181583,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 6,
+      "awayScore": 12,
+      "period": "period3",
+      "id": 367181470,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 5,
+      "awayScore": 12,
+      "period": "period3",
+      "id": 367181435,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 5,
+      "awayScore": 11,
+      "period": "period3",
+      "id": 367181328,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 5,
+      "awayScore": 10,
+      "period": "period3",
+      "id": 367181275,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 5,
+      "awayScore": 9,
+      "period": "period3",
+      "id": 367181274,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 5,
+      "awayScore": 8,
+      "period": "period3",
+      "id": 367181115,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 5,
+      "awayScore": 7,
+      "period": "period3",
+      "id": 367180959,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 4,
+      "awayScore": 7,
+      "period": "period3",
+      "id": 367180958,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 3,
+      "awayScore": 7,
+      "period": "period3",
+      "id": 367180923,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 3,
+      "awayScore": 6,
+      "period": "period3",
+      "id": 367180851,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 2,
+      "awayScore": 6,
+      "period": "period3",
+      "id": 367180809,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 2,
+      "awayScore": 5,
+      "period": "period3",
+      "id": 367180738,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 2,
+      "awayScore": 4,
+      "period": "period3",
+      "id": 367180737,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 2,
+      "awayScore": 3,
+      "period": "period3",
+      "id": 367180736,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 1,
+      "awayScore": 3,
+      "period": "period3",
+      "id": 367180601,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 1,
+      "awayScore": 2,
+      "period": "period3",
+      "id": 367180513,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 0,
+      "awayScore": 2,
+      "period": "period3",
+      "id": 367180512,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 0,
+      "awayScore": 1,
+      "period": "period3",
+      "id": 367180340,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "text": "2. set",
+      "homeScore": 20,
+      "awayScore": 25,
+      "isLive": false,
+      "period": "period2",
+      "time": -1,
+      "timeSeconds": -60,
+      "incidentType": "period"
+    },
+    {
+      "homeScore": 20,
+      "awayScore": 25,
+      "period": "period2",
+      "id": 367180157,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 20,
+      "awayScore": 24,
+      "period": "period2",
+      "id": 367180033,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 20,
+      "awayScore": 23,
+      "period": "period2",
+      "id": 367179939,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 20,
+      "awayScore": 22,
+      "period": "period2",
+      "id": 367179938,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 19,
+      "awayScore": 22,
+      "period": "period2",
+      "id": 367179937,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 19,
+      "awayScore": 21,
+      "period": "period2",
+      "id": 367179892,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 19,
+      "awayScore": 20,
+      "period": "period2",
+      "id": 367179831,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 18,
+      "awayScore": 20,
+      "period": "period2",
+      "id": 367179732,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 17,
+      "awayScore": 20,
+      "period": "period2",
+      "id": 367179731,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 17,
+      "awayScore": 19,
+      "period": "period2",
+      "id": 367179504,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 17,
+      "awayScore": 18,
+      "period": "period2",
+      "id": 367179452,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 17,
+      "awayScore": 17,
+      "period": "period2",
+      "id": 367179451,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 16,
+      "awayScore": 17,
+      "period": "period2",
+      "id": 367179404,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 16,
+      "awayScore": 16,
+      "period": "period2",
+      "id": 367179351,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 16,
+      "awayScore": 15,
+      "period": "period2",
+      "id": 367179350,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 15,
+      "awayScore": 15,
+      "period": "period2",
+      "id": 367179349,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 15,
+      "awayScore": 14,
+      "period": "period2",
+      "id": 367179310,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 14,
+      "awayScore": 14,
+      "period": "period2",
+      "id": 367179130,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 14,
+      "awayScore": 13,
+      "period": "period2",
+      "id": 367179129,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 13,
+      "awayScore": 13,
+      "period": "period2",
+      "id": 367179084,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 13,
+      "awayScore": 12,
+      "period": "period2",
+      "id": 367179083,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 12,
+      "awayScore": 12,
+      "period": "period2",
+      "id": 367179065,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 12,
+      "awayScore": 11,
+      "period": "period2",
+      "id": 367179064,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 12,
+      "awayScore": 10,
+      "period": "period2",
+      "id": 367179030,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 11,
+      "awayScore": 10,
+      "period": "period2",
+      "id": 367179029,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 11,
+      "awayScore": 9,
+      "period": "period2",
+      "id": 367178987,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 10,
+      "awayScore": 9,
+      "period": "period2",
+      "id": 367178942,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 10,
+      "awayScore": 8,
+      "period": "period2",
+      "id": 367178941,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 10,
+      "awayScore": 7,
+      "period": "period2",
+      "id": 367178801,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 9,
+      "awayScore": 7,
+      "period": "period2",
+      "id": 367178764,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 9,
+      "awayScore": 6,
+      "period": "period2",
+      "id": 367178613,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 8,
+      "awayScore": 6,
+      "period": "period2",
+      "id": 367178491,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 8,
+      "awayScore": 5,
+      "period": "period2",
+      "id": 367178490,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 7,
+      "awayScore": 5,
+      "period": "period2",
+      "id": 367178489,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 6,
+      "awayScore": 5,
+      "period": "period2",
+      "id": 367178488,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 6,
+      "awayScore": 4,
+      "period": "period2",
+      "id": 367178435,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 5,
+      "awayScore": 4,
+      "period": "period2",
+      "id": 367178434,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 5,
+      "awayScore": 3,
+      "period": "period2",
+      "id": 367178389,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 4,
+      "awayScore": 3,
+      "period": "period2",
+      "id": 367178388,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 4,
+      "awayScore": 2,
+      "period": "period2",
+      "id": 367178204,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 3,
+      "awayScore": 2,
+      "period": "period2",
+      "id": 367178203,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 3,
+      "awayScore": 1,
+      "period": "period2",
+      "id": 367178158,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 2,
+      "awayScore": 1,
+      "period": "period2",
+      "id": 367178157,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 2,
+      "awayScore": 0,
+      "period": "period2",
+      "id": 367178114,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 1,
+      "awayScore": 0,
+      "period": "period2",
+      "id": 367178113,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "text": "1. set",
+      "homeScore": 18,
+      "awayScore": 25,
+      "isLive": false,
+      "period": "period1",
+      "time": -1,
+      "timeSeconds": -60,
+      "incidentType": "period"
+    },
+    {
+      "homeScore": 18,
+      "awayScore": 25,
+      "period": "period1",
+      "id": 367177826,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 18,
+      "awayScore": 24,
+      "period": "period1",
+      "id": 367177788,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 18,
+      "awayScore": 23,
+      "period": "period1",
+      "id": 367177787,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 18,
+      "awayScore": 22,
+      "period": "period1",
+      "id": 367177626,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 17,
+      "awayScore": 22,
+      "period": "period1",
+      "id": 367177591,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 17,
+      "awayScore": 21,
+      "period": "period1",
+      "id": 367177590,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 17,
+      "awayScore": 20,
+      "period": "period1",
+      "id": 367177551,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 16,
+      "awayScore": 20,
+      "period": "period1",
+      "id": 367177550,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 15,
+      "awayScore": 20,
+      "period": "period1",
+      "id": 367177495,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 15,
+      "awayScore": 19,
+      "period": "period1",
+      "id": 367177494,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 14,
+      "awayScore": 19,
+      "period": "period1",
+      "id": 367177493,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 13,
+      "awayScore": 19,
+      "period": "period1",
+      "id": 367177454,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 13,
+      "awayScore": 18,
+      "period": "period1",
+      "id": 367177453,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 12,
+      "awayScore": 18,
+      "period": "period1",
+      "id": 367177424,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 11,
+      "awayScore": 18,
+      "period": "period1",
+      "id": 367177423,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 11,
+      "awayScore": 17,
+      "period": "period1",
+      "id": 367177305,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 10,
+      "awayScore": 17,
+      "period": "period1",
+      "id": 367177230,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 10,
+      "awayScore": 16,
+      "period": "period1",
+      "id": 367177229,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 10,
+      "awayScore": 15,
+      "period": "period1",
+      "id": 367177228,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 10,
+      "awayScore": 14,
+      "period": "period1",
+      "id": 367177052,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 10,
+      "awayScore": 13,
+      "period": "period1",
+      "id": 367177027,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 9,
+      "awayScore": 13,
+      "period": "period1",
+      "id": 367177026,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 9,
+      "awayScore": 12,
+      "period": "period1",
+      "id": 367176996,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 8,
+      "awayScore": 12,
+      "period": "period1",
+      "id": 367176950,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 8,
+      "awayScore": 11,
+      "period": "period1",
+      "id": 367176949,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 8,
+      "awayScore": 10,
+      "period": "period1",
+      "id": 367176921,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 7,
+      "awayScore": 10,
+      "period": "period1",
+      "id": 367176920,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 7,
+      "awayScore": 9,
+      "period": "period1",
+      "id": 367176919,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 6,
+      "awayScore": 9,
+      "period": "period1",
+      "id": 367176875,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 6,
+      "awayScore": 8,
+      "period": "period1",
+      "id": 367176750,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 5,
+      "awayScore": 8,
+      "period": "period1",
+      "id": 367176749,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 5,
+      "awayScore": 7,
+      "period": "period1",
+      "id": 367176722,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 5,
+      "awayScore": 6,
+      "period": "period1",
+      "id": 367176570,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 4,
+      "awayScore": 6,
+      "period": "period1",
+      "id": 367176569,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 4,
+      "awayScore": 5,
+      "period": "period1",
+      "id": 367176373,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 4,
+      "awayScore": 4,
+      "period": "period1",
+      "id": 367176372,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 4,
+      "awayScore": 3,
+      "period": "period1",
+      "id": 367176316,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 4,
+      "awayScore": 2,
+      "period": "period1",
+      "id": 367176272,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 3,
+      "awayScore": 2,
+      "period": "period1",
+      "id": 367176271,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 2,
+      "awayScore": 2,
+      "period": "period1",
+      "id": 367176270,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 2,
+      "awayScore": 1,
+      "period": "period1",
+      "id": 367176204,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 1,
+      "awayScore": 1,
+      "period": "period1",
+      "id": 367176203,
+      "time": -1,
+      "isHome": true,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    },
+    {
+      "homeScore": 0,
+      "awayScore": 1,
+      "period": "period1",
+      "id": 367176202,
+      "time": -1,
+      "isHome": false,
+      "incidentClass": "regular",
+      "incidentType": "goal"
+    }
+  ]
+}

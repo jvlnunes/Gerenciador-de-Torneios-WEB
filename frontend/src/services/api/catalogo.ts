@@ -41,10 +41,12 @@ export function consultarApp<T>(
   opts: RequestInit,
   usuario: string,
   request: Requisicao,
+  publico = false,
 ): Promise<T> {
-  const key = usuario + ":" + chave;
-  const prefix = prefixo(chave);
-  const endpoint = "/offline/torneios/documento/" + chave;
+  if(publico && (opts.method ?? "GET") !== "GET") return Promise.reject(Error("Somente consulta"));
+  const key = (publico?"publico":"conta:"+usuario) + ":" + chave;
+  const prefix = publico ? "pub-"+chave+"-" : prefixo(chave);
+  const endpoint = "/offline/torneios/"+(publico?"publicos":"documento")+"/" + chave;
   async function executar() {
     const leitura = !opts.method || opts.method === "GET";
     const anterior = cache.get(key);
@@ -84,7 +86,7 @@ export function consultarApp<T>(
     const result = JSON.parse(JSON.stringify(op.result), (campo, valor) =>
       (campo === "id" || campo.endsWith("Id")) && ids.has(valor) ? prefix + valor : valor,
     );
-    if (path === "/torneios/" + prefix + doc.torneio.id && result) {
+    if (!publico && path === "/torneios/" + prefix + doc.torneio.id && result) {
       result.organizadores = [{ usuarioId: usuario }];
       result.podeGerenciar = true;
     }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ElementType } from "react";
 import { useNavigate } from "react-router-dom";
 import { SiteHeader } from "@/components/site-header";
+import { ModalShell } from "@/components/ui/modal-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -174,8 +175,11 @@ function ModalCriarUsuario({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-md space-y-5 rounded-2xl border border-border bg-background p-6 shadow-2xl">
+    <ModalShell
+      onClose={onClose}
+      backdropClassName="bg-black/60 p-4"
+      contentClassName="max-h-[88dvh] w-full max-w-md space-y-5 overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl"
+    >
         <div className="flex items-start justify-between">
           <div>
             <h2 className="font-display text-xl font-bold text-foreground">Novo usuário</h2>
@@ -258,8 +262,7 @@ function ModalCriarUsuario({
             Criar usuário
           </Button>
         </div>
-      </div>
-    </div>
+    </ModalShell>
   );
 }
 
@@ -348,14 +351,11 @@ function ModalEditarUsuario({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
-      onClick={onClose}
+    <ModalShell
+      onClose={onClose}
+      backdropClassName="bg-black/60 p-4"
+      contentClassName="max-h-[88dvh] w-full max-w-lg space-y-6 overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl"
     >
-      <div
-        className="max-h-[90vh] w-full max-w-lg space-y-6 overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl"
-        onClick={(event) => event.stopPropagation()}
-      >
         <div className="flex items-start justify-between">
           <div className="min-w-0">
             <p className="truncate font-display text-lg font-bold text-foreground">{usuario.nome}</p>
@@ -526,8 +526,7 @@ function ModalEditarUsuario({
               )}
           </section>
         </div>
-      </div>
-    </div>
+    </ModalShell>
   );
 }
 
@@ -651,7 +650,7 @@ export default function AdminUsuarios() {
   if (user?.perfil !== "ADMIN") return null;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
       <SiteHeader />
 
       {modalCriar && (
@@ -685,6 +684,7 @@ export default function AdminUsuarios() {
         />
       )}
 
+      <main className="min-h-0 flex-1 overflow-y-auto">
       <div className="container mx-auto max-w-5xl px-4 py-10">
         <div className="mb-8 flex items-end justify-between gap-4">
           <div>
@@ -807,6 +807,7 @@ export default function AdminUsuarios() {
           )}
         </div>
       </div>
+      </main>
     </div>
   );
 }

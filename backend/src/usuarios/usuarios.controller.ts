@@ -21,6 +21,23 @@ import { Roles } from '../auth/roles.decorator';
 export class UsuariosController {
   constructor(private readonly usuariosService: UsuariosService) {}
 
+  @UseGuards(JwtAuthGuard)
+  @Put('me')
+  @ApiOperation({ summary: 'Atualiza o próprio perfil' })
+  atualizarPerfil(
+    @Req() req: { user: AuthenticatedUser },
+    @Body()
+    dados: {
+      nome?: string;
+      email?: string | null;
+      fotoUrl?: string | null;
+      senhaAtual?: string;
+      novaSenha?: string;
+    },
+  ) {
+    return this.usuariosService.atualizarPerfil(req.user.id, dados);
+  }
+
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @Get()

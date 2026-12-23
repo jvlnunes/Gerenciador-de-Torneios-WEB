@@ -12,6 +12,7 @@ import * as nodemailer from 'nodemailer';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/jwt-auth.guard';
+import { IMAGEM } from '../common/imagem';
 
 const SALT_ROUNDS = 10;
 
@@ -68,6 +69,66 @@ export class UsuariosService {
       select: { ultimasRegras: true },
     });
     return usuario?.ultimasRegras ?? null;
+  }
+
+  async atualizarPerfil(
+    userId: string,
+    dados: {
+      nome?: string;
+      email?: string | null;
+      fotoUrl?: string | null;
+      senhaAtual?: string;
+      novaSenha?: string;
+    },
+  ) {
+    const usuario = await this.prisma.usuario.findUnique({ where: { id: userId } });
+    if (!usuario) throw new NotFoundException('Usuário não encontrado');
+
+    const data: Prisma.UsuarioUpdateInput = {};
+
+    if (dados.nome !== undefined) {
+      const nome = dados.nome.trim();
+      if (nome.length < 2)
+        throw new BadRequestException('O nome precisa ter pelo menos 2 caracteres.');
+      data.nome = nome;
+    }
+
+    if (dados.email !== undefined) {
+      const email = dados.email?.trim().toLowerCase() || null;
+      if (!email && !usuario.username)
+        throw new BadRequestException('Esta conta precisa do e-mail para entrar.');
+      if (email && !isEmail(email))
+        throw new BadRequestException('E-mail inválido.');
+      data.email = email;
+    }
+
+    if (dados.fotoUrl !== undefined) {
+      if (
+        dados.fotoUrl !== null &&
+        (!IMAGEM.test(dados.fotoUrl) || dados.fotoUrl.length > 700_000)
+      )
+        throw new BadRequestException('Imagem inválida.');
+      data.fotoUrl = dados.fotoUrl;
+    }
+
+    if (dados.novaSenha) {
+      if (!dados.senhaAtual || !(await bcrypt.compare(dados.senhaAtual, usuario.senha)))
+        throw new BadRequestException('Senha atual incorreta.');
+      if (dados.novaSenha.length < 6)
+        throw new BadRequestException('A nova senha precisa ter pelo menos 6 caracteres.');
+      data.senha = await bcrypt.hash(dados.novaSenha, SALT_ROUNDS);
+    }
+
+    const atualizado = await this.prisma.usuario
+      .update({ where: { id: userId }, data })
+      .catch((erro) => {
+        if (erro?.code === 'P2002')
+          throw new ConflictException('Nome de usuário ou e-mail já cadastrado.');
+        throw erro;
+      });
+
+    const { senha, ...resto } = atualizado;
+    return resto;
   }
 
   async solicitarGerencia(user: AuthenticatedUser) {

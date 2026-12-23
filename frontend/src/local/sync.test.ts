@@ -43,6 +43,8 @@ it("mantém a fila sem conexão, isola contas e envia atualização e exclusão"
   await req(path, { method: "DELETE" });
   expect(await req("/torneios")).toEqual([]);
   await enviar(visitante, url);
+  expect(fetch).toHaveBeenCalledTimes(5);
+  expect(fetch.mock.calls[4][0]).toBe(url + "/offline/torneios/visitante/" + id);
   expect(JSON.parse(fetch.mock.calls[4][1].body).conteudo.documento).toBeNull();
 });
 

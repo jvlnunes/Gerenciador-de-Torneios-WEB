@@ -5,6 +5,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { resumoPublico } from './publicacao';
 import { AuthenticatedUser } from '../auth/jwt-auth.guard';
 
 @Injectable()
@@ -71,11 +72,42 @@ export class TorneiosService {
     return torneio;
   }
 
-  async listarTodos() {
+  async listarTodos(user: AuthenticatedUser) {
     return this.prisma.torneio.findMany({
+      where: user.perfil === 'ADMIN' ? {} : { organizadores: { some: { usuarioId: user.id } } },
       orderBy: { criadoEm: 'desc' },
       include: { organizadores: { select: { usuarioId: true } } },
     });
+  }
+
+  async listarPublicos() {
+    const registros = await this.prisma.torneio.findMany({
+      where: { visibilidade: 'PUBLICO' },
+      orderBy: { criadoEm: 'desc' },
+      select: {
+        id: true, nome: true, descricao: true, local: true, dataInicio: true,
+        dataFim: true, status: true, bannerUrl: true, logoUrl: true,
+        fonte: true, visibilidade: true, tipo: true,
+        partidas: {
+          where: { status: 'AO_VIVO' },
+          orderBy: { atualizadoEm: 'desc' },
+          select: {
+            id: true, setAtualCasa: true, setAtualVisitante: true,
+            setsCasa: true, setsVisitante: true,
+            timeCasa: { select: { nome: true } },
+            timeVisitante: { select: { nome: true } },
+          },
+        },
+      },
+    });
+    const locais=await this.prisma.$queryRaw<{chave:string; dados:any}[]>`
+      SELECT md5("origem" || ':' || "torneioId") AS chave,
+        jsonb_build_object('torneio',"dados"->'torneio','partidas',"dados"->'partidas','times',"dados"->'times') AS dados
+      FROM "TorneioOffline"
+      WHERE "dados" #>> '{torneio,visibilidade}' = 'PUBLICO'
+      ORDER BY "atualizadoEm" DESC`;
+    return [...registros.map(({ partidas, ...torneio }) => ({ ...torneio, aoVivo: partidas })),
+      ...locais.map(({chave,dados})=>resumoPublico(chave,dados))];
   }
 
   async buscarPorId(id: string) {

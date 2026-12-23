@@ -42,6 +42,14 @@ export class FasesTorneioController {
     return this.service.criarFase(torneioId, dados, req.user);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'GERENTE')
+  @Post(':faseId/suico')
+  sortearSuico(@Param('torneioId') torneioId: string, @Param('faseId') faseId: string,
+    @Body('rodada') rodada: number, @Req() req: AuthenticatedRequest) {
+    return this.service.sortearSuico(torneioId, faseId, rodada, req.user);
+  }
+
   @Get()
   @ApiOperation({ summary: 'Lista as fases do torneio' })
   listar(@Param('torneioId') torneioId: string) {

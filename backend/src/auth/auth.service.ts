@@ -62,7 +62,10 @@ export class AuthService {
     const usuarioPublico = this.paraUsuarioPublico(usuario);
     const token = await this.jwtService.signAsync(usuarioPublico);
 
-    return { token, user: usuarioPublico };
+    return {
+      token,
+      user: { ...usuarioPublico, fotoUrl: usuario.fotoUrl ?? null },
+    };
   }
 
   async register(dados: RegisterDto) {

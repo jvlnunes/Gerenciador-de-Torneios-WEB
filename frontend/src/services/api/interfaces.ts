@@ -20,9 +20,20 @@ export interface AuthUser {
     email: string | null;
     username?: string | null;
     perfil: PerfilUsuario;
+    fotoUrl?: string | null;
 }
 
 export interface Torneio {
+    aoVivo?: {
+        id: string;
+        timeCasa: { nome: string };
+        timeVisitante: { nome: string };
+        setAtualCasa: number;
+        setAtualVisitante: number;
+        setsCasa: number;
+        setsVisitante: number;
+    }[];
+    fonte?: string;
     id: string;
     nome: string;
     descricao?: string;
@@ -97,7 +108,12 @@ export interface EventoPartida {
     jogadorNome?: string;
     placarCasa: number;
     placarVisitante: number;
-    horario: string;
+    horario: string | null;
+    ordem?: number;
+    inicioRally?: string | null;
+    codigoScout?: string;
+    validacao?: string;
+    acoes?: {team: "home" | "away"; player: number; skill: string; effect: string}[];
     anulado?: boolean;
     quadraCasaAntes?: string[];
     quadraVisitanteAntes?: string[];
@@ -136,6 +152,12 @@ export interface SubstituicaoApi {
 }
 
 export interface Partida {
+    faseId?: string | null;
+    rodada?: number;
+    turno?: string;
+    partidaCbvId?: number;
+    substituicoesPorSet?: number;
+    vantagemDoisPontos?: boolean;
     id: string;
     torneioId: string;
     timeCasaId: string;
@@ -161,6 +183,14 @@ export interface Partida {
 }
 
 export interface RegrasTorneio {
+    perfil?: string;
+    titularesEmQuadra?: number;
+    substituicoesPorSet?: number;
+    temposPorSet?: number;
+    segundosPorTempo?: number;
+    intervaloSegundos?: number;
+    desafiosPorSet?: number;
+    liberoPodeSacar?: boolean;
     id?: string | null;
     torneioId: string;
     setsParaVencer: number;
@@ -189,6 +219,7 @@ export interface ConfiguracaoRacha {
 }
 
 export interface FaseTorneio {
+    rodadasSuicas?: {folgas:string[]}[];
     id: string;
     torneioId: string;
     tipo: FormatoTorneio | FormatoFase;

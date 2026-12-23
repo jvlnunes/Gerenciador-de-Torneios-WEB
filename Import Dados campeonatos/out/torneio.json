@@ -1,0 +1,20 @@
+{
+  "nome": "Superliga Masculina 2026/27 - Série A",
+  "descricao": "33ª edição da Superliga Brasileira de Voleibol Masculino (Série A), organizada pela CBV.",
+  "temporada": "2026/27",
+  "local": "Brasil",
+  "dataInicio": "2026-10-24T18:30:00-03:00",
+  "dataFim": "2027-05-10T21:00:00-03:00",
+  "status": "EM_ANDAMENTO",
+  "visibilidade": "PUBLICO",
+  "formato": "PONTOS_CORRIDOS",
+  "logoUrl": "https://www.sofascore.com/api/v1/unique-tournament/1452/image",
+  "regras": {
+    "setsParaVencer": 3,
+    "pontosPorSet": 25,
+    "pontosTieBreak": 15,
+    "vantagemDoisPontos": true,
+    "limiteJogadoresPorTime": 14
+  },
+  "extraidoEm": "2026-12-21T14:39:35.618848-03:00"
+}

@@ -1,0 +1,19 @@
+{
+  "jogadores": 197,
+  "errosSemSubtipo": 288,
+  "errosSemResponsavel": 4,
+  "partidas": 61,
+  "sets": 235,
+  "pontos": 10651,
+  "tipos": {
+    "ATAQUE": 5923,
+    "ERRO_ADVERSARIO": 3200,
+    "SAQUE": 484,
+    "BLOQUEIO": 1044
+  },
+  "semAutor": 0,
+  "comHorario": 5269,
+  "placaresDivergentes": 3,
+  "pendentes": [],
+  "erros": {}
+}

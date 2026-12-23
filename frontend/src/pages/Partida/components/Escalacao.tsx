@@ -73,6 +73,7 @@ export interface ModalSubstituicaoProps {
   banco: JogadorPartida[];
   placarCasa: number;
   placarVisitante: number;
+  limitePorSet?: number;
   substituicoesNesteSet: RegistroSubstituicao[];
   aoConfirmar: (sub: Omit<RegistroSubstituicao, "id" | "timestamp">) => void;
   aoFechar: () => void;

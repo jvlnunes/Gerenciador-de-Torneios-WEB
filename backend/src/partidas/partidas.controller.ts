@@ -87,6 +87,11 @@ export class PartidasController {
     return this.partidasService.listarJogadores(id);
   }
 
+  @Get(':id/sets')
+  listarSets(@Param('id') id: string) {
+    return this.partidasService.listarSets(id);
+  }
+
   @Get(':id/eventos')
   @ApiOperation({ summary: 'Lista os eventos (pontos, erros, cartões) não anulados da partida' })
   listarEventosPt(@Param('id') id: string) {

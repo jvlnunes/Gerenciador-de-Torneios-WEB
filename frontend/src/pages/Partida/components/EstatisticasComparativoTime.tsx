@@ -39,7 +39,7 @@ function pontosFinaisPorSet(eventos: EventoPartida[], totalSets: number): LinhaS
     const evsDoSet = eventos.filter((e) => !e.anulado && e.indiceSet === indiceSet);
     if (evsDoSet.length === 0) return { casa: 0, visitante: 0 };
     const ultimo = evsDoSet.reduce((acc, e) =>
-      new Date(e.horario).getTime() > new Date(acc.horario).getTime() ? e : acc
+      e.placarCasa + e.placarVisitante > acc.placarCasa + acc.placarVisitante ? e : acc
     );
     return { casa: ultimo.placarCasa, visitante: ultimo.placarVisitante };
   });
@@ -92,6 +92,15 @@ export function EstatisticasComparativoTime({ eventos, partida, setAtivo, agrega
       porSet: contarPorTipo(eventos, totalSets, (e, lado) => e.tipo === "ERRO_ADVERSARIO" && e.lado === lado),
     },
   ];
+  if (eventos.some(e => !e.anulado && e.tipo === "CARTAO_ADVERSARIO" && e.tipoCartao === "VERMELHO")) {
+    categorias.push({
+      key: "penalidades",
+      label: "PENALIDADES ADV.",
+      icon: <XCircle className="h-3.5 w-3.5 text-destructive" />,
+      porSet: contarPorTipo(eventos, totalSets, (e, lado) =>
+        e.tipo === "CARTAO_ADVERSARIO" && e.tipoCartao === "VERMELHO" && e.lado === lado),
+    });
+  }
 
   return (
     <div className="p-4 space-y-3">

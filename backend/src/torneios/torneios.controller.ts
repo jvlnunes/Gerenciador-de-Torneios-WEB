@@ -32,9 +32,14 @@ export class TorneiosController {
   @ApiBearerAuth('access-token')
   @UseGuards(JwtAuthGuard)
   @Get()
-  @ApiOperation({ summary: 'Lista todos os torneios' })
-  listarTodos() {
-    return this.torneiosService.listarTodos();
+  @ApiOperation({ summary: 'Lista torneios organizados e acessíveis à administração' })
+  listarTodos(@Req() req: AuthenticatedRequest) {
+    return this.torneiosService.listarTodos(req.user);
+  }
+
+  @Get('publicos')
+  listarPublicos() {
+    return this.torneiosService.listarPublicos();
   }
 
   @Get(':id')

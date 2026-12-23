@@ -348,7 +348,7 @@ export function ModalEscalacao({
     if (!aberto) return;
     setEscCasa(escalacaoAnterior?.casa ?? montarEscalacaoPadrao(timeCasaId, jCasa));
     setEscVis(escalacaoAnterior?.visitante ?? montarEscalacaoPadrao(timeVisitanteId, jVis));
-    setEquipeQueIniciaSaque("CASA");
+    setEquipeQueIniciaSaque(escalacaoAnterior?.visitante.sacaPrimeiro ? "VISITANTE" : "CASA");
   }, [aberto, indiceSet]);
 
   if (!aberto) return null;
@@ -369,7 +369,7 @@ export function ModalEscalacao({
     <ModalShell
       onClose={aoFechar}
       backdropClassName="p-4 overflow-y-auto py-8"
-      contentClassName="max-w-4xl w-full bg-background rounded-2xl border border-border shadow-2xl max-h-[92vh] overflow-y-auto"
+      contentClassName="max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-border bg-background shadow-2xl"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-muted/10">
@@ -461,7 +461,7 @@ export function ModalEscalacao({
           disabled={!canConfirm}
           className="gap-2 h-10 px-8 font-bold"
         >
-          <CheckCircle2 className="h-4 w-4" /> Iniciar Set {indiceSet + 1}
+          <CheckCircle2 className="h-4 w-4" /> Confirmar escalação · Set {indiceSet + 1}
         </Button>
       </div>
     </ModalShell>

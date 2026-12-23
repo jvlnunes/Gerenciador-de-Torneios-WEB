@@ -1,0 +1,2675 @@
+{
+  "players": [
+    {
+      "player": {
+        "name": "Sabino Alexandre Guilherme",
+        "firstName": "Sabino Alexandre",
+        "lastName": "Guilherme",
+        "slug": "sabino-alexandre-guilherme",
+        "shortName": "S. A. Guilherme",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 3,
+        "sofascoreId": "dph-4sw",
+        "country": {},
+        "id": 2149494,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "سابينو ألكسندر غيليرمي",
+            "ru": "Сабино Александр Гильерме"
+          },
+          "shortNameTranslation": {
+            "ar": "س. غيليرمي",
+            "ru": "С. Гильерме"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Willian De Castro Ralwan",
+        "firstName": "Willian De Castro",
+        "lastName": "Ralwan",
+        "slug": "willian-de-castro-ralwan",
+        "shortName": "W. D. C. Ralwan",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 1,
+        "sofascoreId": "kvz-36d",
+        "country": {},
+        "id": 2149489,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "ويليان دي كاسترو رالوان",
+            "ru": "Уильян де Кастро Ралван"
+          },
+          "shortNameTranslation": {
+            "ar": "و. رالوان",
+            "ru": "У. Ралван"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Bieler Gabriel",
+        "firstName": "Bieler",
+        "lastName": "Gabriel",
+        "slug": "bieler-gabriel",
+        "shortName": "B. Gabriel",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 1,
+        "sofascoreId": "tf2-qrk",
+        "country": {},
+        "id": 2149498,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "بييلر غابرييل",
+            "ru": "Билер Габриэль"
+          },
+          "shortNameTranslation": {
+            "ar": "ب. غابرييل",
+            "ru": "Б. Габриэль"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Passarelli Bento Matheus",
+        "firstName": "Passarelli Bento",
+        "lastName": "Matheus",
+        "slug": "passarelli-bento-matheus",
+        "shortName": "P. B. Matheus",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 1,
+        "deceased": false,
+        "sofascoreId": "nz9-fvc",
+        "country": {},
+        "id": 2149618,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "باساريلي بينتو ماثيوس",
+            "ru": "Пассарелли Бенто Матheus"
+          },
+          "shortNameTranslation": {
+            "ar": "ب. ماثيوس",
+            "ru": "П. Матheus"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Dutra Yago",
+        "firstName": "Dutra",
+        "lastName": "Yago",
+        "slug": "dutra-yago",
+        "shortName": "D. Yago",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "nz9-fk2",
+        "country": {},
+        "id": 2149490,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "دوترا ياغو",
+            "ru": "Дутра Яго"
+          },
+          "shortNameTranslation": {
+            "ar": "د. ياغو",
+            "ru": "Д. Яго"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Baesso Vitor",
+        "firstName": "Baesso",
+        "lastName": "Vitor",
+        "slug": "baesso-vitor",
+        "shortName": "B. Vitor",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "u54-dw2",
+        "country": {},
+        "id": 2149491,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "بايسو فيتور",
+            "ru": "Баэссо Виктор"
+          },
+          "shortNameTranslation": {
+            "ar": "ب. فيتور",
+            "ru": "Б. Виктор"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Leme Rodrigo",
+        "firstName": "Leme",
+        "lastName": "Rodrigo",
+        "slug": "leme-rodrigo",
+        "shortName": "L. Rodrigo",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "gwu-j45",
+        "country": {},
+        "id": 2149492,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "ليمي رودريغو",
+            "ru": "Леме Родриго"
+          },
+          "shortNameTranslation": {
+            "ar": "ل. رودريغو",
+            "ru": "Л. Родриго"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Bernardes Hiago Vinicius",
+        "firstName": "Bernardes",
+        "lastName": "Hiago Vinicius",
+        "slug": "bernardes-hiago-vinicius",
+        "shortName": "B. H. Vinicius",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "c83-k75",
+        "country": {},
+        "id": 2149493,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "بيرنارديس هياغو فينيسيوس",
+            "ru": "Бернарди Хиагу Винисиус"
+          },
+          "shortNameTranslation": {
+            "ar": "ب. فينيسيوس",
+            "ru": "Б. Винисиус"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Oliveira Daniel",
+        "firstName": "Oliveira",
+        "lastName": "Daniel",
+        "slug": "oliveira-daniel",
+        "shortName": "O. Daniel",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "xda-bji",
+        "country": {},
+        "id": 2149495,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "أوليفيرا دانيال",
+            "ru": "Оливейра Даниэль"
+          },
+          "shortNameTranslation": {
+            "ar": "أ. دانيال",
+            "ru": "О. Даниэль"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Moraes Gian",
+        "firstName": "Moraes",
+        "lastName": "Gian",
+        "slug": "moraes-gian",
+        "shortName": "M. Gian",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "5by-pmw",
+        "country": {},
+        "id": 2149496,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "مورايس جيان",
+            "ru": "Морайс Жан"
+          },
+          "shortNameTranslation": {
+            "ar": "م. جيان",
+            "ru": "М. Жан"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Junior Judson Amabel",
+        "firstName": "Junior",
+        "lastName": "Judson Amabel",
+        "slug": "junior-judson-amabel",
+        "shortName": "J. J. Amabel",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "b4g-auv",
+        "country": {},
+        "id": 2149497,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "جونيور جودسون أماليبل",
+            "ru": "Джуниор Джадсон Амабель"
+          },
+          "shortNameTranslation": {
+            "ar": "ج. أماليبل",
+            "ru": "Д. Амабель"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Hangai Taichi",
+        "firstName": "Hangai",
+        "lastName": "Taichi",
+        "slug": "hangai-taichi",
+        "shortName": "H. Taichi",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "ikn-r94",
+        "country": {},
+        "id": 2149499,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "هانغاي تايشي",
+            "ru": "Хангаи Тайчи"
+          },
+          "shortNameTranslation": {
+            "ar": "ه. تايشي",
+            "ru": "Х. Тайчи"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Ribeiro Riad",
+        "firstName": "Ribeiro",
+        "lastName": "Riad",
+        "slug": "ribeiro-riad",
+        "shortName": "R. Riad",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "hes-wpp",
+        "country": {},
+        "id": 2149500,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "ريبييرو رياض",
+            "ru": "Рибейру Риад"
+          },
+          "shortNameTranslation": {
+            "ar": "ر. رياض",
+            "ru": "Р. Риад"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Ostapechen Gabriel Henrique",
+        "firstName": "Ostapechen",
+        "lastName": "Gabriel Henrique",
+        "slug": "ostapechen-gabriel-henrique",
+        "shortName": "O. G. Henrique",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "pae-yx5",
+        "country": {},
+        "id": 2149502,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "أوستابيتشين غابرييل هنريكي",
+            "ru": "Остапечен Габриэль Энрике"
+          },
+          "shortNameTranslation": {
+            "ar": "أ. هنريكي",
+            "ru": "О. Энрике"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Pedrosa Matheus",
+        "firstName": "Pedrosa",
+        "lastName": "Matheus",
+        "slug": "pedrosa-matheus",
+        "shortName": "P. Matheus",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "jsd-uim",
+        "country": {},
+        "id": 2149571,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "بيدروسا ماثيوس",
+            "ru": "Педроса Матheus"
+          },
+          "shortNameTranslation": {
+            "ar": "ب. ماثيوس",
+            "ru": "П. Матheus"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Carneiro Jonadabe",
+        "firstName": "Carneiro",
+        "lastName": "Jonadabe",
+        "slug": "carneiro-jonadabe",
+        "shortName": "C. Jonadabe",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "zq6-7uq",
+        "country": {},
+        "id": 2149573,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "كارنييرو جوناداب",
+            "ru": "Карнейро Джонадабе"
+          },
+          "shortNameTranslation": {
+            "ar": "ك. جوناداب",
+            "ru": "К. Джонадабе"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Dos Santos David",
+        "firstName": "Dos Santos",
+        "lastName": "David",
+        "slug": "dos-santos-david",
+        "shortName": "D. S. David",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "gwu-j2f",
+        "country": {},
+        "id": 2149588,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "دوس سانتوس ديفيد",
+            "ru": "Дос Сантос Давид"
+          },
+          "shortNameTranslation": {
+            "ar": "د. ديفيد",
+            "ru": "Д. Давид"
+          }
+        }
+      }
+    },
+    {
+      "player": {
+        "name": "Silva Luis",
+        "firstName": "Silva",
+        "lastName": "Luis",
+        "slug": "silva-luis",
+        "shortName": "S. Luis",
+        "team": {
+          "name": "Suzano Vôlei",
+          "slug": "suzano-volei-sp",
+          "shortName": "Suzano",
+          "gender": "M",
+          "sport": {
+            "name": "Volleyball",
+            "slug": "volleyball",
+            "id": 23
+          },
+          "tournament": {
+            "name": "Superliga C",
+            "slug": "superliga-c",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "priority": 0,
+            "isLive": false,
+            "id": 89845,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "سوبرليغا C",
+                "ru": "Суперлига C"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "primaryUniqueTournament": {
+            "name": "Superliga",
+            "slug": "superliga",
+            "primaryColorHex": "#59c826",
+            "secondaryColorHex": "#3b2b8d",
+            "category": {
+              "name": "Brazil",
+              "slug": "brazil",
+              "sport": {
+                "name": "Volleyball",
+                "slug": "volleyball",
+                "id": 23
+              },
+              "priority": 0,
+              "country": {
+                "alpha2": "BR",
+                "alpha3": "BRA",
+                "name": "Brazil",
+                "slug": "brazil"
+              },
+              "id": 373,
+              "flag": "brazil",
+              "alpha2": "BR",
+              "fieldTranslations": {
+                "nameTranslation": {
+                  "ar": "البرازيل",
+                  "ru": "Бразилия"
+                },
+                "shortNameTranslation": {}
+              }
+            },
+            "userCount": 4676,
+            "liveActivityEnabled": false,
+            "country": {},
+            "id": 1452,
+            "displayInverseHomeAwayTeams": false,
+            "fieldTranslations": {
+              "nameTranslation": {
+                "ar": "الدوري الممتاز",
+                "bn": "সুপারলিগা",
+                "hi": "सुपरलीग",
+                "ru": "Суперлига"
+              },
+              "shortNameTranslation": {}
+            }
+          },
+          "userCount": 651,
+          "nameCode": "SUZ",
+          "disabled": false,
+          "national": false,
+          "type": 0,
+          "country": {
+            "alpha2": "BR",
+            "alpha3": "BRA",
+            "name": "Brazil",
+            "slug": "brazil"
+          },
+          "id": 399121,
+          "teamColors": {
+            "primary": "#374df5",
+            "secondary": "#374df5",
+            "text": "#ffffff"
+          },
+          "fieldTranslations": {
+            "nameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            },
+            "shortNameTranslation": {
+              "ar": "سوزانو فولي",
+              "ru": "Сузано Волей"
+            }
+          }
+        },
+        "userCount": 0,
+        "sofascoreId": "6iv-89w",
+        "country": {},
+        "id": 2149607,
+        "underage": false,
+        "fieldTranslations": {
+          "nameTranslation": {
+            "ar": "سيلفا لويس",
+            "ru": "Силва Луис"
+          },
+          "shortNameTranslation": {
+            "ar": "س. لويس",
+            "ru": "С. Луис"
+          }
+        }
+      }
+    }
+  ],
+  "foreignPlayers": [],
+  "nationalPlayers": [],
+  "supportStaff": [],
+  "playerPreviousTeam": [],
+  "nationalTeamPlayerStatistics": [],
+  "teamDepthAssignments": null
+}

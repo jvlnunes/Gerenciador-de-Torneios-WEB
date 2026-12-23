@@ -2,7 +2,7 @@ import { sessao } from "./local/session";
 import { useCallback, useEffect, useState } from "react";
 
 import { local } from "./services/api/cliente";
-import { SyncContext } from "./components/SyncButton";
+import { SyncContext } from "./components/NotificacoesMenu";
 import { Toaster } from "sonner";
 import { BrowserRouter, HashRouter, Navigate, Routes, Route } from "react-router-dom";
 
@@ -154,6 +154,7 @@ export default function App() {
 
               {/* Páginas de gerenciamento geral */}
               <Route path="/torneios" element={<TorneiosListPage />} />
+              <Route path="/torneios/publicos" element={<TorneiosListPage key="publicos" publicos />} />
               <Route path="/torneios/novo" element={<CriarTorneioPage />} />
 
               {/* Partida ao vivo */}
@@ -178,7 +179,7 @@ export default function App() {
               <Route
                 path="*"
                 element={
-                  <div className="flex flex-col h-screen items-center justify-center text-center p-6">
+                  <div className="flex h-dvh flex-col items-center justify-center p-6 text-center">
                     <h1 className="font-display text-4xl font-black text-foreground mb-2">404</h1>
                     <p className="text-muted-foreground">Página não encontrada.</p>
                     <a href="/" className="mt-4 text-primary font-bold hover:underline">

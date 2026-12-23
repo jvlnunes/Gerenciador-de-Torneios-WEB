@@ -1,3 +1,4 @@
+import { sortearSuico } from "../../../backend/src/fases-torneio/suico";
 import type { Documento } from "./storage";
 import type { Partida, Time, Jogador } from "../services/api/interfaces";
 const uuid = () => crypto.randomUUID();
@@ -87,6 +88,17 @@ export function operar<T>(
     if (sub === "organizadores" && get)
       return ok([{ id: "local", usuarioId: "local", nome: "Operador local", email: "" }]);
     if (sub === "regras") return ok(Object.assign(d.regras, dados, { torneioId }));
+    if (sub === "fases" && chave && url.pathname.endsWith("/suico") && post) {
+      const fase = exigir(d.fases.find(f=>f.id===chave && f.tipo==="SUICO"))
+      const anteriores = fase.rodadasSuicas ?? []
+      if (dados.rodada!==anteriores.length+1) throw Error("Rodada já gerada. Atualize a página.")
+      const sorteio = sortearSuico(d.times.map(t=>t.id), d.partidas.filter(p=>p.faseId===chave), anteriores)
+      for (const jogo of sorteio.jogos) operar([d], "/partidas", {
+        method:"POST", body: JSON.stringify({...jogo,torneioId,faseId:chave,rodada:dados.rodada})
+      }, usuario)
+      fase.rodadasSuicas = [...anteriores,{folgas:sorteio.folgas}]
+      return ok(sorteio)
+    }
     if (sub === "fases") {
       if (get) return ok(d.fases);
       const fase = { ...dados, id: uuid(), torneioId };
@@ -141,7 +153,9 @@ export function operar<T>(
         pontosParaVencerSet: r.pontosPorSet,
         pontosParaVencerUltimoSet: r.pontosTieBreak,
         setsParaVencerPartida: r.setsParaVencer,
-        titularesPorTime: r.limiteJogadoresPorTime,
+        titularesPorTime: r.titularesEmQuadra ?? r.limiteJogadoresPorTime,
+        substituicoesPorSet: r.substituicoesPorSet ?? 6,
+        vantagemDoisPontos: r.vantagemDoisPontos,
       };
     };
     if (!id) {
@@ -218,6 +232,11 @@ export function operar<T>(
     }
     if (sub === "substituicoes") {
       if (get) return ok(d.substituicoes.filter(doSet));
+      if (![p.timeCasaId,p.timeVisitanteId].includes(dados.timeId) ||
+          dados.indiceSet !== p.setsCasa+p.setsVisitante || p.status !== "AO_VIVO")
+        throw Error("Equipe ou set inválido");
+      const usadas = d.substituicoes.filter(s => daPartida(s) && s.timeId === dados.timeId && s.indiceSet === dados.indiceSet);
+      if (usadas.length >= (d.regras.substituicoesPorSet ?? 6)) throw Error("Limite de substituições atingido");
       d.substituicoes.push(registro);
       return ok(registro);
     }

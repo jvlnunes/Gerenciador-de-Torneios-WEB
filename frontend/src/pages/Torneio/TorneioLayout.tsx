@@ -1,3 +1,4 @@
+import { mapaSede } from "@/components/CampoSede";
 import type { Torneio, FaseTorneio } from "@/services/api/interfaces";
 import { Outlet, NavLink, useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect, useCallback, type ComponentType, type Dispatch, type SetStateAction } from "react";
@@ -67,7 +68,7 @@ function TorneioSidebar({
       : []),
     { to: `${base}/classificacao`, icon: Trophy, label: "Classificação" },
     { to: `${base}/estatisticas`, icon: BarChart3, label: "Estatísticas" },
-    { to: `${base}/configuracoes`, icon: Settings, label: "Configurações" },
+    ...(canManage ? [{ to: `${base}/configuracoes`, icon: Settings, label: "Configurações" } as NavItem] : []),
   ];
 
   return (
@@ -153,7 +154,7 @@ function TorneioSidebar({
                 overflow: "hidden",
                 textOverflow: "ellipsis",
               }}>
-                📍 {torneio.local}
+                <a href={mapaSede(torneio.local)} target="_blank" rel="noreferrer" className="underline">📍 {torneio.local}</a>
               </p>
             )}
           </div>
@@ -161,7 +162,7 @@ function TorneioSidebar({
       )}
 
       {/* Nav */}
-      <nav style={{ flex: 1, overflowY: "auto", padding: "6px 0" }}>
+      <nav style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "6px 0" }}>
         {navItems.map(({ to, icon: Icon, label, badge, end }) => (
           <NavLink
             key={to}
@@ -259,7 +260,7 @@ export default function TorneioLayout() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="flex h-dvh flex-col bg-background">
         <SiteHeader nomeTorneio={torneio?.nome} />
         <div className="flex flex-1 items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -273,9 +274,9 @@ export default function TorneioLayout() {
   const canManage = api.torneios.podeGerenciarTorneio(torneio, user);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100dvh", overflow: "hidden" }}>
       <SiteHeader nomeTorneio={torneio.nome} />
-      <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
+      <div style={{ display: "flex", flex: 1, minHeight: 0, overflow: "hidden" }}>
         <TorneioSidebar
           torneio={torneio}
           torneioId={torneioId!}
@@ -285,7 +286,7 @@ export default function TorneioLayout() {
           canManage={canManage}
           faseRacha={faseRacha}
         />
-        <main style={{ flex: 1, overflowY: "auto", background: "var(--background)", }}>
+        <main style={{ flex: 1, minHeight: 0, overflowY: "auto", background: "var(--background)" }}>
           <Outlet context={{ torneio, setTorneio, torneioId, liveCount, canManage, faseRacha }} />
         </main>
       </div>

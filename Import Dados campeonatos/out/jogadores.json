@@ -1,0 +1,2192 @@
+[
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "169295",
+    "nome": "Anderson Filho",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 193,
+    "anoNascimento": 2003,
+    "titular": true
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "116067",
+    "nome": "Rodrigo Siuves",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 182,
+    "anoNascimento": 2006,
+    "titular": false
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "8398",
+    "nome": "César Henrique De Paula",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 184,
+    "anoNascimento": 1991,
+    "titular": false
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "82765",
+    "nome": "André Oliveira",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 194,
+    "anoNascimento": 2003,
+    "titular": true
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "388800",
+    "nome": "Gabriel Meireles",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": null,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "7023",
+    "nome": "Hisham Ewais",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 196,
+    "anoNascimento": 1995,
+    "titular": false
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "10718",
+    "nome": "Antony Gabriel Gonçalves",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 197,
+    "anoNascimento": 1997,
+    "titular": true
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "280330",
+    "nome": "João Victor Amaral",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 185,
+    "anoNascimento": 2004,
+    "titular": true
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "53410",
+    "nome": "Gabriel Scheffer",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 194,
+    "anoNascimento": 2001,
+    "titular": false
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "29042",
+    "nome": "Lucas Lima",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 195,
+    "anoNascimento": 2001,
+    "titular": false
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "226456",
+    "nome": "Igor Gabriel",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 193,
+    "anoNascimento": 2004,
+    "titular": false
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "369602",
+    "nome": "Pedro Lucas",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 194,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "40350",
+    "nome": "Abenildes Junior",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 202,
+    "anoNascimento": 1999,
+    "titular": true
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "47804",
+    "nome": "Vinicius Silva",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 202,
+    "anoNascimento": 2001,
+    "titular": true
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "72155",
+    "nome": "Harry Rivas Copete",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 198,
+    "anoNascimento": 2005,
+    "titular": false
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "191185",
+    "nome": "Guilherme Henrique",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 205,
+    "anoNascimento": 2003,
+    "titular": false
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "67953",
+    "nome": "Wallace Dos Santos",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 183,
+    "anoNascimento": 1999,
+    "titular": false
+  },
+  {
+    "timeSlug": "azulim-sicoob-aracoop-monte-carmelo",
+    "externalId": "84070",
+    "nome": "Filipe Baioco",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 183,
+    "anoNascimento": 2003,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "12201",
+    "nome": "Francisco Pombeiro",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 190,
+    "anoNascimento": 1996,
+    "titular": true
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "4566",
+    "nome": "Eduardo Carísio",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 190,
+    "anoNascimento": 1996,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "86027",
+    "nome": "Mayron Rezende",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 200,
+    "anoNascimento": 2004,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "107365",
+    "nome": "Marco Antônio Portilho",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 188,
+    "anoNascimento": 2005,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "37464",
+    "nome": "Geraldo Graciano Da Silva Filho",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 202,
+    "anoNascimento": 1990,
+    "titular": true
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "7553",
+    "nome": "André Saliba",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 202,
+    "anoNascimento": 1999,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "111337",
+    "nome": "Eduardo Pires Ayala",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 194,
+    "anoNascimento": 2002,
+    "titular": true
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "3529",
+    "nome": "Rodrigo Honório da Silva",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 198,
+    "anoNascimento": 1993,
+    "titular": true
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "2847",
+    "nome": "Henrique Batagim",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 197,
+    "anoNascimento": 1993,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "4997",
+    "nome": "Felipi Rammé",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 202,
+    "anoNascimento": 1997,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "388608",
+    "nome": "Mateus Tavares",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": null,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "373214",
+    "nome": "Luiz Felipe Segger",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": null,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "8307",
+    "nome": "Bruno Fyllipe Amorim",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 199,
+    "anoNascimento": 1996,
+    "titular": true
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "8120",
+    "nome": "Edson Paixão",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 203,
+    "anoNascimento": 2000,
+    "titular": true
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "7362",
+    "nome": "Gabriel Bertolini",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 205,
+    "anoNascimento": 1997,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "388606",
+    "nome": "Gael de Souza Oliveira",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": null,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "243797",
+    "nome": "Bernardo Santos",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 198,
+    "anoNascimento": 2005,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "26211",
+    "nome": "Matheus Santos Martins",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 184,
+    "anoNascimento": 1997,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "364306",
+    "nome": "Marcos Valentim",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 185,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "goias-ec",
+    "externalId": "24686",
+    "nome": "Murylo Almeida",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 180,
+    "anoNascimento": 1993,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "26708",
+    "nome": "Mateus Winck",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 190,
+    "anoNascimento": 1998,
+    "titular": true
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "293599",
+    "nome": "Pedro Berlitz de Almeida",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 186,
+    "anoNascimento": 2010,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "173813",
+    "nome": "Henrique Veiga",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 198,
+    "anoNascimento": 2007,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "3931",
+    "nome": "Thiago Veloso",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 185,
+    "anoNascimento": 1993,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "6607",
+    "nome": "José Massó Álvarez",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 204,
+    "anoNascimento": 1997,
+    "titular": true
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "389269",
+    "nome": "Kayron Morais",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": null,
+    "anoNascimento": 2008,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "79554",
+    "nome": "Bryan Lucas",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 204,
+    "anoNascimento": 2005,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "359783",
+    "nome": "José Erick",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 196,
+    "anoNascimento": 2009,
+    "titular": true
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "218",
+    "nome": "Ricardo Lucarelli",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 196,
+    "anoNascimento": 1992,
+    "titular": true
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "10741",
+    "nome": "Daniel Muniz",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 194,
+    "anoNascimento": 1997,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "359782",
+    "nome": "Daniel Lameira",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 196,
+    "anoNascimento": 2009,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "356697",
+    "nome": "João Pedro Luzeiro",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 194,
+    "anoNascimento": 2008,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "161842",
+    "nome": "Diogo Anjos",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 190,
+    "anoNascimento": 2007,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "6850",
+    "nome": "Henrique Honorato",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 190,
+    "anoNascimento": 1997,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "6986",
+    "nome": "Michel Saraiva",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 200,
+    "anoNascimento": 1993,
+    "titular": true
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "291393",
+    "nome": "Lucas Cambuim",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 216,
+    "anoNascimento": 2007,
+    "titular": true
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "107373",
+    "nome": "Matheus Dobkowski",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 206,
+    "anoNascimento": 2005,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "389370",
+    "nome": "João Gabriel de Almeida",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 196,
+    "anoNascimento": 2008,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "49382",
+    "nome": "Geovane Kuhnen",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 210,
+    "anoNascimento": 2000,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "38851",
+    "nome": "Pietro Santos",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 204,
+    "anoNascimento": 2001,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "6605",
+    "nome": "Maique Reis",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 187,
+    "anoNascimento": 1997,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "386716",
+    "nome": "Luiz Henrique Teixeira",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": null,
+    "anoNascimento": 2008,
+    "titular": false
+  },
+  {
+    "timeSlug": "itambe-minas-tenis-clube",
+    "externalId": "24286",
+    "nome": "Felipe Leme Cundiev",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 180,
+    "anoNascimento": 1999,
+    "titular": false
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "30997",
+    "nome": "Carlos Henrique Santos",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 187,
+    "anoNascimento": 1999,
+    "titular": true
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "349946",
+    "nome": "Henrique Cherubini Cortizo",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": null,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "2735",
+    "nome": "Rodrigo Ribeiro Rodrigues",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 190,
+    "anoNascimento": 1986,
+    "titular": false
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "136910",
+    "nome": "Rajé Alleyne",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 198,
+    "anoNascimento": 2001,
+    "titular": true
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "190730",
+    "nome": "Paulo Victor Silva",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 197,
+    "anoNascimento": 2000,
+    "titular": false
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "4036",
+    "nome": "Yordan Bisset Astengo",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 200,
+    "anoNascimento": 1994,
+    "titular": false
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "27624",
+    "nome": "Matias Provensi",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 200,
+    "anoNascimento": 2001,
+    "titular": true
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "388589",
+    "nome": "Elias Gabriel",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 204,
+    "anoNascimento": 2005,
+    "titular": true
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "163842",
+    "nome": "Gabriel Ostapechen",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 200,
+    "anoNascimento": 2003,
+    "titular": false
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "40361",
+    "nome": "Hiago Bueno",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 195,
+    "anoNascimento": 2001,
+    "titular": false
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "270",
+    "nome": "Dusan Bonacic",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 197,
+    "anoNascimento": 1995,
+    "titular": false
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "13359",
+    "nome": "Lucas Fonseca",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 204,
+    "anoNascimento": 1998,
+    "titular": true
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "11158",
+    "nome": "Victor Babugia",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 202,
+    "anoNascimento": 1996,
+    "titular": true
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "6560",
+    "nome": "Jonadabe Carneiro",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 205,
+    "anoNascimento": 1986,
+    "titular": false
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "84233",
+    "nome": "Tiago Socher",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 210,
+    "anoNascimento": 2001,
+    "titular": false
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "7357",
+    "nome": "Lucas Batista Silva",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 175,
+    "anoNascimento": 1999,
+    "titular": false
+  },
+  {
+    "timeSlug": "montes-claros-volei",
+    "externalId": "61969",
+    "nome": "Luiz Ricardo Evangelista",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 185,
+    "anoNascimento": 2002,
+    "titular": false
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "38451",
+    "nome": "Cláudio Bento",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 183,
+    "anoNascimento": 1996,
+    "titular": true
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "11645",
+    "nome": "Luís Rodrigues",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 187,
+    "anoNascimento": 1998,
+    "titular": false
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "5024",
+    "nome": "Ítalo Nascimento",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 195,
+    "anoNascimento": 1989,
+    "titular": false
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "79336",
+    "nome": "Rafael Cartaxo",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 178,
+    "anoNascimento": 1986,
+    "titular": false
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "8285",
+    "nome": "Caio Fernando Da Silva",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 204,
+    "anoNascimento": 1992,
+    "titular": true
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "85995",
+    "nome": "Breno Silva",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 199,
+    "anoNascimento": 2001,
+    "titular": false
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "2483",
+    "nome": "Ygor Duarte",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 192,
+    "anoNascimento": 1991,
+    "titular": true
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "2509",
+    "nome": "Ricardo Junior",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 206,
+    "anoNascimento": 1991,
+    "titular": true
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "221845",
+    "nome": "Diego Silva",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 190,
+    "anoNascimento": 2001,
+    "titular": false
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "59380",
+    "nome": "Emerson Almeida",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 195,
+    "anoNascimento": 2002,
+    "titular": false
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "47817",
+    "nome": "Marcus Vinícius Oliveira",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 196,
+    "anoNascimento": 2001,
+    "titular": false
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "220189",
+    "nome": "Augusto Cauduro",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 209,
+    "anoNascimento": 2005,
+    "titular": true
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "40363",
+    "nome": "Pablo Henrique Bertolo",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 198,
+    "anoNascimento": 2001,
+    "titular": true
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "11947",
+    "nome": "Lucas Salles",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 202,
+    "anoNascimento": 1996,
+    "titular": false
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "62712",
+    "nome": "Arthur Puron",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 202,
+    "anoNascimento": 2001,
+    "titular": false
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "6765",
+    "nome": "Bruno Bello",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 184,
+    "anoNascimento": 1999,
+    "titular": false
+  },
+  {
+    "timeSlug": "norde-volei",
+    "externalId": "190724",
+    "nome": "Henrique Melo",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 174,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "29044",
+    "nome": "Rafael Forster",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 180,
+    "anoNascimento": 2002,
+    "titular": true
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "165899",
+    "nome": "Lucas Rocha",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 189,
+    "anoNascimento": 2008,
+    "titular": false
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "7349",
+    "nome": "Rhendrick Resley",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 184,
+    "anoNascimento": 1999,
+    "titular": false
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "2823",
+    "nome": "Franco Paese",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 202,
+    "anoNascimento": 1990,
+    "titular": true
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "191098",
+    "nome": "Wesleen Soares",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 195,
+    "anoNascimento": 2002,
+    "titular": false
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "185",
+    "nome": "Lucas Lóh",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 195,
+    "anoNascimento": 1991,
+    "titular": true
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "29040",
+    "nome": "Paulo Vinicios Silva",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 198,
+    "anoNascimento": 2001,
+    "titular": true
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "30184",
+    "nome": "Wilson Silva",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 195,
+    "anoNascimento": 1999,
+    "titular": false
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "243370",
+    "nome": "Joaquim Werninghaus Tavares",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 200,
+    "anoNascimento": 2006,
+    "titular": false
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "344302",
+    "nome": "Ryan Frangiotti",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 189,
+    "anoNascimento": 2006,
+    "titular": false
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "5227",
+    "nome": "Wennder Lopes",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 205,
+    "anoNascimento": 1991,
+    "titular": true
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "169",
+    "nome": "Isac Santos",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 208,
+    "anoNascimento": 1990,
+    "titular": true
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "233520",
+    "nome": "Rhyan Luiz",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 206,
+    "anoNascimento": 2005,
+    "titular": false
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "8106",
+    "nome": "Guilherme Voss",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 203,
+    "anoNascimento": 2000,
+    "titular": false
+  },
+  {
+    "timeSlug": "praia-clube",
+    "externalId": "11647",
+    "nome": "Filipe Stolberg",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 173,
+    "anoNascimento": 1992,
+    "titular": false
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "10719",
+    "nome": "Gustavo Campelo Nogueira",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 185,
+    "anoNascimento": 1995,
+    "titular": true
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "5860",
+    "nome": "Matheus Gonçalves Silva",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 185,
+    "anoNascimento": 1997,
+    "titular": false
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "212",
+    "nome": "Raphael Vieira de Oliveira",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 190,
+    "anoNascimento": 1979,
+    "titular": false
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "165905",
+    "nome": "Caio Horácio",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 184,
+    "anoNascimento": 2008,
+    "titular": false
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "8121",
+    "nome": "Welinton Oppenkoski",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 202,
+    "anoNascimento": 2000,
+    "titular": true
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "236",
+    "nome": "Wallace De Souza",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 198,
+    "anoNascimento": 1987,
+    "titular": false
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "301",
+    "nome": "Yoandy Leal Hidalgo",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 201,
+    "anoNascimento": 1988,
+    "titular": true
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "3026",
+    "nome": "Rodrigo Leão",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 199,
+    "anoNascimento": 1996,
+    "titular": true
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "165898",
+    "nome": "Lucas Carvalho",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 191,
+    "anoNascimento": 2008,
+    "titular": false
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "348702",
+    "nome": "Rafael Ferraz",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 185,
+    "anoNascimento": 2010,
+    "titular": false
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "6004",
+    "nome": "Wilian Gabriel Doardo",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 196,
+    "anoNascimento": 1997,
+    "titular": false
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "28382",
+    "nome": "Manuel Armoa Morel",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 198,
+    "anoNascimento": 2002,
+    "titular": false
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "205555",
+    "nome": "Bruno Almeida",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 201,
+    "anoNascimento": 2008,
+    "titular": true
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "205",
+    "nome": "Otávio Pinto",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 204,
+    "anoNascimento": 1991,
+    "titular": true
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "72147",
+    "nome": "Juan Velasco",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 207,
+    "anoNascimento": 2005,
+    "titular": false
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "187",
+    "nome": "Lucas Saatkamp",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 210,
+    "anoNascimento": 1986,
+    "titular": false
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "359793",
+    "nome": "Davi Juan",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 181,
+    "anoNascimento": 2009,
+    "titular": false
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "226285",
+    "nome": "Arthur Lessa",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 179,
+    "anoNascimento": 2007,
+    "titular": false
+  },
+  {
+    "timeSlug": "sada-cruzeiro-volei",
+    "externalId": "4552",
+    "nome": "Alexandre Elias",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 190,
+    "anoNascimento": 1997,
+    "titular": false
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "43457",
+    "nome": "Mateus Bender",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 196,
+    "anoNascimento": 2002,
+    "titular": true
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "231865",
+    "nome": "João Victor Scalcon",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 196,
+    "anoNascimento": 2007,
+    "titular": false
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "6485",
+    "nome": "Bruno Henrique Alves",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 191,
+    "anoNascimento": 1989,
+    "titular": false
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "70891",
+    "nome": "Samuel Neufeld",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 203,
+    "anoNascimento": 2004,
+    "titular": true
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "2991",
+    "nome": "Wagner Pereira da Silva",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 200,
+    "anoNascimento": 1993,
+    "titular": false
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "280794",
+    "nome": "Thiago Cardoso Morales",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 200,
+    "anoNascimento": 2006,
+    "titular": true
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "70887",
+    "nome": "Pedro Marcon Gonçalves",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 202,
+    "anoNascimento": 2004,
+    "titular": true
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "6108",
+    "nome": "Guilherme Emina",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 192,
+    "anoNascimento": 1994,
+    "titular": false
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "4894",
+    "nome": "Gabriel Vaccari",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 191,
+    "anoNascimento": 1996,
+    "titular": false
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "104417",
+    "nome": "Guilherme Amorim",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 196,
+    "anoNascimento": 2004,
+    "titular": false
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "3018",
+    "nome": "Víctor Hugo Pereira",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 200,
+    "anoNascimento": 1991,
+    "titular": true
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "58577",
+    "nome": "Thiery Nascimento",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 205,
+    "anoNascimento": 2003,
+    "titular": true
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "238148",
+    "nome": "William Pereira",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 210,
+    "anoNascimento": 2007,
+    "titular": false
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "7361",
+    "nome": "Lucas Barreto",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 207,
+    "anoNascimento": 1997,
+    "titular": false
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "5231",
+    "nome": "Douglas Pureza",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 180,
+    "anoNascimento": 1996,
+    "titular": false
+  },
+  {
+    "timeSlug": "sesi-bauru",
+    "externalId": "227716",
+    "nome": "Henzo Almeida",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 172,
+    "anoNascimento": 2006,
+    "titular": false
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "139811",
+    "nome": "Matheus Passarelli Bento",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 198,
+    "anoNascimento": 2004,
+    "titular": true
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "11645",
+    "nome": "Luís Rodrigues",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 187,
+    "anoNascimento": 1998,
+    "titular": false
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "226287",
+    "nome": "Mateus Beisiegel",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": null,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "84965",
+    "nome": "Gabriel Bieler",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 185,
+    "anoNascimento": 2002,
+    "titular": false
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "51422",
+    "nome": "Guilherme Sabino",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 202,
+    "anoNascimento": 2002,
+    "titular": true
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "161182",
+    "nome": "Paulo Sérgio da Silva",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 203,
+    "anoNascimento": 2004,
+    "titular": false
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "200",
+    "nome": "Maurício Borges",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 200,
+    "anoNascimento": 1989,
+    "titular": true
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "58578",
+    "nome": "Robert Dos Anjos",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 199,
+    "anoNascimento": 2002,
+    "titular": true
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "6849",
+    "nome": "Vítor Baesso",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 201,
+    "anoNascimento": 1998,
+    "titular": false
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "5033",
+    "nome": "Alisson Melo",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 203,
+    "anoNascimento": 1993,
+    "titular": false
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "279989",
+    "nome": "Luiz Fernando Andrada",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 194,
+    "anoNascimento": 2004,
+    "titular": false
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "28769",
+    "nome": "Álvaro Dourado",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 200,
+    "anoNascimento": 2000,
+    "titular": true
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "6735",
+    "nome": "Lucas França Santos",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 209,
+    "anoNascimento": 1996,
+    "titular": true
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "162",
+    "nome": "Riad Ribeiro",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 205,
+    "anoNascimento": 1981,
+    "titular": false
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "27623",
+    "nome": "Leonardo Andrade",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 204,
+    "anoNascimento": 2002,
+    "titular": false
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "183550",
+    "nome": "Lucas Perrut",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 205,
+    "anoNascimento": 2007,
+    "titular": false
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "2888",
+    "nome": "Lucas De Deus",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 178,
+    "anoNascimento": 1987,
+    "titular": false
+  },
+  {
+    "timeSlug": "suzano-volei",
+    "externalId": "82716",
+    "nome": "Taichi Hangai",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 184,
+    "anoNascimento": 1998,
+    "titular": false
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "225",
+    "nome": "Sandro Carvalho",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 189,
+    "anoNascimento": 1981,
+    "titular": true
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "155137",
+    "nome": "Eduardo Sabi Faquin",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 185,
+    "anoNascimento": 2004,
+    "titular": false
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "368521",
+    "nome": "Murillo Bruno",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": null,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "307",
+    "nome": "Michael Sánchez Bozhulev",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 206,
+    "anoNascimento": 1986,
+    "titular": true
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "28394",
+    "nome": "Kauan Jaques",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 204,
+    "anoNascimento": 2000,
+    "titular": false
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "85996",
+    "nome": "Daniel Pinto",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 197,
+    "anoNascimento": 2001,
+    "titular": true
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "368518",
+    "nome": "Eduardo Guedes",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": null,
+    "anoNascimento": null,
+    "titular": true
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "208879",
+    "nome": "Gabriel Machado",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 195,
+    "anoNascimento": 2004,
+    "titular": false
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "107368",
+    "nome": "Thiago Vaccari",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 200,
+    "anoNascimento": 2005,
+    "titular": false
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "161840",
+    "nome": "Felipe Parra",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 201,
+    "anoNascimento": 2005,
+    "titular": false
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "232023",
+    "nome": "Maykrol Chapman Navarro",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 198,
+    "anoNascimento": 2002,
+    "titular": false
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "208609",
+    "nome": "Pedro Henrique Souza",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 208,
+    "anoNascimento": 2004,
+    "titular": true
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "107362",
+    "nome": "Henrique Guedes",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 202,
+    "anoNascimento": 2005,
+    "titular": true
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "368522",
+    "nome": "Arthur Faustino",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": null,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "8283",
+    "nome": "Thales Falcão",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 203,
+    "anoNascimento": 1995,
+    "titular": false
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "375112",
+    "nome": "Carlos Miguel Teodoro Rodrigues",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": null,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "107360",
+    "nome": "João Pedro Centola",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 185,
+    "anoNascimento": 2005,
+    "titular": false
+  },
+  {
+    "timeSlug": "vedacit-volei-guarulhos",
+    "externalId": "84071",
+    "nome": "Lucas Oishi",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 187,
+    "anoNascimento": 2004,
+    "titular": false
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "162913",
+    "nome": "Juan Restrepo Orozco",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 190,
+    "anoNascimento": 2006,
+    "titular": true
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "186206",
+    "nome": "Celso Da Silva Júnior",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 195,
+    "anoNascimento": 2004,
+    "titular": false
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "27128",
+    "nome": "Gustavo Orlando",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 190,
+    "anoNascimento": 2002,
+    "titular": false
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "7088",
+    "nome": "Davy Silva Moraes",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 199,
+    "anoNascimento": 1997,
+    "titular": true
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "387858",
+    "nome": "Thiago Ribeiro",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 196,
+    "anoNascimento": 2006,
+    "titular": false
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "140965",
+    "nome": "Guilherme Narciso",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 197,
+    "anoNascimento": 2006,
+    "titular": false
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "162919",
+    "nome": "Maicol Ortiz Castañeda",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 192,
+    "anoNascimento": 2007,
+    "titular": false
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "59971",
+    "nome": "Sérgio Camargo",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 195,
+    "anoNascimento": 2002,
+    "titular": true
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "4008",
+    "nome": "Gabriel Pessoa",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 198,
+    "anoNascimento": 1993,
+    "titular": true
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "6983",
+    "nome": "Deivid Mota",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 199,
+    "anoNascimento": 1988,
+    "titular": false
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "20540",
+    "nome": "Matheus Celestino",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 195,
+    "anoNascimento": 1998,
+    "titular": false
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "125420",
+    "nome": "Bernardo Chassot",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 202,
+    "anoNascimento": 2006,
+    "titular": false
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "18463",
+    "nome": "Bruno Biella",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 204,
+    "anoNascimento": 1998,
+    "titular": true
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "17582",
+    "nome": "Felipe Brito",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 207,
+    "anoNascimento": 1998,
+    "titular": true
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "5242",
+    "nome": "Johan Marengoni",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 206,
+    "anoNascimento": 1995,
+    "titular": false
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "156495",
+    "nome": "Matheus Pedrosa",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 207,
+    "anoNascimento": 2002,
+    "titular": false
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "84207",
+    "nome": "Gregori Gato",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 205,
+    "anoNascimento": 2003,
+    "titular": false
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "183002",
+    "nome": "Vinícius Reis",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 172,
+    "anoNascimento": 2005,
+    "titular": false
+  },
+  {
+    "timeSlug": "viapol-volei-sao-jose",
+    "externalId": "4543",
+    "nome": "Rogério Batista Filho",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 166,
+    "anoNascimento": 1995,
+    "titular": false
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "145",
+    "nome": "Bruno Rezende",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 190,
+    "anoNascimento": 1986,
+    "titular": true
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "3928",
+    "nome": "Cristiano Torelli",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 193,
+    "anoNascimento": 1996,
+    "titular": false
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "56344",
+    "nome": "Anderson Batalha",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 193,
+    "anoNascimento": 2002,
+    "titular": false
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "382843",
+    "nome": "Otávio Telles",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": null,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "359777",
+    "nome": "Rodrigo Mello Nascimento",
+    "numeroCamisa": null,
+    "posicao": "LEVANTADOR",
+    "alturaCm": 200,
+    "anoNascimento": null,
+    "titular": false
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "6",
+    "nome": "Bruno Lima",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 198,
+    "anoNascimento": 1996,
+    "titular": true
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "65499",
+    "nome": "Newton Fernandes",
+    "numeroCamisa": null,
+    "posicao": "OPOSTO",
+    "alturaCm": 202,
+    "anoNascimento": 2000,
+    "titular": false
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "4548",
+    "nome": "Jan Martínez Franchi",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 190,
+    "anoNascimento": 1998,
+    "titular": true
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "8105",
+    "nome": "Marcus Vinícius Coelho",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 201,
+    "anoNascimento": 2000,
+    "titular": true
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "107364",
+    "nome": "Vinícius Miranda",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 199,
+    "anoNascimento": 2005,
+    "titular": false
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "2264",
+    "nome": "Douglas Souza",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 199,
+    "anoNascimento": 1995,
+    "titular": false
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "351479",
+    "nome": "Michael Barbosa",
+    "numeroCamisa": null,
+    "posicao": "PONTEIRO",
+    "alturaCm": 197,
+    "anoNascimento": 2006,
+    "titular": false
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "6110",
+    "nome": "Matheus Bispo",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 208,
+    "anoNascimento": 1996,
+    "titular": true
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "100802",
+    "nome": "Yan Patrick Santana",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 212,
+    "anoNascimento": 2005,
+    "titular": true
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "70886",
+    "nome": "Witallo Oliveira",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 205,
+    "anoNascimento": 2004,
+    "titular": false
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "155",
+    "nome": "Éder Carbonera",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 205,
+    "anoNascimento": 1983,
+    "titular": false
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "283759",
+    "nome": "Henrique Gabriel Gardino",
+    "numeroCamisa": null,
+    "posicao": "CENTRAL",
+    "alturaCm": 203,
+    "anoNascimento": 2007,
+    "titular": false
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "29046",
+    "nome": "Pedro Henrique Tomasi",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 176,
+    "anoNascimento": 2001,
+    "titular": false
+  },
+  {
+    "timeSlug": "volei-renata",
+    "externalId": "175400",
+    "nome": "Matheus Bandini",
+    "numeroCamisa": null,
+    "posicao": "LIBERO",
+    "alturaCm": 187,
+    "anoNascimento": 2005,
+    "titular": false
+  }
+]

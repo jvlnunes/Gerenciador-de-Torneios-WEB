@@ -23,6 +23,7 @@ import { createHash } from 'node:crypto';
 import { IsDefined, IsInt, Max, Min } from 'class-validator';
 import { JwtAuthGuard, type AuthenticatedUser } from './auth/jwt-auth.guard';
 import { PrismaService } from './prisma/prisma.service';
+import { documentoPublico } from './torneios/publicacao';
 
 class Envio {
   @IsInt() @Min(1) @Max(2147483647) revisao!: number;
@@ -37,6 +38,18 @@ export class OfflineController {
   constructor(private readonly prisma: PrismaService) {}
   private janela = 0;
   private readonly acessos = new Map<string, number>();
+
+  @Get('publicos/:chave')
+  @Header('Cache-Control', 'no-store')
+  async publico(@Param('chave') chave:string) {
+    if(!/^[a-f0-9]{32}$/.test(chave)) throw new NotFoundException();
+    const [r]=await this.prisma.$queryRaw<{dados:any;revisao:number}[]>`
+      SELECT dados, revisao FROM "TorneioOffline"
+      WHERE "dados" #>> '{torneio,visibilidade}'='PUBLICO'
+        AND md5("origem" || ':' || "torneioId")=${chave}`;
+    if(!r) throw new NotFoundException();
+    return {dados:documentoPublico(r.dados),revisao:r.revisao}
+  }
 
   @Get('catalogo')
   @Header('Cache-Control', 'private, no-store')

@@ -15,6 +15,7 @@ model Usuario {
   username            String?               @unique
   email               String?               @unique
   senha               String
+  fotoUrl             String?
   perfil              PerfilUsuario         @default(USUARIO)
   ultimasRegras       Json?
   criadoEm            DateTime              @default(now())
@@ -23,6 +24,7 @@ model Usuario {
 }
 
 model Torneio {
+  fonte String? @unique
   id            String                @id @default(uuid())
   nome          String
   descricao     String?
@@ -45,6 +47,14 @@ model Torneio {
 }
 
 model RegrasTorneio {
+  perfil String?
+  titularesEmQuadra Int?
+  substituicoesPorSet Int @default(6)
+  temposPorSet Int @default(2)
+  segundosPorTempo Int @default(30)
+  intervaloSegundos Int @default(180)
+  desafiosPorSet Int @default(0)
+  liberoPodeSacar Boolean @default(false)
   id                     String  @id @default(uuid())
   setsParaVencer         Int     @default(2)
   pontosPorSet           Int     @default(25)
@@ -66,6 +76,8 @@ model OrganizadorTorneios {
 }
 
 model FaseTorneio {
+  rodadasSuicas Json @default("[]")
+  partidas Partida[]
   id        String         @id @default(uuid())
   torneioId String
   tipo      FormatoTorneio
@@ -147,6 +159,8 @@ model Time {
 }
 
 model Jogador {
+  codigoCbv String?
+  @@unique([timeId, codigoCbv])
   id               String             @id @default(uuid())
   nome             String
   numeroCamisa     Int?
@@ -167,6 +181,15 @@ model Jogador {
 }
 
 model Partida {
+  faseId String?
+  fase FaseTorneio? @relation(fields:[faseId],references:[id],onDelete:SetNull)
+  externalId String?
+  partidaCbvId Int?
+  rodada Int?
+  turno String?
+  parciais SetPartida[]
+  @@unique([torneioId,externalId])
+  @@unique([torneioId,partidaCbvId])
   id                 String                @id @default(uuid())
   status             StatusPartida         @default(AGENDADA)
   agendadoPara       DateTime?
@@ -239,6 +262,12 @@ model JogadorPartida {
 }
 
 model EventoPartida {
+  ordem Int?
+  inicioRally DateTime?
+  codigoScout String?
+  validacao String?
+  acoes Json?
+  @@unique([partidaId,ordem])
   id                    String      @id @default(uuid())
   indiceSet             Int
   lado                  LadoPonto
@@ -247,7 +276,7 @@ model EventoPartida {
   tipoCartao            TipoCartao?
   placarCasa            Int
   placarVisitante       Int
-  horario               DateTime    @default(now())
+  horario               DateTime?   @default(now())
   anulado               Boolean     @default(false)
   partidaId             String
   jogadorId             String?
@@ -297,6 +326,7 @@ enum VisibilidadeTorneio {
 }
 
 enum FormatoTorneio {
+  SUICO
   RACHA
   MATA_MATA
   PONTOS_CORRIDOS
@@ -355,4 +385,21 @@ model TorneioOffline {
   atualizadoEm DateTime @default(now())
   @@id([origem, torneioId])
   @@index([usuarioId])
+}
+
+model SetPartida {
+  partidaId String
+  indiceSet Int
+  casa Int
+  visitante Int
+  inicio DateTime?
+  fim DateTime?
+  duracaoMin Int?
+  relogioConfere Boolean
+  formacaoInicial Json
+  ocorrencias Json
+  desafios Json
+  disciplina Json
+  partida Partida @relation(fields:[partidaId],references:[id],onDelete:Cascade)
+  @@id([partidaId,indiceSet])
 }

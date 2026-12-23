@@ -9,7 +9,7 @@ import type { ModalSubstituicaoProps, IndicePosicao } from "../components/Escala
 
 import { ModalShell } from "@/components/ui/modal-shell";
 
-const MAX_SUBS_POR_SET = 6;
+
 
 function PlayerRow({
   jogador,
@@ -69,6 +69,7 @@ export function ModalSubstituicao({
   banco,
   placarCasa,
   placarVisitante,
+  limitePorSet = 6,
   substituicoesNesteSet,
   aoConfirmar,
   aoFechar,
@@ -84,7 +85,7 @@ export function ModalSubstituicao({
   }, [aberto]);
 
   const subsUsadas = substituicoesNesteSet.length;
-  const subsRestantes = MAX_SUBS_POR_SET; // - subsUsadas;
+  const subsRestantes = Math.max(0, limitePorSet - subsUsadas);
   const podeSubstituir = subsRestantes > 0;
   const cor = lado === "CASA" ? "emerald" : "orange";
 
@@ -118,7 +119,7 @@ export function ModalSubstituicao({
     <ModalShell
       onClose={aoFechar}
       backdropClassName="bg-gray-900/50 p-4"
-      contentClassName="max-w-md bg-white rounded-3xl border border-gray-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+      contentClassName="max-h-[90dvh] max-w-md overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-2xl flex flex-col"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-muted/10">
@@ -135,7 +136,7 @@ export function ModalSubstituicao({
                 podeSubstituir ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive",
               )}
             >
-              {subsRestantes}/{MAX_SUBS_POR_SET} subs restantes
+              {subsRestantes}/{limitePorSet} subs restantes
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -153,7 +154,7 @@ export function ModalSubstituicao({
       <div className="p-6 space-y-5">
         {!podeSubstituir && (
           <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-            <AlertCircle className="h-4 w-4 shrink-0" /> Limite de {MAX_SUBS_POR_SET} substituições atingido.
+            <AlertCircle className="h-4 w-4 shrink-0" /> Limite de {limitePorSet} substituições atingido.
           </div>
         )}
 

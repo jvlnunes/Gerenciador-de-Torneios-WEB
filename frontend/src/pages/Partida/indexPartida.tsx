@@ -121,7 +121,7 @@ export default function PartidaLivePage() {
     async function init() {
       const dados = await load();
       if (!dados) return;
-      const { partida: p, eventos: evs } = dados;
+      const { partida: p, eventos: evs, torneio: competicao } = dados;
 
       const indexSetAtual = p.setsCasa + p.setsVisitante;
       const setInicial = p.status === "FINALIZADA" ? Math.max(indexSetAtual - 1, 0) : indexSetAtual;
@@ -132,7 +132,7 @@ export default function PartidaLivePage() {
       if (p.status === "AO_VIVO") {
         if (pontosNesteSet > 0) {
           setSetStarted(true);
-        } else if (!modalJaAbertoPorSet.current.has(indexSetAtual)) {
+        } else if (api.torneios.podeGerenciarTorneio(competicao, api.auth.getUser()) && !modalJaAbertoPorSet.current.has(indexSetAtual)) {
           setSetStarted(false);
           modalJaAbertoPorSet.current.add(indexSetAtual);
           abrirModalEscalacao();
@@ -152,8 +152,9 @@ export default function PartidaLivePage() {
   };
 
   const handleConfirmarEscalacao = async (escalacao: EscalacaoSet) => {
-    await confirmarEscalacao(escalacao);
+    try { await confirmarEscalacao(escalacao) } catch (e) { toast.error((e as Error).message); return }
 
+    if (partida?.status === "FINALIZADA") { toast.success("Escalação atualizada"); return }
     if (partida && partida.status !== "AO_VIVO") {
       await api.partidas.atualizarPartida(partidaId!, { status: "AO_VIVO" });
       const partidaAtualizada = await api.partidas.buscar(partidaId!); // busca formatada
@@ -238,6 +239,28 @@ export default function PartidaLivePage() {
     }
   };
 
+  const podeGerenciar = torneio ? api.torneios.podeGerenciarTorneio(torneio, user) : false;
+  useEffect(() => {
+    if (!torneio || podeGerenciar || partida?.status !== "AO_VIVO") return;
+    let pendente = false;
+    const timer = setInterval(async () => {
+      if (pendente || document.hidden) return;
+      pendente = true;
+      try {
+        const dados = await load();
+        if (!dados) return;
+        const p = dados.partida;
+        const atual = p.setsCasa + p.setsVisitante;
+        setSetAtivo(p.status === "FINALIZADA" ? Math.max(0, atual - 1) : atual);
+        setSetStarted(dados.eventos.some(e => e.indiceSet === atual && !e.anulado));
+        await recarregar();
+      } catch {
+        // Mantém o último placar até a próxima consulta.
+      } finally { pendente = false; }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [!!torneio, podeGerenciar, partida?.status, load, recarregar]);
+
   if (loading) return (
     <div className="partida-viewport flex items-center justify-center bg-background">
       <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -248,8 +271,6 @@ export default function PartidaLivePage() {
       Partida não encontrada
     </div>
   );
-
-  const podeGerenciar = torneio ? api.torneios.podeGerenciarTorneio(torneio, user) : false;
 
   const {
     isAoVivo, isFinalizada, isAgendada,
@@ -384,7 +405,7 @@ export default function PartidaLivePage() {
           indiceSet: setAtivo,
           partida,
           jogadores,
-          escalacaoAnterior: setAtivo > 0 ? obterEscalacao(setAtivo - 1) : undefined,
+          escalacaoAnterior: isFinalizada ? obterEscalacao(setAtivo) : setAtivo > 0 ? obterEscalacao(setAtivo - 1) : undefined,
           aoConfirmar: handleConfirmarEscalacao,
           aoFechar: fecharModalEscalacao,
         }}
@@ -448,9 +469,14 @@ export default function PartidaLivePage() {
           onEncerrarPartida={() => setModalEncerrarAberto(true)}
           onOpenConfig={() => setShowConfig(true)}
           statSetSelecionado={statSetSelecionado}
-          onSelecionarStatSet={setStatSetSelecionado}
+          onSelecionarStatSet={v=>{setStatSetSelecionado(v); if(typeof v==="number")setSetAtivo(v)}}
         />
 
+        {isFinalizada && torneio && api.torneios.podeEditarElenco(torneio,user) && typeof statSetSelecionado==="number" && (
+          <button type="button" className="py-2 text-sm font-semibold text-primary" onClick={abrirModalEscalacao}>
+            Editar escalação do {setAtivo+1}º set
+          </button>
+        )}
         <BarraRegras
           setsParaVencerPartida={partida.setsParaVencerPartida ?? 3}
           pontosDoSetEmExibicao={pontosDoSetEmExibicao}
@@ -500,7 +526,7 @@ export default function PartidaLivePage() {
 
             {podeGerenciar && isAoVivo && setStarted && jogadorSelecionado && (
               <div className="lg:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end justify-center">
-                <div className="bg-card w-full rounded-t-3xl max-h-[80vh] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-bottom-8 duration-200">
+                <div className="bg-card w-full rounded-t-3xl max-h-[80dvh] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-bottom-8 duration-200">
                   <PainelAcaoJogador
                     jogador={jogadorSelecionado.jogador}
                     lado={jogadorSelecionado.lado}

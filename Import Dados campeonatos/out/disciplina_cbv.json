@@ -1,0 +1,1276 @@
+[
+  {
+    "partidaCbvId": 2584863,
+    "partidaExternalId": "17276037",
+    "indiceSet": 3,
+    "indiceEvento": 2,
+    "categoria": "delay",
+    "scout": {
+      "team": "away",
+      "time": "2026-10-24T23:21:01.598Z"
+    },
+    "sumula": {
+      "alvo": "D",
+      "lado": "away",
+      "indiceSet": 3,
+      "grau": "warning",
+      "antes": [
+        0,
+        0
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584863,
+    "partidaExternalId": "17276037",
+    "indiceSet": 3,
+    "indiceEvento": 3,
+    "categoria": "delay",
+    "scout": {
+      "team": "home",
+      "time": "2026-10-24T23:21:09.936Z"
+    },
+    "sumula": {
+      "alvo": "D",
+      "lado": "home",
+      "indiceSet": 3,
+      "grau": "warning",
+      "antes": [
+        0,
+        0
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584863,
+    "partidaExternalId": "17276037",
+    "indiceSet": 3,
+    "indiceEvento": 37,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-10-24T23:38:52.215Z",
+      "team": "away",
+      "type": "warning",
+      "player": 14
+    },
+    "sumula": {
+      "alvo": "14",
+      "lado": "away",
+      "indiceSet": 3,
+      "grau": "warning",
+      "antes": [
+        15,
+        11
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584864,
+    "partidaExternalId": "17276039",
+    "indiceSet": 3,
+    "indiceEvento": 53,
+    "categoria": "improperRequest",
+    "scout": {
+      "team": "away",
+      "time": "2026-10-29T02:10:20.534Z"
+    },
+    "sumula": {
+      "lado": "away",
+      "grau": "improperRequest"
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584867,
+    "partidaExternalId": "17276053",
+    "indiceSet": 3,
+    "indiceEvento": 16,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-10-27T00:04:21.776Z",
+      "team": "home",
+      "type": "warning",
+      "player": 12
+    },
+    "sumula": {
+      "alvo": "12",
+      "lado": "home",
+      "indiceSet": 3,
+      "grau": "warning",
+      "antes": [
+        4,
+        7
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584868,
+    "partidaExternalId": "17276052",
+    "indiceSet": 1,
+    "indiceEvento": 27,
+    "categoria": "delay",
+    "scout": {
+      "team": "home",
+      "time": "2026-10-27T00:43:20.624Z"
+    },
+    "sumula": {
+      "alvo": "D",
+      "lado": "home",
+      "indiceSet": 1,
+      "grau": "warning",
+      "antes": [
+        9,
+        6
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584871,
+    "partidaExternalId": "17276043",
+    "indiceSet": 2,
+    "indiceEvento": 25,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-03T01:28:48.811Z",
+      "team": "home",
+      "type": "warning",
+      "staff": {
+        "type": "coach",
+        "person": {
+          "firstName": " ",
+          "lastName": "TALMO  OLIVEIRA "
+        }
+      }
+    },
+    "sumula": {
+      "alvo": "C1",
+      "lado": "home",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        7,
+        11
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584871,
+    "partidaExternalId": "17276043",
+    "indiceSet": 2,
+    "indiceEvento": 26,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-03T01:29:34.664Z",
+      "team": "away",
+      "type": "warning",
+      "player": 9
+    },
+    "sumula": {
+      "alvo": "9",
+      "lado": "away",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        7,
+        11
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584872,
+    "partidaExternalId": "17276056",
+    "indiceSet": 2,
+    "indiceEvento": 15,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-03T22:58:05.881Z",
+      "team": "home",
+      "type": "warning",
+      "player": 18
+    },
+    "sumula": {
+      "alvo": "18",
+      "lado": "home",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        3,
+        6
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584877,
+    "partidaExternalId": "17276059",
+    "indiceSet": 3,
+    "indiceEvento": 7,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-10T23:08:53.981Z",
+      "team": "home",
+      "type": "warning",
+      "player": 18
+    },
+    "sumula": {
+      "alvo": "18",
+      "lado": "home",
+      "indiceSet": 3,
+      "grau": "warning",
+      "antes": [
+        1,
+        2
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584877,
+    "partidaExternalId": "17276059",
+    "indiceSet": 3,
+    "indiceEvento": 59,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-10T23:28:24.067Z",
+      "team": "away",
+      "type": "warning",
+      "staff": {
+        "type": "coach",
+        "person": {
+          "firstName": " ",
+          "lastName": "WALNER SANTOS "
+        }
+      }
+    },
+    "sumula": {
+      "alvo": "C1",
+      "lado": "away",
+      "indiceSet": 3,
+      "grau": "warning",
+      "antes": [
+        18,
+        13
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584878,
+    "partidaExternalId": "17276058",
+    "indiceSet": 2,
+    "indiceEvento": 49,
+    "categoria": "delay",
+    "scout": {
+      "team": "away",
+      "time": "2026-11-11T01:45:56.130Z"
+    },
+    "sumula": {
+      "alvo": "D",
+      "lado": "away",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        16,
+        18
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584878,
+    "partidaExternalId": "17276058",
+    "indiceSet": 2,
+    "indiceEvento": 54,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-11T01:50:26.139Z",
+      "team": "home",
+      "type": "warning",
+      "player": 9
+    },
+    "sumula": {
+      "alvo": "9",
+      "lado": "home",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        16,
+        20
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584882,
+    "partidaExternalId": "17276062",
+    "indiceSet": 2,
+    "indiceEvento": 61,
+    "categoria": "delay",
+    "scout": {
+      "team": "home",
+      "time": "2026-11-14T23:21:41.975Z"
+    },
+    "sumula": {
+      "alvo": "D",
+      "lado": "home",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        20,
+        21
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584882,
+    "partidaExternalId": "17276062",
+    "indiceSet": 2,
+    "indiceEvento": 80,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-14T23:32:35.337Z",
+      "team": "away",
+      "type": "warning",
+      "player": 1
+    },
+    "sumula": {
+      "alvo": "1",
+      "lado": "away",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        26,
+        25
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584882,
+    "partidaExternalId": "17276062",
+    "indiceSet": 3,
+    "indiceEvento": 2,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-14T23:49:45.523Z",
+      "team": "away",
+      "type": "penalty",
+      "staff": {
+        "type": "coach",
+        "person": {
+          "firstName": " ",
+          "lastName": "MARCOS PACHECO"
+        }
+      }
+    },
+    "sumula": {
+      "alvo": "C1",
+      "lado": "away",
+      "indiceSet": 3,
+      "grau": "penalty",
+      "antes": [
+        0,
+        0
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": 162
+  },
+  {
+    "partidaCbvId": 2584883,
+    "partidaExternalId": "17276055",
+    "indiceSet": 3,
+    "indiceEvento": 27,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-15T16:05:10.091Z",
+      "team": "away",
+      "type": "warning",
+      "player": 11
+    },
+    "sumula": {
+      "alvo": "11",
+      "lado": "away",
+      "indiceSet": 3,
+      "grau": "warning",
+      "antes": [
+        10,
+        9
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584885,
+    "partidaExternalId": "17276044",
+    "indiceSet": 2,
+    "indiceEvento": 29,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-16T22:53:39.432Z",
+      "team": "home",
+      "type": "warning",
+      "player": 5
+    },
+    "sumula": {
+      "alvo": "5",
+      "lado": "home",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        10,
+        11
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584885,
+    "partidaExternalId": "17276044",
+    "indiceSet": 2,
+    "indiceEvento": 38,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-16T22:59:11.057Z",
+      "team": "home",
+      "type": "penalty",
+      "staff": {
+        "type": "coach",
+        "person": {
+          "firstName": " ",
+          "lastName": "TALMO OLIVEIRA"
+        }
+      }
+    },
+    "sumula": {
+      "alvo": "C1",
+      "lado": "home",
+      "indiceSet": 2,
+      "grau": "penalty",
+      "antes": [
+        15,
+        13
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": 123
+  },
+  {
+    "partidaCbvId": 2584886,
+    "partidaExternalId": "17276054",
+    "indiceSet": 1,
+    "indiceEvento": 29,
+    "categoria": "delay",
+    "scout": {
+      "team": "away",
+      "time": "2026-11-17T00:40:52.753Z"
+    },
+    "sumula": {
+      "alvo": "D",
+      "lado": "away",
+      "indiceSet": 1,
+      "grau": "warning",
+      "antes": [
+        10,
+        7
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584886,
+    "partidaExternalId": "17276054",
+    "indiceSet": 2,
+    "indiceEvento": 2,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-17T01:10:00.590Z",
+      "team": "away",
+      "type": "warning",
+      "staff": {
+        "type": "therapist",
+        "person": {
+          "firstName": "PAULO  LEITE",
+          "lastName": " "
+        }
+      }
+    },
+    "sumula": {
+      "alvo": "T5",
+      "lado": "away",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        0,
+        0
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584890,
+    "partidaExternalId": "17276048",
+    "indiceSet": 3,
+    "indiceEvento": 26,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-21T21:01:26.126Z",
+      "team": "away",
+      "type": "warning",
+      "player": 19
+    },
+    "sumula": {
+      "alvo": "19",
+      "lado": "away",
+      "indiceSet": 3,
+      "grau": "warning",
+      "antes": [
+        10,
+        8
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584891,
+    "partidaExternalId": "17276041",
+    "indiceSet": 1,
+    "indiceEvento": 57,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-20T22:53:45.381Z",
+      "team": "home",
+      "type": "warning",
+      "staff": {
+        "type": "coach",
+        "person": {
+          "firstName": "MACHADO",
+          "lastName": "HITALO ANTONIO PRUDENCIO"
+        }
+      }
+    },
+    "sumula": {
+      "alvo": "C1",
+      "lado": "home",
+      "indiceSet": 1,
+      "grau": "warning",
+      "antes": [
+        16,
+        22
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584891,
+    "partidaExternalId": "17276041",
+    "indiceSet": 2,
+    "indiceEvento": 49,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-20T23:27:24.908Z",
+      "team": "away",
+      "type": "warning",
+      "player": 3
+    },
+    "sumula": {
+      "alvo": "3",
+      "lado": "away",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        18,
+        14
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584892,
+    "partidaExternalId": "17276066",
+    "indiceSet": 1,
+    "indiceEvento": 63,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-23T22:34:59.944Z",
+      "team": "home",
+      "type": "warning",
+      "staff": {
+        "type": "coach",
+        "person": {
+          "firstName": " ",
+          "lastName": "MARCOS PACHECO"
+        }
+      }
+    },
+    "sumula": null,
+    "temSumula": false,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584895,
+    "partidaExternalId": "17276069",
+    "indiceSet": 3,
+    "indiceEvento": 47,
+    "categoria": "improperRequest",
+    "scout": {
+      "team": "away",
+      "time": "2026-11-28T00:11:35.857Z"
+    },
+    "sumula": {
+      "lado": "away",
+      "grau": "improperRequest"
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584899,
+    "partidaExternalId": "17276076",
+    "indiceSet": 3,
+    "indiceEvento": 16,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-02T23:23:07.245Z",
+      "team": "away",
+      "type": "warning",
+      "player": 8
+    },
+    "sumula": {
+      "alvo": "8",
+      "lado": "away",
+      "indiceSet": 3,
+      "grau": "warning",
+      "antes": [
+        5,
+        5
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584901,
+    "partidaExternalId": "17276074",
+    "indiceSet": 1,
+    "indiceEvento": 17,
+    "categoria": "improperRequest",
+    "scout": {
+      "team": "home",
+      "time": "2026-12-02T00:31:56.798Z"
+    },
+    "sumula": {
+      "lado": "home",
+      "grau": "improperRequest"
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584903,
+    "partidaExternalId": "17276078",
+    "indiceSet": 2,
+    "indiceEvento": 64,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-04T01:41:48.995Z",
+      "team": "home",
+      "type": "warning",
+      "player": 3
+    },
+    "sumula": {
+      "alvo": "3",
+      "lado": "home",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        15,
+        20
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584904,
+    "partidaExternalId": "17276075",
+    "indiceSet": 2,
+    "indiceEvento": 49,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-02T23:01:41.167Z",
+      "team": "away",
+      "type": "warning",
+      "player": 2
+    },
+    "sumula": {
+      "alvo": "2",
+      "lado": "away",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        18,
+        17
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584907,
+    "partidaExternalId": "17276082",
+    "indiceSet": 3,
+    "indiceEvento": 45,
+    "categoria": "improperRequest",
+    "scout": {
+      "team": "home",
+      "time": "2026-12-08T02:16:52.630Z"
+    },
+    "sumula": {
+      "lado": "home",
+      "grau": "improperRequest"
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584908,
+    "partidaExternalId": "17276084",
+    "indiceSet": 0,
+    "indiceEvento": 83,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-08T22:01:56.321Z",
+      "team": "away",
+      "type": "warning",
+      "player": 9
+    },
+    "sumula": {
+      "alvo": "9",
+      "lado": "away",
+      "indiceSet": 0,
+      "grau": "warning",
+      "antes": [
+        19,
+        23
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584908,
+    "partidaExternalId": "17276084",
+    "indiceSet": 1,
+    "indiceEvento": 66,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-08T22:28:02.761Z",
+      "team": "home",
+      "type": "warning",
+      "player": 5
+    },
+    "sumula": {
+      "alvo": "5",
+      "lado": "home",
+      "indiceSet": 1,
+      "grau": "warning",
+      "antes": [
+        19,
+        17
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584912,
+    "partidaExternalId": "17276086",
+    "indiceSet": 3,
+    "indiceEvento": 11,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-11T23:33:55.401Z",
+      "team": "home",
+      "type": "warning",
+      "player": 18
+    },
+    "sumula": {
+      "alvo": "18",
+      "lado": "home",
+      "indiceSet": 3,
+      "grau": "warning",
+      "antes": [
+        2,
+        5
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584916,
+    "partidaExternalId": "17276090",
+    "indiceSet": 1,
+    "indiceEvento": 52,
+    "categoria": "delay",
+    "scout": {
+      "team": "away",
+      "time": "2026-12-12T22:35:30.310Z"
+    },
+    "sumula": {
+      "alvo": "D",
+      "lado": "away",
+      "indiceSet": 1,
+      "grau": "warning",
+      "antes": [
+        19,
+        19
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584916,
+    "partidaExternalId": "17276090",
+    "indiceSet": 2,
+    "indiceEvento": 69,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-12T23:21:26.387Z",
+      "team": "away",
+      "type": "warning",
+      "player": 18
+    },
+    "sumula": {
+      "alvo": "18",
+      "lado": "away",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        24,
+        22
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584916,
+    "partidaExternalId": "17276090",
+    "indiceSet": 2,
+    "indiceEvento": 70,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-12T23:22:36.444Z",
+      "team": "home",
+      "type": "warning",
+      "staff": {
+        "type": "therapist",
+        "person": {
+          "firstName": " ",
+          "lastName": "ALEXANDRE GIL "
+        }
+      }
+    },
+    "sumula": {
+      "alvo": "T5",
+      "lado": "home",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        24,
+        22
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584916,
+    "partidaExternalId": "17276090",
+    "indiceSet": 3,
+    "indiceEvento": 2,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-12T23:28:37.549Z",
+      "team": "away",
+      "type": "penalty",
+      "player": 44
+    },
+    "sumula": {
+      "alvo": "44",
+      "lado": "away",
+      "indiceSet": 3,
+      "grau": "penalty",
+      "antes": [
+        0,
+        0
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [
+      141,
+      145,
+      148,
+      153,
+      157,
+      169,
+      174,
+      182,
+      186
+    ],
+    "ordemPonto": 140
+  },
+  {
+    "partidaCbvId": 2584916,
+    "partidaExternalId": "17276090",
+    "indiceSet": 3,
+    "indiceEvento": 4,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-12T23:29:49.932Z",
+      "team": "home",
+      "type": "penalty",
+      "player": 16
+    },
+    "sumula": {
+      "alvo": "16",
+      "lado": "home",
+      "indiceSet": 3,
+      "grau": "penalty",
+      "antes": [
+        2,
+        0
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [
+      150,
+      160,
+      163,
+      164,
+      167,
+      168,
+      169,
+      170,
+      179,
+      180,
+      181,
+      182,
+      183,
+      185
+    ],
+    "ordemPonto": 142
+  },
+  {
+    "partidaCbvId": 2584917,
+    "partidaExternalId": "17276092",
+    "indiceSet": 3,
+    "indiceEvento": 76,
+    "categoria": "improperRequest",
+    "scout": {
+      "team": "away",
+      "time": "2026-11-26T00:38:51.656Z"
+    },
+    "sumula": {
+      "lado": "away",
+      "grau": "improperRequest"
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584918,
+    "partidaExternalId": "17276095",
+    "indiceSet": 2,
+    "indiceEvento": 51,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-17T23:02:08.269Z",
+      "team": "away",
+      "type": "warning",
+      "player": 5
+    },
+    "sumula": {
+      "alvo": "5",
+      "lado": "away",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        13,
+        13
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584919,
+    "partidaExternalId": "17276093",
+    "indiceSet": 4,
+    "indiceEvento": 14,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-17T00:13:08.191Z",
+      "team": "away",
+      "type": "penalty",
+      "player": 18
+    },
+    "sumula": {
+      "alvo": "18",
+      "lado": "away",
+      "indiceSet": 4,
+      "grau": "penalty",
+      "antes": [
+        7,
+        2
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": 199
+  },
+  {
+    "partidaCbvId": 2584919,
+    "partidaExternalId": "17276093",
+    "indiceSet": 4,
+    "indiceEvento": 15,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-17T00:13:25.003Z",
+      "team": "home",
+      "type": "warning",
+      "staff": {
+        "type": "coach",
+        "person": {
+          "firstName": " ",
+          "lastName": "PEDRO UEHARA"
+        }
+      }
+    },
+    "sumula": {
+      "alvo": "C2",
+      "lado": "home",
+      "indiceSet": 4,
+      "grau": "warning",
+      "antes": [
+        8,
+        2
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584922,
+    "partidaExternalId": "17276096",
+    "indiceSet": 4,
+    "indiceEvento": 1,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-18T02:51:33.050Z",
+      "team": "away",
+      "type": "penalty",
+      "staff": {
+        "type": "coach",
+        "person": {
+          "firstName": "OLIVEIRA",
+          "lastName": "TALMO CURVO"
+        }
+      }
+    },
+    "sumula": {
+      "alvo": "C1",
+      "lado": "away",
+      "indiceSet": 4,
+      "grau": "penalty",
+      "antes": [
+        0,
+        0
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": 189
+  },
+  {
+    "partidaCbvId": 2584922,
+    "partidaExternalId": "17276096",
+    "indiceSet": 4,
+    "indiceEvento": 2,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-18T02:52:09.664Z",
+      "team": "home",
+      "type": "penalty",
+      "player": 17
+    },
+    "sumula": {
+      "alvo": "17",
+      "lado": "home",
+      "indiceSet": 4,
+      "grau": "penalty",
+      "antes": [
+        1,
+        0
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": 190
+  },
+  {
+    "partidaCbvId": 2584922,
+    "partidaExternalId": "17276096",
+    "indiceSet": 4,
+    "indiceEvento": 4,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-18T02:53:55.876Z",
+      "team": "away",
+      "type": "expel",
+      "player": 5
+    },
+    "sumula": {
+      "alvo": "5",
+      "lado": "away",
+      "indiceSet": 4,
+      "grau": "expel",
+      "antes": [
+        1,
+        1
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  },
+  {
+    "partidaCbvId": 2584922,
+    "partidaExternalId": "17276096",
+    "indiceSet": 4,
+    "indiceEvento": 37,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-12-18T03:15:27.004Z",
+      "team": "home",
+      "type": "penalty",
+      "player": 12
+    },
+    "sumula": {
+      "alvo": "12",
+      "lado": "home",
+      "indiceSet": 4,
+      "grau": "penalty",
+      "antes": [
+        10,
+        11
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [
+      211,
+      212,
+      214
+    ],
+    "ordemPonto": 210
+  },
+  {
+    "partidaCbvId": 2584925,
+    "partidaExternalId": "17276097",
+    "indiceSet": 2,
+    "indiceEvento": 30,
+    "categoria": "sanction",
+    "scout": {
+      "time": "2026-11-13T22:51:11.410Z",
+      "team": "home",
+      "type": "warning",
+      "player": 1
+    },
+    "sumula": {
+      "alvo": "1",
+      "lado": "home",
+      "indiceSet": 2,
+      "grau": "warning",
+      "antes": [
+        9,
+        12
+      ]
+    },
+    "temSumula": true,
+    "participacoesPosteriores": [],
+    "ordemPonto": null
+  }
+]

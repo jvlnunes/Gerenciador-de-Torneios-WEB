@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Superliga • Revisão de rallies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f5;color:#10293a;font:16px/1.45 "Segoe UI",sans-serif}main{max-width:1120px;margin:auto;padding:32px 22px}h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1.5px}h2{font-size:19px}small,.tag,label{font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase}.tag,a{color:#00695d}header,.line,.controls{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}header{margin-bottom:22px}select,button{font:inherit;border:1px solid #cbd6db;border-radius:9px;padding:10px 12px;background:white;color:inherit;cursor:pointer;max-width:100%}select{display:block;width:100%;margin-top:6px;font-size:15px;font-weight:600;text-transform:none;letter-spacing:normal}button:disabled{opacity:.46;cursor:default}.filters{display:grid;grid-template-columns:2.8fr 1fr 1.5fr;gap:12px;margin-bottom:16px}label{min-width:0}.grid{display:grid;grid-template-columns:1.34fr 1fr;gap:16px;align-items:start}.box{border-radius:18px;background:white;padding:22px;box-shadow:0 3px 14px #14344908}.score{background:#102e40;color:white;text-align:center;margin:-22px -22px 18px;border-radius:18px 18px 0 0;padding:20px}.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:18px 0}.team{font-weight:700;font-size:clamp(12px,1.6vw,16px);overflow-wrap:anywhere}.score strong{font-size:clamp(34px,5vw,56px);letter-spacing:-2px;white-space:nowrap}.score small{color:#a4d9d7}.won{color:#8af4c4}.score p{font-size:14px;color:#ddebf1}.time{font:700 33px/1.4 Consolas,monospace}input{width:100%;accent-color:#067b68;margin:14px 0}.controls{gap:6px}.controls select{width:auto;margin:0}#play{background:#00695d;color:white;font-weight:700;flex:1}#note,#warn,footer{font-size:14px;color:#466170;margin-top:14px}#warn:not(:empty){border-left:3px solid #d38a28;padding:8px 12px;background:#fff7e9;color:#754208}#author{font-size:14px;margin:8px 0 18px;overflow-wrap:anywhere}ol{list-style:none;padding:0;margin:12px 0;max-height:365px;overflow:auto}li{display:grid;grid-template-columns:35px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #e6edef}li b{border-radius:8px;color:#075946;background:#def5ec;padding:6px 0;text-align:center}li.away b{background:#e5edff;color:#204982}li span{font-weight:600}li small{display:block;font-size:10px;color:#536b78}code{font-weight:bold}footer{margin:18px 0}#summary{margin:16px 0;font-size:14px}a{font-weight:600}button:hover:enabled{border-color:#057367}@media(max-width:760px){main{padding:16px 12px}.filters{grid-template-columns:1fr 1.6fr}.filters label:first-child{grid-column:1/-1}.grid{grid-template-columns:1fr}.box{padding:16px}.score{margin:-16px -16px 16px}.controls button{padding:10px}.controls select{padding:10px 4px}.teams{gap:6px}.time{font-size:26px}}
+</style>
+<main>
+<header><div><div class="tag">Superliga masculina • 2026/27</div><h1>Revisão de rallies</h1></div><a id="source" target="_blank" rel="noopener">Ficha da CBV ↗</a></header>
+<div class="filters"><label>Partida<select id="match"></select></label><label>Set<select id="set"></select></label><label>Ponto no jogo<select id="point"></select></label></div>
+<div class="grid"><section class="box">
+<div class="score"><small id="meta"></small><div class="teams"><div id="home" class="team"></div><strong id="score"></strong><div id="away" class="team"></div></div><p id="before"></p></div>
+<div class="line"><div><small>Tempo reproduzido</small><div id="elapsed" class="time"></div></div><div><small>Intervalo registrado</small><div id="duration" class="time"></div></div></div>
+<input type="range" min="0" max="1000" id="bar" value="0" aria-label="Posição no intervalo">
+<div class="controls"><button id="prev" aria-label="Ponto anterior">←</button><button id="play">▶ Reproduzir</button><select id="speed" aria-label="Velocidade"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select><button id="next" aria-label="Próximo ponto">→</button></div>
+<p id="note"></p><p id="warn"></p>
+</section><section class="box"><div class="tag" id="category"></div><h2 id="winner"></h2><p id="author"></p><div class="line"><h2>Sequência registrada</h2><small id="count"></small></div><ol id="actions"></ol><p id="review"></p></section></div>
+<div id="summary" class="box"></div>
+<footer>Estudo local • 61 jogos · 235 sets · 10.651 pontos. O Play percorre o intervalo entre as marcas de início e fim do scout. As ações aparecem em ordem, sem horário individual. Não há vídeo nem simulação da trajetória da bola. Duração em minutos conforme a súmula quando disponível. Sem súmula, usamos o scout.</footer>
+</main>
+<script>
+const jogos=/*DADOS*/[];
+const $=id=>document.getElementById(id), put=(id,x)=>$(id).textContent=x;
+const tipos={SAQUE:'Ace',ATAQUE:'Ataque',BLOQUEIO:'Bloqueio',ERRO_ADVERSARIO:'Erro adversário',CARTAO_ADVERSARIO:'Penalidade'};
+const nomes={S:'Saque',R:'Recepção',E:'Levantamento',A:'Ataque',B:'Bloqueio',D:'Defesa',F:'Bola livre / registro F'};
+const tempo=t=>(t/1000).toFixed(3).replace('.',',')+' s';
+let j,b,p,t=0,rodando=false,marca,frame;
+function op(id,lista){$(id).replaceChildren(...lista.map((v,i)=>new Option(v,i)))}
+function pintar(){put('elapsed',p.t?tempo(t):'—');$('bar').value=p.t?1000*t/p.t:0;put('play',rodando?'Ⅱ Pausar':t&&t===p.t?'↻ Repetir':p.t?'▶ Reproduzir':'Sem tempo')}
+function parar(){cancelAnimationFrame(frame);rodando=false}
+function tick(){let agora=performance.now();t=Math.min(p.t,t+(agora-marca)*Number($('speed').value));marca=agora;if(t>=p.t)parar();else frame=requestAnimationFrame(tick);pintar()}
+function ponto(){
+ parar();t=0;p=b.p[+$('point').value];pintar();
+ put('meta','Set '+(j.sets.indexOf(b)+1)+' · Placar após o ponto '+p.o);
+ put('home',j.times[0]);put('away',j.times[1]);$('home').classList.toggle('won',!p.l);$('away').classList.toggle('won',!!p.l);
+ put('score',p.c+' × '+p.v);put('before','Antes da jogada   '+(p.c-1+p.l)+' × '+(p.v-p.l));
+ put('duration',p.t?tempo(p.t):'—');$('play').disabled=$('bar').disabled=!p.t;
+ $('prev').disabled=p.o===1;$('next').disabled=p===j.sets.at(-1).p.at(-1);
+ const penal=p.tipo==='CARTAO_ADVERSARIO';
+ put('note',penal?'Ponto por penalidade, sem rally cronometrado.':p.t?'O cronômetro reproduz o intervalo registrado. O placar mostra o resultado consolidado.':'A sequência do relógio divergiu do scout neste set. A duração ficou em aberto.');
+ put('warn',[p.t && (p.t>60000||p.t<1000)?'Intervalo atípico. Conferir as marcas de tempo.':'',b.min>90?'Duração de set atípica. Consultar a súmula.':'',p.validacao==='PDF_INCOMPATIVEL'?'Relatório estatístico de outro confronto.':['DIVERGENCIA','PARCIAL_DIVERGENTE'].includes(p.validacao)?'Parcial divergente no relatório estatístico.':''].filter(Boolean).join(' '));
+ put('category',tipos[p.tipo]);put('winner',j.times[p.l]);put('author',p.autor||(penal?'Cartão vermelho para o adversário':'Sem crédito individual para o vencedor'));
+ const lista=$('actions');lista.replaceChildren();
+ if(!penal)for(const [l,n,c] of p.a){
+ let li=document.createElement('li'),num=document.createElement('b'),txt=document.createElement('span'),equipe=document.createElement('small'),cod=document.createElement('code');
+ if(l)li.className='away';num.textContent=n||'—';txt.textContent=nomes[c[0]];equipe.textContent=j.times[l];txt.append(equipe);cod.textContent=c;li.append(num,txt,cod);lista.append(li)}
+ lista.scrollTop=0;put('count',penal?'Sem troca de bola':p.a.length+' ações');
+ put('review',p.rev.length?'Revisões associadas por placar · '+p.rev.join(' / '):'');
+}
+function set(i=0){b=j.sets[+$('set').value];op('point',b.p.map(x=>'Nº '+x.o+' · '+x.c+' × '+x.v+(x.t?' · ▶':'')));$('point').selectedIndex=i<0?b.p.length-1:i;
+ put('summary','Partida · '+(j.min===null?'data divergente':j.min+' min')+'   •   Set · '+b.min+' min ('+j.fonte+')   •   '+b.p.filter(x=>x.t).length+' de '+b.p.length+' pontos com tempo   •   Substituições no set (casa / visitante) · '+b.sub.join(' / '));ponto()}
+function partida(){j=jogos[+$('match').value];$('source').href='https://cbv.com.br/jogo/'+j.id;op('set',j.sets.map((x,i)=>(i+1)+'º · '+x.p.at(-1).c+' × '+x.p.at(-1).v));set()}
+function andar(v){const i=$('point').selectedIndex+v;if(i<0||i>=b.p.length){$('set').selectedIndex+=v;set(v<0?-1:0)}else{$('point').selectedIndex=i;ponto()}}
+$('prev').onclick=()=>andar(-1);$('next').onclick=()=>andar(1);
+$('play').onclick=()=>{if(rodando){parar();pintar();return}if(t>=p.t)t=0;rodando=true;marca=performance.now();tick()};
+$('bar').oninput=()=>{parar();t=p.t*$('bar').value/1000;pintar()};
+$('point').onchange=ponto;$('set').onchange=()=>set();$('match').onchange=partida;
+op('match',jogos.map(x=>x.n+' · '+x.times.join(' × ')));if(jogos.length)partida();
+</script></html>

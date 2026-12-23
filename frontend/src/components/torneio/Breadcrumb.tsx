@@ -27,7 +27,7 @@ export function TorneioBreadcrumb({
   const base = `/torneios/${torneioId}`;
   const segmentos = pathname.slice(base.length).split("/").filter(Boolean);
   const itens: { label: string; to?: string }[] = [
-    { label: "Torneios", to: "/torneios" },
+    { label: "Torneios", to: torneioId.startsWith("web-") || torneioId.startsWith("cb260027-") || sessionStorage.getItem("origemPublica") === torneioId ? "/torneios/publicos" : "/torneios" },
     { label: nomeTorneio ?? "Torneio", to: base },
   ];
 

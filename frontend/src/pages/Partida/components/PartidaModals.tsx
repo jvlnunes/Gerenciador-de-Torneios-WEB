@@ -181,6 +181,7 @@ export function PartidaModals({ config, cartao, alerta, acao, escalacao, substit
           }
           placarCasa={substituicao.partida.setAtualCasa}
           placarVisitante={substituicao.partida.setAtualVisitante}
+          limitePorSet={substituicao.partida.substituicoesPorSet}
           substituicoesNesteSet={substituicao.obterSubstituicoesDoSet(substituicao.timeSubId, substituicao.indiceSet)}
           aoConfirmar={substituicao.aoConfirmar}
           aoFechar={substituicao.aoFechar}

@@ -8,6 +8,14 @@ html {
   background: var(--background);
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  height: 100%;
+  overflow: hidden;
+}
+
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
 }
 
 .partida-viewport {
@@ -328,4 +336,16 @@ html {
   50% {
     opacity: 0.4;
   }
+}
+
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+main,
+.partida-viewport,
+[class*="overflow-y-auto"],
+[class*="overflow-auto"] {
+  overscroll-behavior: contain;
 }

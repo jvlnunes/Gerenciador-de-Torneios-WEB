@@ -1,3 +1,5 @@
+import { useAuth } from "@/hooks/use-auth";
+import { corDoTexto } from "@/services/contraste";
 import type { Torneio, Time } from "@/services/api/interfaces";
 import { useEffect, useState, useCallback } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom";
@@ -64,7 +66,7 @@ function TimeCard({
           ) : (
             <span
               className="text-2xl font-black leading-none"
-              style={{ color: corSec }}
+              style={{ color: corDoTexto(cor,corSec) }}
             >
               {team.nome?.[0]?.toUpperCase() ?? "?"}
             </span>
@@ -121,7 +123,9 @@ function TimeCard({
 
 /* ─── Página principal ───────────────────────────────────── */
 export default function TorneioTimes() {
-  const { torneio, torneioId, canManage } = useOutletContext<TorneioCtx>();
+  const { torneio, torneioId } = useOutletContext<TorneioCtx>();
+  const {user}=useAuth();
+  const canManage=api.torneios.podeEditarElenco(torneio,user);
   const navigate = useNavigate();
 
   const [teams, setTeams] = useState<Time[]>([]);

@@ -1,0 +1,2 @@
+ALTER TYPE "FormatoTorneio" ADD VALUE 'SUICO';
+ALTER TABLE "FaseTorneio" ADD COLUMN "rodadasSuicas" JSONB NOT NULL DEFAULT '[]';

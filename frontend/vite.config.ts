@@ -27,7 +27,7 @@ export default defineConfig({
   ],
   server: {
     host: true,
-    fs: { allow: [__dirname, path.resolve(__dirname, "../packages/domain")] },
+    fs: { allow: [__dirname, path.resolve(__dirname, "../packages/domain"), path.resolve(__dirname, "../backend/src/fases-torneio/suico.ts")] },
   },
   resolve: {
     alias: {

@@ -1,8 +1,11 @@
+import { corDoTexto } from "@/services/contraste"
 import { toast } from "sonner"
 import type { Time, Jogador, Torneio } from "@/services/api/interfaces"
 import { useEffect, useState, useCallback, useRef } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import api from "@/services/api"
+import { local } from "@/services/api/cliente"
+import { alteracoesIdentidade } from "./identidade"
 import { SiteHeader } from "@/components/site-header"
 import { useAuth } from "@/hooks/use-auth"
 import { Button } from "@/components/ui/button"
@@ -124,7 +127,7 @@ function QuadraFormacao({
                       "grid h-7 w-7 place-items-center rounded-full border-2 border-white text-xs font-black text-white shadow-md",
                       indice === 1 && "ring-2 ring-yellow-300 ring-offset-1 ring-offset-transparent",
                     )}
-                    style={{ background: cor }}
+                    style={{ background: cor, color:corDoTexto(cor) }}
                   >
                     {jogador.numeroCamisa ?? "?"}
                   </div>
@@ -467,16 +470,11 @@ function TabIdentidade({
     if (!nome.trim()) { setError("Nome é obrigatório"); return }
     setSaving(true); setError(null)
     try {
-      const updated = await api.times.atualizar(time.id, {
-        nome: nome.trim(),
-        logoUrl: logoUrl || null,
-        bannerUrl: bannerUrl || null,
-        corPrimaria: corPrimaria || undefined, corSecundaria: corSecundaria || undefined,
-        email: email || undefined, telefone: telefone || undefined,
-        instagram: instagram || undefined, whatsapp: whatsapp || undefined,
-        facebook: facebook || undefined, site: site || undefined,
+      const dados = alteracoesIdentidade(time, {
+        nome, logoUrl, bannerUrl, corPrimaria, corSecundaria,
+        email, telefone, instagram, whatsapp, facebook, site,
       })
-      onSaved(updated)
+      if (Object.keys(dados).length) onSaved(await api.times.atualizar(time.id, dados))
       setSuccess(true)
       setTimeout(() => setSuccess(false), 2500)
     } catch (e) {
@@ -643,7 +641,11 @@ export default function TorneioTimeDetalhe() {
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<Tab>("elenco")
 
-  const canManage = torneio ? api.torneios.podeGerenciarTorneio(torneio, user) : false
+  const canManage = torneio ? api.torneios.podeEditarElenco(torneio, user) : false
+  const podeEditarIdentidade = canManage || (
+    !local && torneio?.fonte === "superliga-masculina-2026-27" &&
+    (user?.perfil === "ADMIN" || (user?.perfil === "GERENTE" && api.torneios.souOrganizador(torneio, user.id)))
+  )
   const voltarParaTimes = () => {
     const idTorneio = time?.torneioId ?? torneioId;
     navigate(idTorneio ? `/torneios/${idTorneio}/times` : "/torneios", { replace: true });
@@ -663,7 +665,7 @@ export default function TorneioTimeDetalhe() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="flex h-dvh flex-col bg-background">
         <SiteHeader />
         <div className="flex flex-1 items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -683,9 +685,10 @@ export default function TorneioTimeDetalhe() {
   ]
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
       <SiteHeader nomeTorneio={torneio?.nome} nomeTime={time.nome} />
 
+      <main className="min-h-0 flex-1 overflow-y-auto">
       <div
         className="relative overflow-hidden"
         style={{ background: `linear-gradient(160deg, ${cor} 0%, ${cor}cc 60%, ${cor}55 100%)` }}
@@ -711,7 +714,7 @@ export default function TorneioTimeDetalhe() {
         <div className="relative z-10 flex flex-col items-center gap-3 px-4 pb-6 pt-14 text-center">
           <div
             className="grid h-24 w-24 place-items-center overflow-hidden rounded-2xl border-4 shadow-xl"
-            style={{ background: cor, borderColor: "var(--background)", color: corSec }}
+            style={{ background: cor, borderColor: "var(--background)", color: corDoTexto(cor,corSec) }}
           >
             {time.logoUrl ? (
               <img src={time.logoUrl} alt={`Brasão ${time.nome}`} className="h-full w-full object-cover" />
@@ -719,12 +722,12 @@ export default function TorneioTimeDetalhe() {
               <span className="text-4xl font-black">{time.nome?.[0]?.toUpperCase() ?? "?"}</span>
             )}
           </div>
-          <h1 className="font-display text-2xl font-black text-white drop-shadow-md">{time.nome}</h1>
+          <h1 className="rounded-lg px-3 py-1 font-display text-2xl font-black" style={{color:corDoTexto(cor),backgroundColor:cor}}>{time.nome}</h1>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-border bg-background/95 backdrop-blur sticky top-16 z-30">
+      <div className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="max-w-5xl mx-auto px-4 flex gap-1">
           {tabs.map((tab) => {
             const Icon = tab.icon
@@ -753,10 +756,11 @@ export default function TorneioTimeDetalhe() {
       </div>
 
       {/* Conteúdo */}
-      <div className="max-w-5xl mx-auto w-full px-4 py-8 flex-1">
+      <div className="mx-auto w-full max-w-5xl px-4 py-8">
         {activeTab === "elenco" && <TabElencoFormacao time={time} canManage={canManage} />}
-        {activeTab === "identidade" && <TabIdentidade time={time} canManage={canManage} onSaved={setTime} />}
+        {activeTab === "identidade" && <TabIdentidade key={time.id} time={time} canManage={podeEditarIdentidade} onSaved={setTime} />}
       </div>
+      </main>
     </div>
   )
 }

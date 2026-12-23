@@ -209,7 +209,10 @@ export default function TorneioClassificacao() {
     <div className="p-6 max-w-4xl">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="font-display text-3xl font-black text-foreground">Classificação</h1>
+        <h1 className="font-display text-3xl font-black text-foreground">{torneio.fonte === "superliga-masculina-2026-27" ? "Classificação provisória" : "Classificação"}</h1>
+        {torneio.fonte === "superliga-masculina-2026-27" && (
+          <p className="text-sm text-muted-foreground">Calendário parcial · Desempate por saldo de sets e de pontos.</p>
+        )}
         <p className="text-muted-foreground mt-1 text-sm">
           {torneio.nome} · {finalizadas.length} partida{finalizadas.length !== 1 ? "s" : ""} finalizada{finalizadas.length !== 1 ? "s" : ""}
         </p>

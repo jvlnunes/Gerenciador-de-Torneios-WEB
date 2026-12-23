@@ -5,6 +5,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { sortearSuico, RodadaSuica } from './suico';
 import { AuthenticatedUser } from '../auth/jwt-auth.guard';
 import { CriarFaseDto } from './dto/criar-fase.dto';
 import { AtualizarConfiguracaoRachaDto } from './dto/atualizar-configuracao-racha.dto';
@@ -75,6 +76,24 @@ export class FasesTorneioService {
     });
 
     return this.buscarFaseOuFalhar(fase.id);
+  }
+
+  async sortearSuico(torneioId:string, faseId:string, rodada:number, user:AuthenticatedUser) {
+    await this.verificarPermissaoTorneio(torneioId,user);
+    return this.prisma.$transaction(async tx=>{
+      await tx.$queryRaw`SELECT id FROM "FaseTorneio" WHERE id = ${faseId} FOR UPDATE`;
+      const fase=await tx.faseTorneio.findFirst({where:{id:faseId,torneioId,tipo:'SUICO'},include:{partidas:true}});
+      if(!fase) throw new NotFoundException('Fase suíça não encontrada');
+      const anteriores=fase.rodadasSuicas as RodadaSuica[];
+      if(rodada!==anteriores.length+1) throw new BadRequestException('Rodada já gerada. Atualize a página.');
+      const times=await tx.time.findMany({where:{torneioId},select:{id:true}});
+      let sorteio:ReturnType<typeof sortearSuico>;
+      try { sorteio=sortearSuico(times.map(t=>t.id),fase.partidas,anteriores); }
+      catch(e){throw new BadRequestException((e as Error).message)}
+      if(sorteio.jogos.length) await tx.partida.createMany({data:sorteio.jogos.map(j=>({...j,torneioId,faseId,rodada}))});
+      await tx.faseTorneio.update({where:{id:faseId},data:{rodadasSuicas:[...anteriores,{folgas:sorteio.folgas}]}});
+      return sorteio;
+    });
   }
 
   async listarFases(torneioId: string) {

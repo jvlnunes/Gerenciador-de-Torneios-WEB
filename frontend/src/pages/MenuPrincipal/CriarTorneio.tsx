@@ -12,11 +12,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/services/utils";
 
 import api from "@/services/api";
+import { CampoSede } from "@/components/CampoSede";
 import { local } from "@/services/api/cliente";
 
 /* ─── Tipos ──────────────────────────────────────────────── */
-type Status = "RASCUNHO" | "ABERTO" | "EM_ANDAMENTO" | "FINALIZADO";
-type PhaseFormat = "MATA_MATA" | "PONTOS" | "HIBRIDO";
+type Visibilidade = "PUBLICO" | "PRIVADO";
+type PhaseFormat = "MATA_MATA" | "PONTOS" | "SUICO";
 type TipoTorneio = "NORMAL" | "RACHA";
 type ModoFormacaoTimes = "MANUAL" | "POOL_SORTEIO";
 type CriterioSorteio = "ALEATORIO" | "NOTA";
@@ -44,7 +45,7 @@ interface BasicInfo {
   location: string;
   startDate: string;
   endDate: string;
-  status: Status;
+  visibilidade: Visibilidade;
 }
 
 interface RachaConfig {
@@ -72,10 +73,10 @@ const RACHA_PADRAO: RachaConfig = {
 };
 
 // Mapeia o formato usado na UI para o enum aceito pelo backend em /torneios/:id/fases
-const FORMATO_BACKEND: Record<PhaseFormat, "MATA_MATA" | "PONTOS_CORRIDOS"> = {
+const FORMATO_BACKEND: Record<PhaseFormat, "MATA_MATA" | "PONTOS_CORRIDOS" | "SUICO"> = {
   MATA_MATA: "MATA_MATA",
   PONTOS: "PONTOS_CORRIDOS",
-  HIBRIDO: "MATA_MATA", // sem equivalente direto no backend hoje
+  SUICO: "SUICO",
 };
 
 /* ─── Stepper ────────────────────────────────────────────── */
@@ -175,7 +176,7 @@ function StepTipoTorneio({
           <span className="text-3xl">🏆</span>
           <p className="font-display text-lg font-bold text-foreground mt-3">Torneio</p>
           <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-            Fases configuráveis: mata-mata, pontos corridos ou híbrido. Ideal para campeonatos com chaveamento.
+            Fases configuráveis: mata-mata, pontos corridos ou suíço. Ideal para campeonatos com chaveamento.
           </p>
           {value === "NORMAL" && (
             <span className="inline-flex items-center gap-1 text-xs font-bold text-primary mt-3">
@@ -270,17 +271,7 @@ function StepBasicInfo({
         />
       </div>
 
-      <div className="space-y-2">
-        <Label className="text-sm font-semibold flex items-center gap-1.5">
-          <MapPin className="h-3.5 w-3.5 text-primary" /> Local
-        </Label>
-        <Input
-          value={data.location}
-          onChange={(e) => setData({ location: e.target.value })}
-          placeholder="Ex: Ginásio Municipal"
-          className="h-11"
-        />
-      </div>
+      <CampoSede value={data.location} onChange={location => setData({location})} />
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
@@ -315,16 +306,14 @@ function StepBasicInfo({
       )}
 
       <div className="space-y-2">
-        <Label className="text-sm font-semibold">Status inicial</Label>
-        <select
-          value={data.status}
-          onChange={(e) => setData({ status: e.target.value as Status })}
-          className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-        >
-          <option value="RASCUNHO">🗒️ Rascunho</option>
-          <option value="ABERTO">✅ Inscrições abertas</option>
-          <option value="EM_ANDAMENTO">🏐 Em andamento</option>
+        <Label htmlFor="visibilidade" className="text-sm font-semibold">Visibilidade</Label>
+        <select id="visibilidade" value={data.visibilidade}
+          onChange={e => setData({visibilidade:e.target.value as Visibilidade})}
+          className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
+          <option value="PRIVADO">Privada</option>
+          <option value="PUBLICO">Pública</option>
         </select>
+        {data.visibilidade === "PUBLICO" && <p className="text-xs text-muted-foreground">O torneio aparecerá em Públicos e ao vivo{local ? " após a sincronização" : ""}.</p>}
       </div>
 
       <div className="flex justify-between pt-2">
@@ -343,7 +332,7 @@ function StepBasicInfo({
 const FORMAT_OPTIONS: { value: PhaseFormat; label: string; icon: string; desc: string }[] = [
   { value: "MATA_MATA", label: "Mata-Mata",       icon: "⚔️", desc: "Eliminação direta." },
   { value: "PONTOS",    label: "Pontos corridos", icon: "📊", desc: "Todos jogam entre si." },
-  { value: "HIBRIDO",   label: "Híbrido",         icon: "🔀", desc: "Grupos + eliminatórias." },
+  { value: "SUICO",   label: "Suíço",         icon: "🔀", desc: "Duas vitórias ou derrotas." },
 ];
 
 function RegrasFaseEditor({
@@ -422,7 +411,7 @@ function StepFases({
       {
         id: crypto.randomUUID(),
         name: `Fase ${phases.length + 1}`,
-        format: "HIBRIDO",
+        format: "MATA_MATA",
         regrasPersonalizadas: false,
         regras: { ...regrasPadrao },
       },
@@ -437,13 +426,14 @@ function StepFases({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 p-4">
-        <Info className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
-        <p className="text-sm text-blue-700">
-          Configure as fases em ordem. Cada uma pode ter um formato e regras de partida próprias —
-          se não personalizar, a fase herda as regras padrão do torneio.
-        </p>
-      </div>
+      <details className="text-sm text-muted-foreground">
+        <summary className="cursor-pointer font-medium text-primary"><Info className="inline h-4 w-4" /> Como funcionam os formatos?</summary>
+        <div className="mt-2 space-y-2">
+          <p><strong>Mata-mata.</strong> Quem vence avança e quem perde sai.</p>
+          <p><strong>Pontos corridos.</strong> Todos se enfrentam e a pontuação define a classificação.</p>
+          <p><strong>Suíço.</strong> Após o sorteio, equipes com a mesma campanha se enfrentam. Quem chega a duas vitórias avança. Duas derrotas eliminam. Na última rodada jogam as equipes com uma vitória e uma derrota.</p>
+        </div>
+      </details>
 
       <div className="space-y-4">
         {phases.length === 0 && (
@@ -475,7 +465,7 @@ function StepFases({
             </div>
 
             {/* Formato */}
-            <div className="p-4 grid grid-cols-3 gap-2">
+            <div className="p-4 grid sm:grid-cols-3 gap-2">
               {FORMAT_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
@@ -507,6 +497,7 @@ function StepFases({
                 </span>
                 <button
                   type="button"
+                  role="switch" aria-label="Regras personalizadas para esta fase" aria-checked={phase.regrasPersonalizadas}
                   onClick={() => update(phase.id, { regrasPersonalizadas: !phase.regrasPersonalizadas })}
                   className={cn(
                     "relative h-5 w-9 rounded-full transition-colors shrink-0",
@@ -514,8 +505,8 @@ function StepFases({
                   )}
                 >
                   <span className={cn(
-                    "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform",
-                    phase.regrasPersonalizadas ? "translate-x-4" : "translate-x-0.5"
+                    "absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform",
+                    phase.regrasPersonalizadas ? "translate-x-4" : "translate-x-0"
                   )} />
                 </button>
               </label>
@@ -687,12 +678,7 @@ function StepConfigRacha({
 
 /* ─── Step 3 (Normal): Revisão ───────────────────────────── */
 const FORMAT_LABELS: Record<string, string> = {
-  MATA_MATA: "⚔️ Mata-Mata", PONTOS: "📊 Pontos corridos", HIBRIDO: "🔀 Híbrido",
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  RASCUNHO: "Rascunho", ABERTO: "Inscrições abertas",
-  EM_ANDAMENTO: "Em andamento", FINALIZADO: "Finalizado",
+  MATA_MATA: "⚔️ Mata-Mata", PONTOS: "📊 Pontos corridos", SUICO: "🔀 Suíço",
 };
 
 function ResumoInfoBasica({ basicInfo }: { basicInfo: BasicInfo }) {
@@ -704,7 +690,7 @@ function ResumoInfoBasica({ basicInfo }: { basicInfo: BasicInfo }) {
       <div className="p-5 space-y-2">
         {[
           { label: "Nome", value: basicInfo.name },
-          { label: "Status", value: STATUS_LABELS[basicInfo.status] },
+          { label: "Visibilidade", value: basicInfo.visibilidade === "PUBLICO" ? "Pública" : "Privada" },
           { label: "Descrição", value: basicInfo.description },
           { label: "Local", value: basicInfo.location },
           {
@@ -884,14 +870,14 @@ export default function CriarTorneioPage() {
 
   const [basicInfo, setBasicInfo] = useState<BasicInfo>({
     name: "", description: "", location: "",
-    startDate: "", endDate: "", status: "RASCUNHO",
+    startDate: "", endDate: "", visibilidade: "PRIVADO",
   });
 
   const [phases, setPhases] = useState<Phase[]>([
     {
       id: crypto.randomUUID(),
       name: "Fase de grupos",
-      format: "HIBRIDO",
+      format: "MATA_MATA",
       regrasPersonalizadas: false,
       regras: { ...REGRAS_PADRAO_FASE },
     },
@@ -965,10 +951,10 @@ export default function CriarTorneioPage() {
       const torneio = await api.torneios.criarTorneio({
         nome: basicInfo.name,
         descricao: basicInfo.description,
-        local: basicInfo.location,
+        local: basicInfo.location.trim() || undefined,
         dataInicio: basicInfo.startDate || undefined,
         dataFim: basicInfo.endDate || undefined,
-        status: basicInfo.status as any,
+        visibilidade: basicInfo.visibilidade,
         tipo: tipoTorneio,
       } as any);
 
@@ -996,7 +982,8 @@ export default function CriarTorneioPage() {
               await api.torneios.atualizarRegras(torneio.id, phase.regras);
             }
           } catch (e) {
-            console.error(`Falha ao criar fase "${phase.name}":`, e);
+            setError("Torneio criado, mas não foi possível salvar a fase " + phase.name + ". " + (e as Error).message);
+            setSubmitting(false); return;
           }
         }
       }
@@ -1009,8 +996,9 @@ export default function CriarTorneioPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
       <SiteHeader />
+      <main className="min-h-0 flex-1 overflow-y-auto">
       <div className="container mx-auto max-w-2xl px-4 py-10">
         <Link
           to="/torneios"
@@ -1106,6 +1094,7 @@ export default function CriarTorneioPage() {
           )}
         </div>
       </div>
+      </main>
     </div>
   );
 }

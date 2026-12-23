@@ -1,0 +1,379 @@
+{
+  "montes-claros-volei": {
+    "url": "https://cbv.com.br/volei-de-quadra/superliga-a-masculina/clubes/2253705/montes-claros-volei",
+    "posicoes": {
+      "Central": [
+        "109300",
+        "115892",
+        "144966",
+        "92244"
+      ],
+      "Líbero": [
+        "112115",
+        "151992"
+      ],
+      "Levantador": [
+        "121247",
+        "84052"
+      ],
+      "Ponteiro": [
+        "142872",
+        "143890",
+        "165345",
+        "173703",
+        "216328"
+      ],
+      "Oposto": [
+        "153852",
+        "205049"
+      ]
+    }
+  },
+  "norde-volei": {
+    "url": "https://cbv.com.br/volei-de-quadra/superliga-a-masculina/clubes/2253025/norde-volei",
+    "posicoes": {
+      "Ponteiro": [
+        "101470",
+        "145549",
+        "155380",
+        "165242",
+        "193696"
+      ],
+      "Oposto": [
+        "111079",
+        "149287",
+        "163597"
+      ],
+      "Levantador": [
+        "114837",
+        "143689",
+        "152418",
+        "167081"
+      ],
+      "Central": [
+        "119391",
+        "146638",
+        "158160"
+      ],
+      "Líbero": [
+        "119463",
+        "146997"
+      ]
+    }
+  },
+  "suzano-volei": {
+    "url": "https://cbv.com.br/volei-de-quadra/superliga-a-masculina/clubes/2253020/suzano-volei",
+    "posicoes": {
+      "Ponteiro": [
+        "112099",
+        "151216",
+        "155656",
+        "83069",
+        "94825"
+      ],
+      "Central": [
+        "118901",
+        "144707",
+        "146662",
+        "174095",
+        "74826"
+      ],
+      "Levantador": [
+        "143192",
+        "157981",
+        "171744"
+      ],
+      "Líbero": [
+        "147318",
+        "86792"
+      ],
+      "Oposto": [
+        "147533",
+        "152011"
+      ]
+    }
+  },
+  "sesi-bauru": {
+    "url": "https://cbv.com.br/volei-de-quadra/superliga-a-masculina/clubes/2253022/sesi-bauru",
+    "posicoes": {
+      "Ponteiro": [
+        "101726",
+        "106184",
+        "146729",
+        "150376",
+        "170515"
+      ],
+      "Líbero": [
+        "102405",
+        "157635"
+      ],
+      "Oposto": [
+        "104704",
+        "141596"
+      ],
+      "Central": [
+        "117627",
+        "158452",
+        "180692",
+        "92875"
+      ],
+      "Levantador": [
+        "148340",
+        "87565"
+      ]
+    }
+  },
+  "volei-renata": {
+    "url": "https://cbv.com.br/volei-de-quadra/superliga-a-masculina/clubes/2253014/volei-renata",
+    "posicoes": {
+      "Ponteiro": [
+        "106177",
+        "142809",
+        "166237",
+        "167924"
+      ],
+      "Levantador": [
+        "109824",
+        "170821",
+        "179882",
+        "69272"
+      ],
+      "Central": [
+        "118145",
+        "164821",
+        "170469",
+        "81783"
+      ],
+      "Líbero": [
+        "144881",
+        "167648"
+      ],
+      "Oposto": [
+        "157180",
+        "184486"
+      ]
+    }
+  },
+  "goias-ec": {
+    "url": "https://cbv.com.br/volei-de-quadra/superliga-a-masculina/clubes/2253024/saneago-goias-volei",
+    "posicoes": {
+      "Oposto": [
+        "100433",
+        "142662"
+      ],
+      "Ponteiro": [
+        "101496",
+        "103984",
+        "141587",
+        "183668"
+      ],
+      "Central": [
+        "107810",
+        "115508",
+        "142808",
+        "162467",
+        "177693"
+      ],
+      "Líbero": [
+        "115168",
+        "185277"
+      ],
+      "Levantador": [
+        "158163",
+        "166581",
+        "217063"
+      ]
+    }
+  },
+  "sada-cruzeiro-volei": {
+    "url": "https://cbv.com.br/volei-de-quadra/superliga-a-masculina/clubes/2253015/sada-cruzeiro-volei",
+    "posicoes": {
+      "Ponteiro": [
+        "102389",
+        "115076",
+        "172856",
+        "184234",
+        "204429"
+      ],
+      "Líbero": [
+        "108680",
+        "178177"
+      ],
+      "Levantador": [
+        "112860",
+        "99295"
+      ],
+      "Oposto": [
+        "143886",
+        "91245"
+      ],
+      "Central": [
+        "178662",
+        "184977",
+        "85096",
+        "96340"
+      ]
+    }
+  },
+  "praia-clube": {
+    "url": "https://cbv.com.br/volei-de-quadra/superliga-a-masculina/clubes/2253016/praia-clube-uberlandia-volei",
+    "posicoes": {
+      "Ponteiro": [
+        "100133",
+        "117086",
+        "142778",
+        "167306",
+        "168015"
+      ],
+      "Central": [
+        "101661",
+        "118915",
+        "179049",
+        "96642"
+      ],
+      "Líbero": [
+        "105754"
+      ],
+      "Levantador": [
+        "116967",
+        "119317"
+      ],
+      "Oposto": [
+        "167191",
+        "97202"
+      ]
+    }
+  },
+  "vedacit-volei-guarulhos": {
+    "url": "https://cbv.com.br/volei-de-quadra/superliga-a-masculina/clubes/2253021/sil-volei-guarulhos",
+    "posicoes": {
+      "Central": [
+        "141024",
+        "166849",
+        "167730",
+        "186441"
+      ],
+      "Líbero": [
+        "141285",
+        "146996"
+      ],
+      "Ponteiro": [
+        "147894",
+        "152850",
+        "159639",
+        "167632",
+        "173741"
+      ],
+      "Oposto": [
+        "149395",
+        "160883"
+      ],
+      "Levantador": [
+        "150328",
+        "163235",
+        "55907"
+      ]
+    }
+  },
+  "itambe-minas-tenis-clube": {
+    "url": "https://cbv.com.br/volei-de-quadra/superliga-a-masculina/clubes/2253017/itambe-minas",
+    "posicoes": {
+      "Levantador": [
+        "100451",
+        "115547",
+        "169206",
+        "169442"
+      ],
+      "Central": [
+        "106511",
+        "148243",
+        "151686",
+        "161877",
+        "173404",
+        "178038"
+      ],
+      "Líbero": [
+        "108333",
+        "115631",
+        "167988",
+        "178182"
+      ],
+      "Ponteiro": [
+        "109003",
+        "116597",
+        "167809",
+        "185289",
+        "96593"
+      ],
+      "Oposto": [
+        "159899",
+        "177178",
+        "216616"
+      ]
+    }
+  },
+  "azulim-sicoob-aracoop-monte-carmelo": {
+    "url": "https://cbv.com.br/volei-de-quadra/superliga-a-masculina/clubes/2253018/azulim-sicoob-aracoop-monte-carmelo",
+    "posicoes": {
+      "Levantador": [
+        "104431",
+        "153506"
+      ],
+      "Ponteiro": [
+        "109334",
+        "118837",
+        "151219",
+        "151722",
+        "162249",
+        "12874343986"
+      ],
+      "Central": [
+        "118603",
+        "156534",
+        "160103",
+        "205623"
+      ],
+      "Líbero": [
+        "141040",
+        "144522"
+      ],
+      "Oposto": [
+        "143021",
+        "183149",
+        "191615",
+        "204503"
+      ]
+    }
+  },
+  "viapol-volei-sao-jose": {
+    "url": "https://cbv.com.br/volei-de-quadra/superliga-a-masculina/clubes/2253023/viapol-volei-sao-jose",
+    "posicoes": {
+      "Ponteiro": [
+        "101683",
+        "115410",
+        "146142",
+        "163230",
+        "91884"
+      ],
+      "Líbero": [
+        "105761",
+        "165049"
+      ],
+      "Oposto": [
+        "115737",
+        "210582"
+      ],
+      "Central": [
+        "116568",
+        "119530",
+        "160078",
+        "166033"
+      ],
+      "Levantador": [
+        "146998",
+        "147972",
+        "210594"
+      ]
+    }
+  }
+}

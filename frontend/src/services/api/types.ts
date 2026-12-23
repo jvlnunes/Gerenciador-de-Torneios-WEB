@@ -47,11 +47,13 @@ export type VisibilidadeTorneio =
 
 export type FormatoTorneio =
     | "RACHA"
+    | "SUICO"
     | "MATA_MATA"
     | "PONTOS_CORRIDOS";
 
 export type FormatoFase =
     | "RACHA"
+    | "SUICO"
     | "MATA_MATA"
     | "PONTOS_CORRIDOS"; 
 

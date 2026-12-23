@@ -18,7 +18,7 @@ export function ModalConfiguracao({
     <ModalShell
       onClose={onClose}
       backdropClassName="bg-gray-900/50 p-4"
-      contentClassName="max-w-md bg-white rounded-3xl border border-gray-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+      contentClassName="max-h-[90dvh] max-w-md overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-2xl flex flex-col"
     >
       <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100 bg-gray-50">
         <Settings className="h-5 w-5 text-gray-500" />

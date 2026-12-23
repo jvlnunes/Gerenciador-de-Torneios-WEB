@@ -22,13 +22,20 @@ export function souOrganizador(torneio: Torneio, userId?: string): boolean {
  * Valida se o utilizador atual tem permissão administrativa total ou de gestão direta sobre o torneio.
  */
 export function podeGerenciarTorneio(torneio: Torneio, user: AuthUser | null): boolean {
-    if (!user) return false;
+    if (!user || torneio.id.startsWith("pub-") || torneio.id.startsWith("web-") || torneio.fonte === "superliga-masculina-2026-27") return false;
     if (torneio.id.startsWith("app-") && torneio.podeGerenciar) return true;
     if (user.perfil === "ADMIN") return true;
     return user.perfil === "GERENTE" && souOrganizador(torneio, user.id);
 }
 
+export function podeEditarElenco(torneio: Torneio, user: AuthUser | null) {
+    if (podeGerenciarTorneio(torneio,user)) return true
+    const remoto = torneio.id.startsWith("web-")
+    return user?.perfil === "ADMIN" && (remoto || import.meta.env.VITE_MODE !== "local") && !torneio.id.startsWith("pub-")
+}
+
 export const torneiosApi = {
+    podeEditarElenco,
     /* ── Torneios (CRUD) ────────────────────────────────────── */
 
     /**

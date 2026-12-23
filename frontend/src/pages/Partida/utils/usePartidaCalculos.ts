@@ -50,7 +50,7 @@ export function usePartidaCalculos({
         const evsDoSet = eventos.filter((e) => !e.anulado && e.indiceSet === i);
         if (evsDoSet.length === 0) return null;
         const ultimo = evsDoSet.reduce((acc, e) =>
-          new Date(e.horario).getTime() > new Date(acc.horario).getTime() ? e : acc
+          e.placarCasa + e.placarVisitante > acc.placarCasa + acc.placarVisitante ? e : acc
         );
         return { casa: ultimo.placarCasa, visitante: ultimo.placarVisitante };
       }).filter((r): r is { casa: number; visitante: number } => r !== null)

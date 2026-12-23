@@ -6,6 +6,9 @@ import type { PlayerStat, TimeResumo } from "../../utils/usePlayerStats";
 interface EstatisticasTabelaCompletaProps {
   stats: PlayerStat[];
   times: TimeResumo[];
+  funcoes: string[];
+  funcaoSelecionada: string;
+  onFuncaoSelecionadaChange: (funcao: string) => void;
 }
 
 type SortKey = keyof PlayerStat;
@@ -19,7 +22,13 @@ const STAT_COLS: { key: SortKey; label: string; color: string }[] = [
   { key: "eficiencia", label: "Efic. %", color: "text-emerald-600" },
 ];
 
-export function EstatisticasTabelaCompleta({ stats, times }: EstatisticasTabelaCompletaProps) {
+export function EstatisticasTabelaCompleta({
+  stats,
+  times,
+  funcoes,
+  funcaoSelecionada,
+  onFuncaoSelecionadaChange,
+}: EstatisticasTabelaCompletaProps) {
   const [sortKey, setSortKey] = useState<SortKey>("totalPontos");
   const [sortDir, setSortDir] = useState<"desc" | "asc">("desc");
   const [filterTime, setFilterTime] = useState<string>("todos");
@@ -67,7 +76,7 @@ export function EstatisticasTabelaCompleta({ stats, times }: EstatisticasTabelaC
   return (
     <div className="space-y-4">
       {/* Filtros */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
@@ -79,16 +88,29 @@ export function EstatisticasTabelaCompleta({ stats, times }: EstatisticasTabelaC
           />
         </div>
 
-        <select
-          value={filterTime}
-          onChange={(e) => setFilterTime(e.target.value)}
-          className="h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary font-semibold"
-        >
-          <option value="todos">Todos os times</option>
-          {times.map((t) => (
-            <option key={t.id} value={t.id}>{t.nome}</option>
-          ))}
-        </select>
+        <div className="flex flex-wrap gap-3">
+          <select
+            value={filterTime}
+            onChange={(e) => setFilterTime(e.target.value)}
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-primary"
+          >
+            <option value="todos">Todos os times</option>
+            {times.map((t) => (
+              <option key={t.id} value={t.id}>{t.nome}</option>
+            ))}
+          </select>
+          <select
+            value={funcaoSelecionada}
+            onChange={(e) => onFuncaoSelecionadaChange(e.target.value)}
+            aria-label="Filtrar por função"
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-primary"
+          >
+            <option value="todas">Todas as funções</option>
+            {funcoes.map((funcao) => (
+              <option key={funcao} value={funcao}>{funcao}</option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {teamTotals && (
@@ -177,6 +199,11 @@ export function EstatisticasTabelaCompleta({ stats, times }: EstatisticasTabelaC
             ))}
           </tbody>
         </table>
+        {filteredAndSortedStats.length === 0 && (
+          <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+            Nenhum atleta encontrado com esses filtros.
+          </p>
+        )}
       </div>
     </div>
   );

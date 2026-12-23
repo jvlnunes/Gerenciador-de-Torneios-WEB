@@ -1,4 +1,5 @@
-import type { Torneio, Partida, Time } from "@/services/api/interfaces";
+import { PainelSuico } from "./components/PainelSuico";
+import type { Torneio, Partida, Time, FaseTorneio } from "@/services/api/interfaces";
 import { useEffect, useState, useCallback } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom";
 import { ModalCriarPartida } from "@/pages/Torneio/modals/ModalCriarPartida";
@@ -81,6 +82,7 @@ function MatchCard({
 
       <div className="p-4">
         <div className="flex items-center justify-between mb-3">
+          {match.rodada && <span className="text-xs font-bold">R{match.rodada}</span>}
           <Badge className={cn("text-xs border", matchStatusColor[match.status])}>
             {isLive && <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse mr-1.5 inline-block" />}
             {matchStatusLabel[match.status] ?? match.status}
@@ -157,6 +159,8 @@ function MatchCard({
           </div>
         )}
 
+        {!canManage && isFinished && <Button onClick={onOpen} variant="outline" className="mt-3 w-full">Ver resultado e pontos</Button>}
+        {!canManage && isLive && <Button onClick={onOpen} className="mt-3 w-full">Acompanhar ao vivo</Button>}
         {canManage && (
           <div className="flex items-center gap-2 mt-4 pt-3 border-t border-border">
             {isScheduled && (
@@ -195,11 +199,14 @@ export default function TorneioPartidas() {
   const navigate = useNavigate();
 
   const [matches, setMatches] = useState<Partida[]>([]);
+  const [fases, setFases] = useState<FaseTorneio[]>([]);
   const [teams, setTeams] = useState<Time[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [starting, setStarting] = useState<string | null>(null);
-  const [showFinished, setShowFinished] = useState(false);
+  const superliga=torneio.fonte==="superliga-masculina-2026-27";
+  const [rodada,setRodada]=useState(0);
+  const [showFinished, setShowFinished] = useState(superliga);
   const [showRegras, setShowRegras] = useState(false);
 
   const [resultadosPorPartida, setResultadosPorPartida] = useState<Record<string, ResultadoSet[]>>({});
@@ -207,16 +214,19 @@ export default function TorneioPartidas() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [ms, ts] = await Promise.all([
+      const [ms, ts, fs] = await Promise.all([
         api.partidas.listarPorTorneio(torneioId),
         api.times.listarPorTorneio(torneioId),
+        api.torneios.listarFases(torneioId),
       ]);
+      setFases(fs);
       setMatches(ms);
       setTeams(ts);
 
       const finalizadas = ms.filter((m) => m.status === "FINALIZADA");
       const entradas = await Promise.all(
         finalizadas.map(async (m) => {
+          if (m.sets?.length) return [m.id,m.sets] as const;
           const eventos = await api.partidas.listarEventos(m.id);
           const totalSets = m.setsCasa + m.setsVisitante;
           return [m.id, calcularResultadosSets(totalSets, eventos)] as const;
@@ -252,9 +262,10 @@ export default function TorneioPartidas() {
     setMatches((prev) => prev.filter((m) => m.id !== matchId));
   };
 
-  const live = matches.filter((m) => m.status === "AO_VIVO");
-  const scheduled = matches.filter((m) => m.status === "AGENDADA" || m.status === "AQUECIMENTO");
-  const finished = matches.filter((m) => m.status === "FINALIZADA");
+  const exibidas = matches.filter(m=>!rodada || m.rodada===rodada);
+  const live = exibidas.filter((m) => m.status === "AO_VIVO");
+  const scheduled = exibidas.filter((m) => m.status === "AGENDADA" || m.status === "AQUECIMENTO");
+  const finished = exibidas.filter((m) => m.status === "FINALIZADA");
 
   return (
     <div className="p-6 max-w-2xl mx-auto">
@@ -284,7 +295,7 @@ export default function TorneioPartidas() {
         </ModalShell>
       )}
 
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap gap-3 items-center justify-between mb-6">
         <div>
           <h1 className="font-display text-2xl font-black text-foreground">Partidas</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -300,7 +311,7 @@ export default function TorneioPartidas() {
               <Pencil className="h-4 w-4" /> Editar regras
             </Button>
           )}
-          {canManage && teams.length >= 2 && (
+          {canManage && (!fases.length || !fases.every(f=>f.tipo==="SUICO")) && teams.length >= 2 && (
             <Button onClick={() => setShowCreate(true)} className="gap-1.5">
               <Plus className="h-4 w-4" /> Nova partida
             </Button>
@@ -308,7 +319,13 @@ export default function TorneioPartidas() {
         </div>
       </div>
 
-      {/* Warning: need at least 2 teams */}
+      {fases.filter(f=>f.tipo==="SUICO").map(f=><PainelSuico key={f.id} fase={f} times={teams} jogos={matches.filter(m=>m.faseId===f.id)} gerenciar={canManage} atualizar={load}/>)}
+      {superliga && (
+        <select aria-label="Rodada" className="mb-5 bg-background border rounded p-2 w-full text-sm" value={rodada} onChange={e=>setRodada(+e.target.value)}>
+          <option value={0}>Todas as rodadas</option>
+          {Array.from({length:22},(_,i)=><option key={i} value={i+1}>Rodada {i+1} · {i<11?"Turno":"Returno"}</option>)}
+        </select>
+      )}
       {!loading && teams.length < 2 && canManage && (
         <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800 p-4 text-sm text-amber-800 dark:text-amber-300">
           Cadastre pelo menos 2 times na aba <strong>Times</strong> para criar partidas.
@@ -328,7 +345,7 @@ export default function TorneioPartidas() {
               ? "Cadastre pelo menos 2 times para criar partidas."
               : "Crie a primeira partida para registrar pontos ao vivo."}
           </p>
-          {canManage && teams.length >= 2 && (
+          {canManage && (!fases.length || !fases.every(f=>f.tipo==="SUICO")) && teams.length >= 2 && (
             <Button className="mt-6 gap-2" onClick={() => setShowCreate(true)}>
               <Plus className="h-4 w-4" /> Criar primeira partida
             </Button>
@@ -354,6 +371,31 @@ export default function TorneioPartidas() {
             </section>
           )}
 
+          {finished.length > 0 && (
+            <section className="space-y-3">
+              <button
+                onClick={() => setShowFinished((s) => !s)}
+                className="w-full flex items-center justify-between font-display text-sm font-bold uppercase tracking-widest text-muted-foreground"
+              >
+                <span className="flex items-center gap-2">
+                  <Trophy className="h-3.5 w-3.5" /> Finalizadas ({finished.length})
+                </span>
+                <ChevronDown className={cn("h-4 w-4 transition-transform", showFinished && "rotate-180")} />
+              </button>
+
+              {showFinished && finished.map((m) => (
+                <MatchCard
+                  key={m.id}
+                  match={m}
+                  canManage={canManage}
+                  resultadosSets={resultadosPorPartida[m.id]}
+                  onStart={() => handleStart(m.id)}
+                  onDelete={() => deleteMatch(m.id)}
+                  onOpen={() => navigate(`/partidas/${m.id}`)}
+                />
+              ))}
+            </section>
+          )}
           {scheduled.length > 0 && (
             <section className="space-y-3">
               <h2 className="font-display text-sm font-bold uppercase tracking-widest text-muted-foreground">
@@ -377,31 +419,6 @@ export default function TorneioPartidas() {
             </section>
           )}
 
-          {finished.length > 0 && (
-            <section className="space-y-3">
-              <button
-                onClick={() => setShowFinished((s) => !s)}
-                className="w-full flex items-center justify-between font-display text-sm font-bold uppercase tracking-widest text-muted-foreground"
-              >
-                <span className="flex items-center gap-2">
-                  <Trophy className="h-3.5 w-3.5" /> Finalizadas ({matches.length - live.length})
-                </span>
-                <ChevronDown className={cn("h-4 w-4 transition-transform", showFinished && "rotate-180")} />
-              </button>
-
-              {showFinished && finished.map((m) => (
-                <MatchCard
-                  key={m.id}
-                  match={m}
-                  canManage={canManage}
-                  resultadosSets={resultadosPorPartida[m.id]}
-                  onStart={() => handleStart(m.id)}
-                  onDelete={() => deleteMatch(m.id)}
-                  onOpen={() => navigate(`/partidas/${m.id}`)}
-                />
-              ))}
-            </section>
-          )}
         </div>
       )}
     </div>

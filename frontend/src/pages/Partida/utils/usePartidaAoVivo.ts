@@ -33,7 +33,7 @@ export function usePartidaAoVivo(partidaId: string | undefined) {
     setTorneio(t);
     setLoading(false);
 
-    return { partida: p, eventos: evs, jogadores: jgs };
+    return { partida: p, eventos: evs, jogadores: jgs, torneio: t };
   }, [partidaId]);
 
   const executarRegistro = useCallback(

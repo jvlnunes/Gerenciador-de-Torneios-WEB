@@ -1,4 +1,4 @@
-import { Activity, ArrowLeftRight } from "lucide-react";
+import { Activity, ArrowLeftRight, Timer } from "lucide-react";
 import { EventoPartida, Partida } from "@/services/api/interfaces";
 import { cn } from "@/services/utils";
 import { tipoEmoji, tipoLabel } from "../utils/LogicaPartida";
@@ -12,14 +12,16 @@ interface HistoricoSetProps {
 }
 
 type ItemHistorico =
-  | { tipo: "evento"; horario: string; dado: EventoPartida }
+  | { tipo: "evento"; horario: string | null; dado: EventoPartida }
   | { tipo: "substituicao"; horario: string; dado: RegistroSubstituicao };
 
 export function HistoricoSet({ eventos, substituicoes, partida, setStarted }: HistoricoSetProps) {
   const itens: ItemHistorico[] = [
     ...eventos.map((ev) => ({ tipo: "evento" as const, horario: ev.horario, dado: ev })),
     ...substituicoes.map((sub) => ({ tipo: "substituicao" as const, horario: sub.timestamp, dado: sub })),
-  ].sort((a, b) => new Date(b.horario).getTime() - new Date(a.horario).getTime());
+  ].sort((a, b) => a.tipo === "evento" && b.tipo === "evento" && a.dado.ordem && b.dado.ordem
+    ? b.dado.ordem - a.dado.ordem
+    : new Date(b.horario ?? 0).getTime() - new Date(a.horario ?? 0).getTime());
 
   return (
     <div className="flex-1 overflow-y-auto p-4">
@@ -65,6 +67,9 @@ export function HistoricoSet({ eventos, substituicoes, partida, setStarted }: Hi
           }
 
           const ev = item.dado;
+          const duracaoMs = ev.tipo !== "CARTAO_ADVERSARIO" && ev.inicioRally && ev.horario
+            ? Date.parse(ev.horario) - Date.parse(ev.inicioRally)
+            : 0;
           return (
             <div key={ev.id} className={cn("flex items-center gap-3 p-3 rounded-xl border transition-all", i === 0 ? "border-border bg-card shadow-sm" : "border-border/60 bg-card/60")}>
               <div className={cn("w-1.5 h-8 rounded-full shrink-0", ev.lado === "CASA" ? "bg-emerald-500" : "bg-orange-400")} />
@@ -79,7 +84,16 @@ export function HistoricoSet({ eventos, substituicoes, partida, setStarted }: Hi
                 </div>
                 {ev.jogadorNome && <div className="text-[10px] text-muted-foreground mt-0.5 font-medium">{ev.tipo === "ERRO_ADVERSARIO" || ev.tipo === "CARTAO_ADVERSARIO" ? "FALHA: " : "AUTOR: "}<span className="text-foreground/80 font-bold">{ev.jogadorNome}</span></div>}
               </div>
-              <span className="font-display text-lg font-black text-foreground shrink-0 tabular-nums">{ev.placarCasa}<span className="text-muted-foreground/50 font-sans font-normal mx-1">-</span>{ev.placarVisitante}</span>
+              <div className="shrink-0 text-right tabular-nums">
+                <span className="font-display text-lg font-black text-foreground">{ev.placarCasa}<span className="text-muted-foreground/50 font-sans font-normal mx-1">-</span>{ev.placarVisitante}</span>
+                {duracaoMs > 0 && (
+                  <span className="flex items-center justify-end gap-1 text-[10px] font-medium text-muted-foreground">
+                    <Timer aria-hidden="true" className="h-3 w-3" />
+                    <span className="sr-only">Duração do rally </span>
+                    {(duracaoMs / 1000).toFixed(2).replace(".", ",")} s
+                  </span>
+                )}
+              </div>
             </div>
           );
         })}

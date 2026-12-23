@@ -1,10 +1,9 @@
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { local } from "@/services/api/cliente";
-import { SyncButton } from "./SyncButton";
-import { AppSettings } from "./AppSettings";
-import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
+import { NotificacoesMenu } from "./NotificacoesMenu";
+import { PerfilMenu } from "./PerfilMenu";
 
 import { TrocaTema } from "./TrocaTema";
 import { TorneioBreadcrumb } from "@/components/torneio/Breadcrumb";
@@ -16,13 +15,12 @@ export function SiteHeader({
   nomeTorneio?: string;
   nomeTime?: string;
 } = {}) {
-  const { user, isAuthenticated, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
   const { pathname } = useLocation();
-  const emTorneio = pathname.startsWith("/torneios/") && pathname !== "/torneios/novo";
+  const emTorneio = pathname.startsWith("/torneios/") && !["/torneios/novo", "/torneios/publicos"].includes(pathname);
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 shrink-0 border-b bg-background/80 backdrop-blur-md">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <div className="flex min-w-0 items-center gap-3">
           <Link
@@ -68,43 +66,10 @@ export function SiteHeader({
 
         {/* Ações */}
         <div className="flex items-center gap-1 sm:gap-2">
-          {local && <AppSettings />}
+          {local && <NotificacoesMenu />}
           <TrocaTema />
-          {local && isAuthenticated ? (
-            <>
-              <SyncButton />
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Trocar acesso"
-                title="Trocar acesso"
-                onClick={() => {
-                  logout();
-                  navigate("/login", { replace: true });
-                }}
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
-            </>
-          ) : isAuthenticated ? (
-            <>
-              <span className="hidden text-sm text-muted-foreground sm:inline">
-                Olá, <span className="font-semibold text-foreground">{user?.nome}</span>
-                <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
-                  {user?.perfil}
-                </span>
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  logout();
-                  navigate("/");
-                }}
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
-            </>
+          {isAuthenticated ? (
+            <PerfilMenu />
           ) : (
             <>
               <Button variant="ghost" size="sm" asChild>

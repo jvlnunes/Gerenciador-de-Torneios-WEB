@@ -1,10 +1,20 @@
 import {
   ForbiddenException,
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/jwt-auth.guard';
+
+const INCLUIR_PARTIDA = {
+  timeCasa: true,
+  timeVisitante: true,
+  parciais: {
+    select: { casa: true, visitante: true },
+    orderBy: { indiceSet: 'asc' },
+  },
+} as const;
 
 const REGRAS_PADRAO = {
   setsParaVencer: 3,
@@ -32,6 +42,8 @@ export class PartidasService {
       where: { torneioId },
     });
     return {
+      substituicoesPorSet: regras?.substituicoesPorSet ?? 6,
+      titularesEmQuadra: regras?.titularesEmQuadra,
       setsParaVencer: regras?.setsParaVencer ?? REGRAS_PADRAO.setsParaVencer,
       pontosPorSet: regras?.pontosPorSet ?? REGRAS_PADRAO.pontosPorSet,
       pontosTieBreak: regras?.pontosTieBreak ?? REGRAS_PADRAO.pontosTieBreak,
@@ -55,11 +67,12 @@ export class PartidasService {
       nomeTimeVisitante: partida.timeVisitante.nome,
       logoTimeCasa: partida.timeCasa.logoUrl,
       logoTimeVisitante: partida.timeVisitante.logoUrl,
-      sets: [],
+      sets: partida.parciais ?? [],
+      substituicoesPorSet: regras.substituicoesPorSet,
       pontosParaVencerSet: regras.pontosPorSet,
       pontosParaVencerUltimoSet: regras.pontosTieBreak,
       setsParaVencerPartida: regras.setsParaVencer,
-      titularesPorTime: regras.limiteJogadoresPorTime ?? 6,
+      titularesPorTime: regras.titularesEmQuadra ?? regras.limiteJogadoresPorTime ?? 6,
       vantagemDoisPontos: regras.vantagemDoisPontos,
     };
   }
@@ -68,6 +81,8 @@ export class PartidasService {
     torneioId: string,
     user: AuthenticatedUser,
   ) {
+    const torneio = await this.prisma.torneio.findUnique({where:{id:torneioId},select:{fonte:true}});
+    if (torneio?.fonte === 'superliga-masculina-2026-27') throw new ForbiddenException('Histórico somente para consulta');
     if (user.perfil === 'ADMIN') {
       return;
     }
@@ -98,7 +113,7 @@ export class PartidasService {
 
     const partidaCriada = await this.prisma.partida.create({
       data: dadosFormatados,
-      include: { timeCasa: true, timeVisitante: true },
+      include: INCLUIR_PARTIDA,
     });
 
     const regras = await this.buscarRegras(partidaCriada.torneioId);
@@ -110,7 +125,7 @@ export class PartidasService {
     const [partidas, regras] = await Promise.all([
       this.prisma.partida.findMany({
         where: { torneioId },
-        include: { timeCasa: true, timeVisitante: true },
+        include: INCLUIR_PARTIDA,
         orderBy: { criadoEm: 'asc' },
       }),
       this.buscarRegras(torneioId),
@@ -122,7 +137,7 @@ export class PartidasService {
   async buscarPorId(id: string) {
     const partida = await this.prisma.partida.findUnique({
       where: { id },
-      include: { timeCasa: true, timeVisitante: true },
+      include: INCLUIR_PARTIDA,
     });
     if (!partida) throw new NotFoundException('Partida não encontrada');
 
@@ -186,6 +201,10 @@ export class PartidasService {
     });
     if (!partida) return [];
 
+    const relacionados = await this.prisma.jogadorPartida.findMany({
+      where:{ partidaId },include:{jogador:{select:{nome:true}}}
+    });
+    if (relacionados.length) return relacionados.map(({jogador,...r})=>({...r,nomeJogador:jogador.nome}));
     const jogadores = await this.prisma.jogador.findMany({
       where: {
         OR: [
@@ -208,10 +227,14 @@ export class PartidasService {
     }));
   }
 
+  listarSets(partidaId: string) {
+    return this.prisma.setPartida.findMany({where:{partidaId},orderBy:{indiceSet:'asc'}});
+  }
+
   async listarEventos(partidaId: string) {
     return this.prisma.eventoPartida.findMany({
       where: { partidaId, anulado: false },
-      orderBy: { horario: 'asc' },
+      orderBy: [{ ordem: 'asc' }, { horario: 'asc' }],
       include: { jogador: true },
     });
   }
@@ -250,7 +273,7 @@ export class PartidasService {
         setAtualCasa: dados.placarCasa,
         setAtualVisitante: dados.placarVisitante,
       },
-      include: { timeCasa: true, timeVisitante: true },
+      include: INCLUIR_PARTIDA,
     });
 
     const regras = await this.buscarRegras(partidaAtualizada.torneioId);
@@ -285,7 +308,7 @@ export class PartidasService {
 
     const partida = await this.prisma.partida.findUnique({
       where: { id: partidaId },
-      include: { timeCasa: true, timeVisitante: true },
+      include: INCLUIR_PARTIDA,
     });
     if (!partida) throw new NotFoundException('Partida não encontrada');
 
@@ -297,7 +320,7 @@ export class PartidasService {
     const partidaAtualizada = await this.prisma.partida.update({
       where: { id: partidaId },
       data: { setAtualCasa: novoCasa, setAtualVisitante: novoVis },
-      include: { timeCasa: true, timeVisitante: true },
+      include: INCLUIR_PARTIDA,
     });
 
     const regras = await this.buscarRegras(partidaAtualizada.torneioId);
@@ -316,9 +339,10 @@ export class PartidasService {
       where: { id: partidaId },
     });
     if (!partida) throw new NotFoundException('Partida não encontrada');
-    await this.verificarPermissaoTorneio(partida.torneioId, user);
-
-    await Promise.all([
+    if(user.perfil!=="ADMIN") await this.verificarPermissaoTorneio(partida.torneioId, user);
+    if(!Number.isInteger(dados.indiceSet) || dados.indiceSet<0 || (partida.status==="FINALIZADA" && dados.indiceSet>=partida.setsCasa+partida.setsVisitante))
+      throw new BadRequestException("Set inválido");
+    await this.prisma.$transaction([
       this.prisma.escalacaoSet.upsert({
         where: {
           partidaId_indiceSet_timeId: {
@@ -392,8 +416,15 @@ export class PartidasService {
     if (!partida) throw new NotFoundException('Partida não encontrada');
     await this.verificarPermissaoTorneio(partida.torneioId, user);
 
-    return this.prisma.substituicaoPartida.create({
-      data: { ...dados, partidaId },
+    const {substituicoesPorSet} = await this.buscarRegras(partida.torneioId);
+    if (![partida.timeCasaId, partida.timeVisitanteId].includes(dados.timeId) ||
+        dados.indiceSet !== partida.setsCasa+partida.setsVisitante || partida.status !== 'AO_VIVO')
+      throw new BadRequestException('Equipe ou set inválido');
+    return this.prisma.$transaction(async tx=>{
+      await tx.$queryRaw`SELECT id FROM "Partida" WHERE id = ${partidaId} FOR UPDATE`;
+      const usadas = await tx.substituicaoPartida.count({where:{partidaId,indiceSet:dados.indiceSet,timeId:dados.timeId}});
+      if (usadas>=substituicoesPorSet) throw new BadRequestException('Limite de substituições atingido');
+      return tx.substituicaoPartida.create({data:{...dados,partidaId}});
     });
   }
 

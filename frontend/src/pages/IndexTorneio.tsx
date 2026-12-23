@@ -31,8 +31,9 @@ const HERO_FEATURES = [
 
 export default function IndexPage() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
       <SiteHeader />
+      <main className="min-h-0 flex-1 overflow-y-auto">
 
       {/* ── HERO ── */}
       <section
@@ -98,7 +99,7 @@ export default function IndexPage() {
                 style={{ borderColor: "rgba(255,255,255,0.20)", background: "rgba(255,255,255,0.05)", color: "#fff" }}
                 variant="outline"
               >
-                <Link to="/torneios">Ver torneios</Link>
+                <Link to="/torneios/publicos">Públicos e ao vivo</Link>
               </Button>
             </div>
             {import.meta.env.VITE_MODE!=="local" && <a
@@ -274,6 +275,7 @@ export default function IndexPage() {
       <footer className="border-t py-8 text-center text-sm text-muted-foreground">
         © {new Date().getFullYear()} VolleyHub — Gerenciamento de torneios de vôlei
       </footer>
+      </main>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { CampoSede } from "@/components/CampoSede";
 import { useConfirm } from "@/components/ui/confirm-dialog"
 import { useState, useEffect, useCallback, type FormEvent } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom";
@@ -92,7 +93,9 @@ function BlocoInfoGeral({
   const [local, setLocal] = useState(torneio.local ?? "");
   const [dataInicio, setDataInicio] = useState(torneio.dataInicio?.slice(0, 10) ?? "");
   const [dataFim, setDataFim] = useState(torneio.dataFim?.slice(0, 10) ?? "");
-  const [status, setStatus] = useState(torneio.status ?? "RASCUNHO");
+
+
+  const [visibilidade, setVisibilidade] = useState(torneio.visibilidade ?? "PRIVADO");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -103,10 +106,11 @@ function BlocoInfoGeral({
     setSaving(true); setError(null);
     try {
       const updated = await api.torneios.atualizarTorneio(torneio.id, {
-        nome: nome.trim(), descricao, local, dataInicio, dataFim,
-        status: status as Torneio["status"],
+        nome: nome.trim(), descricao, local, dataInicio: dataInicio || undefined, dataFim: dataFim || undefined,
+        visibilidade,
+
       });
-      onSaved(updated);
+      onSaved({ ...torneio, ...updated });
       setEditing(false);
       setSuccess(true);
       setTimeout(() => setSuccess(false), 2500);
@@ -121,7 +125,7 @@ function BlocoInfoGeral({
     <BlocoConfig
       icon={Info}
       title="Informações básicas"
-      description="Nome, local, datas e status"
+      description="Nome, sede, datas e visibilidade"
       defaultOpen
     >
       {!editing ? (
@@ -141,7 +145,8 @@ function BlocoInfoGeral({
               ? new Date(torneio.dataFim).toLocaleDateString("pt-BR")
               : undefined}
           />
-          <ReadRow label="Status" value={torneio.status} />
+
+          <ReadRow label="Visibilidade" value={torneio.visibilidade === "PUBLICO" ? "Pública" : "Privada"} />
           <div className="mt-4 flex items-center gap-2">
             <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
               Editar
@@ -184,30 +189,7 @@ function BlocoInfoGeral({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="local" className="text-sm font-semibold">Local</Label>
-              <Input
-                id="local"
-                value={local}
-                onChange={(e) => setLocal(e.target.value)}
-                placeholder="Ginásio Municipal"
-                className="h-9"
-              />
-            </div>
-            {/* <div className="grid gap-2">
-              <Label htmlFor="status" className="text-sm font-semibold">Status</Label>
-              <select
-                id="status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-              >
-                <option value="RASCUNHO">🗒️ Rascunho</option>
-                <option value="ABERTO">✅ Inscrições abertas</option>
-                <option value="EM_ANDAMENTO">🏐 Em andamento</option>
-                <option value="FINALIZADO">🏆 Finalizado</option>
-              </select>
-            </div> */}
+            <CampoSede value={local} onChange={setLocal} />
             <div className="grid gap-2">
               <Label htmlFor="inicio" className="text-sm font-semibold">Data de início</Label>
               <Input
@@ -231,6 +213,14 @@ function BlocoInfoGeral({
             </div>
           </div>
 
+
+            <label className="flex items-start gap-3 rounded-lg border p-3 text-sm">
+              <input type="checkbox" className="mt-1" checked={visibilidade === "PUBLICO"}
+                onChange={e => setVisibilidade(e.target.checked ? "PUBLICO" : torneio.visibilidade === "SOMENTE_PARTICIPANTES" ? "SOMENTE_PARTICIPANTES" : "PRIVADO")} />
+              <span><strong>Mostrar em Públicos e ao vivo</strong>
+                <span className="block text-muted-foreground">Qualquer pessoa poderá acompanhar os times, os resultados e os placares ao vivo.</span>
+              </span>
+            </label>
           <div className="flex items-center gap-2 pt-1">
             <Button type="submit" size="sm" disabled={saving} className="gap-1.5">
               {saving
@@ -242,7 +232,7 @@ function BlocoInfoGeral({
               type="button"
               size="sm"
               variant="ghost"
-              onClick={() => setEditing(false)}
+              onClick={() => { setVisibilidade(torneio.visibilidade ?? "PRIVADO"); setEditing(false); }}
             >
               Cancelar
             </Button>
@@ -434,7 +424,7 @@ function BlocoMidia({
         bannerUrl: bannerUrl || null,
         logoUrl: logoUrl || null,
       });
-      onSaved(updated);
+      onSaved({ ...torneio, ...updated });
       setSuccess(true);
       setTimeout(() => setSuccess(false), 2500);
     } catch (e) {

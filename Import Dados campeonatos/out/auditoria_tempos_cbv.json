@@ -1,0 +1,1239 @@
+{
+  "contagens": {
+    "equipesSetAcimaDeSeis": 24,
+    "setsAcimaDeSeis": 23,
+    "setsComHorarioRally": 117,
+    "comIntervalo": 5269,
+    "pontos": 10651,
+    "acoes": 55000,
+    "semIntervalo": 5374,
+    "penalidades": 8,
+    "setsComDuracaoNaSumula": 215,
+    "jogos": 61,
+    "sets": 235,
+    "jogosComIntervalo": 55
+  },
+  "duracoes": [
+    {
+      "id": 2584863,
+      "calculadoMin": 145,
+      "sumula": {
+        "sets": [
+          32,
+          32,
+          35,
+          37
+        ],
+        "total": 145
+      },
+      "scoutMin": [
+        32,
+        32,
+        35,
+        37
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584864,
+      "calculadoMin": 136,
+      "sumula": {
+        "sets": [
+          25,
+          29,
+          42,
+          31
+        ],
+        "total": 137
+      },
+      "scoutMin": [
+        25,
+        29,
+        42,
+        31
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584865,
+      "calculadoMin": 129,
+      "sumula": {
+        "sets": [
+          25,
+          32,
+          37,
+          26
+        ],
+        "total": 130
+      },
+      "scoutMin": [
+        25,
+        32,
+        37,
+        26
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584866,
+      "calculadoMin": 109,
+      "sumula": {
+        "sets": [
+          30,
+          42,
+          31
+        ],
+        "total": 109
+      },
+      "scoutMin": [
+        30,
+        42,
+        31
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584867,
+      "calculadoMin": 181,
+      "sumula": {
+        "sets": [
+          39,
+          32,
+          37,
+          35,
+          26
+        ],
+        "total": 182
+      },
+      "scoutMin": [
+        39,
+        32,
+        37,
+        35,
+        26
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584868,
+      "calculadoMin": 106,
+      "sumula": {
+        "sets": [
+          30,
+          34,
+          35
+        ],
+        "total": 106
+      },
+      "scoutMin": [
+        30,
+        34,
+        35
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584869,
+      "calculadoMin": 149,
+      "sumula": {
+        "sets": [
+          32,
+          35,
+          38,
+          34
+        ],
+        "total": 149
+      },
+      "scoutMin": [
+        32,
+        35,
+        38,
+        34
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584870,
+      "calculadoMin": 100,
+      "sumula": {
+        "sets": [
+          37,
+          26,
+          31
+        ],
+        "total": 101
+      },
+      "scoutMin": [
+        37,
+        26,
+        31
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584871,
+      "calculadoMin": 148,
+      "sumula": {
+        "sets": [
+          30,
+          38,
+          30,
+          40
+        ],
+        "total": 148
+      },
+      "scoutMin": [
+        30,
+        38,
+        30,
+        40
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584872,
+      "calculadoMin": 126,
+      "sumula": {
+        "sets": [
+          32,
+          35,
+          53
+        ],
+        "total": 127
+      },
+      "scoutMin": [
+        32,
+        35,
+        53
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584873,
+      "calculadoMin": 153,
+      "sumula": {
+        "sets": [
+          33,
+          33,
+          29,
+          30,
+          16
+        ],
+        "total": 154
+      },
+      "scoutMin": [
+        33,
+        33,
+        29,
+        30,
+        16
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584874,
+      "calculadoMin": 148,
+      "sumula": {
+        "sets": [
+          41,
+          37,
+          37,
+          23
+        ],
+        "total": 148
+      },
+      "scoutMin": [
+        41,
+        37,
+        37,
+        23
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584875,
+      "calculadoMin": 94,
+      "sumula": null,
+      "scoutMin": [
+        28,
+        32,
+        28
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584876,
+      "calculadoMin": 91,
+      "sumula": {
+        "sets": [
+          29,
+          27,
+          29
+        ],
+        "total": 92
+      },
+      "scoutMin": [
+        29,
+        27,
+        29
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584877,
+      "calculadoMin": 127,
+      "sumula": {
+        "sets": [
+          22,
+          30,
+          34,
+          31
+        ],
+        "total": 127
+      },
+      "scoutMin": [
+        22,
+        30,
+        34,
+        31
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584878,
+      "calculadoMin": 121,
+      "sumula": {
+        "sets": [
+          32,
+          40,
+          42
+        ],
+        "total": 121
+      },
+      "scoutMin": [
+        32,
+        40,
+        42
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584879,
+      "calculadoMin": 101,
+      "sumula": null,
+      "scoutMin": [
+        25,
+        39,
+        30
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584880,
+      "calculadoMin": 171,
+      "sumula": {
+        "sets": [
+          23,
+          47,
+          28,
+          42,
+          18
+        ],
+        "total": 171
+      },
+      "scoutMin": [
+        23,
+        47,
+        28,
+        42,
+        18
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584881,
+      "calculadoMin": 144,
+      "sumula": {
+        "sets": [
+          33,
+          30,
+          40,
+          31
+        ],
+        "total": 144
+      },
+      "scoutMin": [
+        33,
+        30,
+        40,
+        31
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584882,
+      "calculadoMin": 171,
+      "sumula": {
+        "sets": [
+          31,
+          42,
+          55,
+          33
+        ],
+        "total": 171
+      },
+      "scoutMin": [
+        31,
+        42,
+        55,
+        33
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584883,
+      "calculadoMin": 169,
+      "sumula": {
+        "sets": [
+          35,
+          36,
+          32,
+          35,
+          19
+        ],
+        "total": 169
+      },
+      "scoutMin": [
+        35,
+        36,
+        32,
+        35,
+        19
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584884,
+      "calculadoMin": 148,
+      "sumula": {
+        "sets": [
+          29,
+          42,
+          35,
+          32
+        ],
+        "total": 148
+      },
+      "scoutMin": [
+        29,
+        42,
+        35,
+        32
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584885,
+      "calculadoMin": 106,
+      "sumula": {
+        "sets": [
+          30,
+          33,
+          36
+        ],
+        "total": 106
+      },
+      "scoutMin": [
+        30,
+        33,
+        36
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584886,
+      "calculadoMin": 136,
+      "sumula": {
+        "sets": [
+          26,
+          36,
+          32,
+          33
+        ],
+        "total": 137
+      },
+      "scoutMin": [
+        26,
+        36,
+        32,
+        33
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584887,
+      "calculadoMin": 1547,
+      "sumula": {
+        "sets": [
+          27,
+          36,
+          38
+        ],
+        "total": 1547
+      },
+      "scoutMin": [
+        27,
+        36,
+        38
+      ],
+      "conflitoData": true
+    },
+    {
+      "id": 2584888,
+      "calculadoMin": 95,
+      "sumula": {
+        "sets": [
+          30,
+          31,
+          28
+        ],
+        "total": 95
+      },
+      "scoutMin": [
+        30,
+        31,
+        28
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584889,
+      "calculadoMin": 97,
+      "sumula": {
+        "sets": [
+          33,
+          27,
+          31
+        ],
+        "total": 98
+      },
+      "scoutMin": [
+        33,
+        27,
+        31
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584890,
+      "calculadoMin": 169,
+      "sumula": {
+        "sets": [
+          27,
+          39,
+          32,
+          34,
+          24
+        ],
+        "total": 169
+      },
+      "scoutMin": [
+        27,
+        39,
+        32,
+        34,
+        24
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584891,
+      "calculadoMin": 133,
+      "sumula": {
+        "sets": [
+          45,
+          38,
+          43
+        ],
+        "total": 133
+      },
+      "scoutMin": [
+        45,
+        38,
+        43
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584892,
+      "calculadoMin": 174,
+      "sumula": null,
+      "scoutMin": [
+        30,
+        36,
+        38,
+        35,
+        22
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584893,
+      "calculadoMin": 132,
+      "sumula": {
+        "sets": [
+          31,
+          29,
+          31,
+          31
+        ],
+        "total": 132
+      },
+      "scoutMin": [
+        31,
+        29,
+        31,
+        31
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584894,
+      "calculadoMin": 177,
+      "sumula": {
+        "sets": [
+          39,
+          26,
+          31,
+          38,
+          31
+        ],
+        "total": 178
+      },
+      "scoutMin": [
+        39,
+        26,
+        31,
+        38,
+        31
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584895,
+      "calculadoMin": 172,
+      "sumula": {
+        "sets": [
+          33,
+          46,
+          46,
+          37
+        ],
+        "total": 172
+      },
+      "scoutMin": [
+        33,
+        46,
+        46,
+        37
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584896,
+      "calculadoMin": 108,
+      "sumula": {
+        "sets": [
+          33,
+          34,
+          35
+        ],
+        "total": 109
+      },
+      "scoutMin": [
+        33,
+        34,
+        35
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584897,
+      "calculadoMin": 102,
+      "sumula": {
+        "sets": [
+          32,
+          29,
+          35
+        ],
+        "total": 103
+      },
+      "scoutMin": [
+        32,
+        29,
+        35
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584898,
+      "calculadoMin": 164,
+      "sumula": {
+        "sets": [
+          35,
+          33,
+          31,
+          29,
+          23
+        ],
+        "total": 164
+      },
+      "scoutMin": [
+        35,
+        33,
+        31,
+        29,
+        23
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584899,
+      "calculadoMin": 141,
+      "sumula": {
+        "sets": [
+          33,
+          31,
+          32,
+          36
+        ],
+        "total": 141
+      },
+      "scoutMin": [
+        33,
+        31,
+        32,
+        36
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584900,
+      "calculadoMin": 119,
+      "sumula": {
+        "sets": [
+          25,
+          29,
+          31,
+          25
+        ],
+        "total": 120
+      },
+      "scoutMin": [
+        25,
+        29,
+        31,
+        25
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584901,
+      "calculadoMin": 84,
+      "sumula": {
+        "sets": [
+          22,
+          30,
+          26
+        ],
+        "total": 85
+      },
+      "scoutMin": [
+        22,
+        30,
+        26
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584902,
+      "calculadoMin": 155,
+      "sumula": {
+        "sets": [
+          39,
+          37,
+          30,
+          39
+        ],
+        "total": 155
+      },
+      "scoutMin": [
+        39,
+        37,
+        30,
+        39
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584903,
+      "calculadoMin": 142,
+      "sumula": {
+        "sets": [
+          31,
+          39,
+          30,
+          33
+        ],
+        "total": 143
+      },
+      "scoutMin": [
+        31,
+        39,
+        30,
+        33
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584904,
+      "calculadoMin": 102,
+      "sumula": {
+        "sets": [
+          31,
+          28,
+          37
+        ],
+        "total": 102
+      },
+      "scoutMin": [
+        31,
+        28,
+        37
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584905,
+      "calculadoMin": 122,
+      "sumula": {
+        "sets": [
+          31,
+          54,
+          31
+        ],
+        "total": 122
+      },
+      "scoutMin": [
+        31,
+        54,
+        31
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584906,
+      "calculadoMin": 152,
+      "sumula": null,
+      "scoutMin": [
+        32,
+        43,
+        36,
+        32
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584907,
+      "calculadoMin": 149,
+      "sumula": {
+        "sets": [
+          33,
+          40,
+          29,
+          37
+        ],
+        "total": 149
+      },
+      "scoutMin": [
+        33,
+        40,
+        29,
+        37
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584908,
+      "calculadoMin": 107,
+      "sumula": {
+        "sets": [
+          33,
+          34,
+          34
+        ],
+        "total": 108
+      },
+      "scoutMin": [
+        33,
+        34,
+        34
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584909,
+      "calculadoMin": 162,
+      "sumula": {
+        "sets": [
+          30,
+          32,
+          35,
+          33,
+          20
+        ],
+        "total": 163
+      },
+      "scoutMin": [
+        30,
+        32,
+        35,
+        33,
+        20
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584910,
+      "calculadoMin": 173,
+      "sumula": {
+        "sets": [
+          31,
+          32,
+          32,
+          45,
+          20
+        ],
+        "total": 173
+      },
+      "scoutMin": [
+        31,
+        32,
+        32,
+        45,
+        20
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584911,
+      "calculadoMin": 92,
+      "sumula": {
+        "sets": [
+          25,
+          31,
+          30
+        ],
+        "total": 93
+      },
+      "scoutMin": [
+        25,
+        31,
+        30
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584912,
+      "calculadoMin": 150,
+      "sumula": {
+        "sets": [
+          37,
+          35,
+          35,
+          33
+        ],
+        "total": 150
+      },
+      "scoutMin": [
+        37,
+        35,
+        35,
+        33
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584913,
+      "calculadoMin": 207,
+      "sumula": {
+        "sets": [
+          28,
+          30,
+          143
+        ],
+        "total": 208
+      },
+      "scoutMin": [
+        28,
+        30,
+        143
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584914,
+      "calculadoMin": 97,
+      "sumula": {
+        "sets": [
+          28,
+          28,
+          35
+        ],
+        "total": 98
+      },
+      "scoutMin": [
+        28,
+        28,
+        35
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584915,
+      "calculadoMin": 134,
+      "sumula": {
+        "sets": [
+          30,
+          28,
+          33,
+          33
+        ],
+        "total": 134
+      },
+      "scoutMin": [
+        30,
+        28,
+        33,
+        33
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584916,
+      "calculadoMin": 175,
+      "sumula": {
+        "sets": [
+          35,
+          35,
+          37,
+          33,
+          23
+        ],
+        "total": 176
+      },
+      "scoutMin": [
+        35,
+        35,
+        37,
+        33,
+        23
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584917,
+      "calculadoMin": 181,
+      "sumula": {
+        "sets": [
+          41,
+          40,
+          34,
+          35,
+          19
+        ],
+        "total": 182
+      },
+      "scoutMin": [
+        41,
+        40,
+        34,
+        35,
+        19
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584918,
+      "calculadoMin": 143,
+      "sumula": {
+        "sets": [
+          34,
+          34,
+          33,
+          32
+        ],
+        "total": 143
+      },
+      "scoutMin": [
+        34,
+        34,
+        33,
+        32
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584919,
+      "calculadoMin": 178,
+      "sumula": {
+        "sets": [
+          33,
+          37,
+          35,
+          34,
+          27
+        ],
+        "total": 179
+      },
+      "scoutMin": [
+        33,
+        37,
+        35,
+        34,
+        27
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584920,
+      "calculadoMin": 86,
+      "sumula": {
+        "sets": [
+          25,
+          28,
+          27
+        ],
+        "total": 87
+      },
+      "scoutMin": [
+        25,
+        28,
+        27
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584921,
+      "calculadoMin": 166,
+      "sumula": null,
+      "scoutMin": [
+        33,
+        35,
+        29,
+        34,
+        22
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584922,
+      "calculadoMin": 203,
+      "sumula": {
+        "sets": [
+          39,
+          47,
+          36,
+          35,
+          34
+        ],
+        "total": 204
+      },
+      "scoutMin": [
+        39,
+        47,
+        36,
+        35,
+        34
+      ],
+      "conflitoData": false
+    },
+    {
+      "id": 2584925,
+      "calculadoMin": 96,
+      "sumula": {
+        "sets": [
+          30,
+          28,
+          32
+        ],
+        "total": 97
+      },
+      "scoutMin": [
+        30,
+        28,
+        32
+      ],
+      "conflitoData": false
+    }
+  ],
+  "acima60s": [
+    {
+      "jogo": 2584883,
+      "ordem": 174,
+      "ms": 228072
+    },
+    {
+      "jogo": 2584907,
+      "ordem": 139,
+      "ms": 63776
+    }
+  ],
+  "configuracoes": {
+    "winningScore": {
+      "3": 61
+    },
+    "regularSetWin": {
+      "25": 61
+    },
+    "decidingSetWin": {
+      "15": 61
+    },
+    "maxSubstitution": {
+      "8": 61
+    },
+    "maxTimeout": {
+      "2": 61
+    },
+    "timeoutLength": {
+      "[30]": 61
+    },
+    "technicalTimeouts": {
+      "[]": 61
+    },
+    "setBreaks": {
+      "[180]": 61
+    },
+    "playersOnRoster": {
+      "14": 61
+    },
+    "liberoCanServe": {
+      "false": 61
+    },
+    "maxVideoChallenge": {
+      "2": 61
+    },
+    "videoChallengePerMatch": {
+      "false": 61
+    },
+    "midRallyChallenge": {
+      "false": 61
+    },
+    "sanctionsPerSet": {
+      "false": 61
+    },
+    "decidingSetSideChange": {
+      "true": 61
+    }
+  }
+}

@@ -57,7 +57,7 @@ export function EstatisticasTime({ eventos, jogadores, nomeTime, cor }: Props) {
       } else if (ev.tipo === "BLOQUEIO") {
         row.bloqueios++;
         row.total++;
-      } else if (ev.tipo === "ERRO_ADVERSARIO" || ev.tipo === "CARTAO_ADVERSARIO") {
+      } else if (ev.tipo === "ERRO_ADVERSARIO") {
         row.erros++;
       }
     });

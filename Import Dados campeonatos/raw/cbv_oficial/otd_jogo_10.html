@@ -1,0 +1,3525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name='robots' content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' />
+<style id="otd-br-style">.otd-br-control{display:inline-flex!important;align-items:center;gap:6px;margin:8px 10px 8px 0;font:14px/1.4 Arial,sans-serif;color:#17384e;cursor:pointer;white-space:nowrap}.otd-br-control input{appearance:auto!important;width:16px!important;height:16px!important;margin:0!important;accent-color:#17384e}.otd-br-hidden{display:none!important}.otd-br-empty{padding:12px 0;color:#425b66}#otd-agenda-home .ah-tools>div{flex-wrap:wrap}.otd-br-toolbar{display:flex;flex-wrap:wrap;align-items:center}</style><script id="otd-jogos-primeiro">(() => {
+ 'use strict';
+ const selector='.otd-slf,.otd-slm,.ocf-body,.nbb-view,.otdbc,#otd-mundial-26,.otd-br-table,[data-otd-games-first]';
+ const text=n=>n.textContent.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+ function order(root){
+  const nodes=[...root.children];
+  const rank=nodes.findIndex(n=>/^H[2-4]$/.test(n.tagName)&&/^classifica/.test(text(n)));
+  const games=nodes.findIndex(n=>/^H[2-4]$/.test(n.tagName)&&/^jogos/.test(text(n)));
+  if(rank<0||games<0||rank>games)return;
+  const last=nodes.slice(games+1).filter(n=>n.matches('article,details,.nbb-match,.bcla-match')||(n.matches('section')&&n.querySelector('article'))).at(-1);
+  if(!last)return;
+  // Move the existing ranking nodes, preserving event listeners and game navigation.
+  const block=nodes.slice(rank,games).filter(n=>!n.matches('label,nav,script,style,.otd-br-control'));
+  const frag=document.createDocumentFragment();block.forEach(n=>frag.append(n));last.after(frag);
+ }
+ function handball(){
+  for(const rank of document.querySelectorAll('[data-hc-url*="mode=rank"]')){
+   const parent=rank.parentElement;
+   const games=[...parent.children].find(n=>n.matches('[data-hc-url*="mode=games"]'));
+   if(!games||!(rank.compareDocumentPosition(games)&Node.DOCUMENT_POSITION_FOLLOWING))continue;
+   let heading=games.previousElementSibling;
+   while(heading&&!/^H[2-4]$/.test(heading.tagName)&&heading!==rank)heading=heading.previousElementSibling;
+   if(!heading||heading===rank||!/^tabela de jogos|^jogos/.test(text(heading)))continue;
+   let target=rank.previousElementSibling;
+   if(!target||!/^H[2-4]$/.test(target.tagName))target=rank;
+   const block=[];for(let n=heading;n;n=n.nextElementSibling){block.push(n);if(n===games)break;}
+   const frag=document.createDocumentFragment();block.forEach(n=>frag.append(n));target.before(frag);
+  }
+ }
+ function start(){
+  let pending=false;
+  const apply=()=>{pending=false;document.querySelectorAll(selector).forEach(order);handball();};
+  apply();new MutationObserver(()=>{if(!pending){pending=true;queueMicrotask(apply);}}).observe(document.body,{childList:true,subtree:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script><script id="otd-br-filter">(() => {
+ 'use strict';
+ if (window.OTDOnlyBrazil) return;
+ const storageKey='otd-only-brazil-v1', controls=new Set(), homes=new Map();
+ let enabled=false;try{enabled=localStorage.getItem(storageKey)==='1';}catch{}
+ const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const domestic=new Set(['m','f','b','fut','pf','gauchao']);
+ const clubs=new Set(['osasco','osasco sao cristovao saude','sesi bauru','sesi volei bauru','praia clube','itambe minas','gerdau minas','sada cruzeiro','volei renata','flamengo','sesi franca','franca','minas','minas storm']);
+ const country=v=>/^(bra|br|brasil|brazil)$/i.test(String(v??'').trim());
+ function textBR(value){const s=String(value??'');return s.includes('🇧🇷')||/(^|[^a-z])(?:brasil|brazil|bra)(?=$|[^a-z])/i.test(s);}
+ function participant(p){
+  if(typeof p==='string')return textBR(p)||clubs.has(norm(p));
+  if(!p||typeof p!=='object')return false;
+  if(p.isBrazilian===true||p.is_brazilian===true)return true;
+  return ['country','countryCode','country_code','nation','nationality','noc','federation'].some(k=>country(p[k]))||['name','label','fullName'].some(k=>textBR(p[k]))||['players','athletes','members','participants'].some(k=>Array.isArray(p[k])&&p[k].some(participant));
+ }
+ function matches(g){
+  if(!g)return false;
+  if(g.brazilian===true||g.has_brazilian===true||g.isBrazilian===true||domestic.has(g.k))return true;
+  if(g.brazilian===false||g.has_brazilian===false)return false;
+  return ['n','names','participants','players','athletes','teams','countries','nationalities'].some(k=>Array.isArray(g[k])&&g[k].some(p=>country(p)||participant(p)))||participant(g.home)||participant(g.away);
+ }
+ function sync(value){
+  enabled=Boolean(value);try{localStorage.setItem(storageKey,enabled?'1':'0');}catch{}
+  for(const input of controls)if(input.isConnected&&input.checked!==enabled){input.checked=enabled;if(input.closest('.otd-pipe'))input.dispatchEvent(new Event('change',{bubbles:true}));}
+  for(const redraw of homes.values())redraw();
+  for(const state of tableStates.values())applyTable(state);
+ }
+ function checkbox(){const label=document.createElement('label');label.className='otd-br-control';const input=document.createElement('input');input.type='checkbox';input.checked=enabled;input.setAttribute('aria-label','Só brasileiros');input.addEventListener('change',()=>sync(input.checked));label.append(input,document.createTextNode('Só brasileiros'));controls.add(input);return label;}
+ function mountHome(root,redraw){
+  if(homes.has(root))return;
+  const select=root.querySelector('[data-sport]');if(!select)return;
+  homes.set(root,redraw);select.after(checkbox());
+  // Learn Brazilian clubs from the domestic source, not from an event's host nation.
+  try{const data=JSON.parse(root.querySelector('script[type="application/json"]').textContent);for(const k of domestic)for(const game of data[k]||[])for(const name of game.n||[])if(!/vencedor|definir/i.test(name))clubs.add(norm(name));}catch{}
+ }
+ const tableStates=new Map();
+ const rootSelector='.otd-itapema,.oip,.otdw,.otd-bcla,.otdtb,.otd-br-table,.otdbc,#otd-mundial-26,[data-hc-url]';
+ function single(root){return Boolean(root.dataset.game||root.dataset.slot||Number(root.dataset.id)>0||Number(root.dataset.jogo)>0||/[?&]jogo=[1-9]/.test(root.dataset.api||''));}
+ function domBR(node,domesticTable){
+  if(domesticTable)return true;
+  if(node.dataset.brazilian==='true'||/(?:^| )(?:OVC|SES|BRA)(?: |$)/.test(node.dataset.codes||node.dataset.code||''))return true;
+  const names=[...(node.matches('tr')?[node.cells[0],node.cells[1]].filter(Boolean):[]),...node.querySelectorAll('tbody tr > :first-child,.vq-name:not(.vq-label),.ocf-team>span,.ah-team>span,.otdpi-grid>span:not(.otdpi-head)')];
+  if(names.some(n=>textBR(n.textContent)||clubs.has(norm(n.textContent))))return true;
+  return [...node.querySelectorAll('[data-country],[data-noc],tbody img,.vq-name img,.ocf-team img')].some(n=>country(n.dataset.country||n.dataset.noc)||textBR(n.getAttribute('alt'))||/(?:\/|country=|flag-)(?:br|bra)(?:[.\/&?_-]|$)/i.test(n.getAttribute('src')||''));
+ }
+ function applyTable(state){
+  const {root,label}=state;if(!root.isConnected)return;
+  if(!label.isConnected)root.prepend(label);
+  const domesticTable=root.matches('.otd-nbb26,.otd-slf,.otd-slm,.ocf');
+  const games=[...root.querySelectorAll('article:not(.otd-relacionada-item),.nbb-match,.bcla-match,.otdpi-hand')].filter(n=>{const parent=n.parentElement.closest('article,.nbb-match,.bcla-match,.otdpi-hand');return !parent||!root.contains(parent);});
+  for(const game of games)game.classList.toggle('otd-br-hidden',enabled&&!domBR(game,domesticTable));
+  // Classification tables always retain the complete field.
+  const empty=games.length>0&&enabled&&games.every(g=>g.classList.contains('otd-br-hidden'));
+  if(empty&&!state.empty){state.empty=document.createElement('p');state.empty.className='otd-br-empty';state.empty.setAttribute('role','status');state.empty.textContent='Nenhum confronto com brasileiros nesta seleção.';label.after(state.empty);}
+  if(!empty&&state.empty){state.empty.remove();state.empty=null;}
+ }
+ function scan(){
+  for(const root of document.querySelectorAll(rootSelector)){
+   if(single(root)||root.matches('.otd-nbb26,.otd-slf,.otd-slm,.ocf,[data-domestic="true"]')||/[?&]mode=rank(?:&|$)/.test(root.dataset.hcUrl||'')||tableStates.has(root))continue;
+   const label=checkbox(),state={root,label,empty:null};tableStates.set(root,state);root.prepend(label);
+   let pending=false;new MutationObserver(records=>{if(!records.some(r=>r.type==='childList'||r.type==='characterData'))return;if(!pending){pending=true;queueMicrotask(()=>{pending=false;applyTable(state);});}}).observe(root,{childList:true,subtree:true,characterData:true});applyTable(state);
+  }
+  // Reuse the WSL control and its native data filter; no duplicate checkbox.
+  for(const root of document.querySelectorAll('.otd-pipe')){
+   const input=root.querySelector('input[type="checkbox"]');if(!input||controls.has(input))continue;
+   controls.add(input);input.addEventListener('change',()=>sync(input.checked));
+   if(input.checked!==enabled){input.checked=enabled;input.dispatchEvent(new Event('change',{bubbles:true}));}
+   const label=input.closest('label');if(label){for(const n of label.childNodes)if(n.nodeType===3&&/brasileir/i.test(n.textContent))n.textContent=' Só brasileiros';}
+  }
+ }
+ window.OTDOnlyBrazil={matches,accept:g=>!enabled||matches(g),mountHome,set:sync,get enabled(){return enabled;}};
+ window.addEventListener('storage',e=>{if(e.key===storageKey)sync(e.newValue==='1');});
+ const start=()=>{scan();let timer;new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(scan,100);}).observe(document.body,{childList:true,subtree:true});};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+	<!-- This site is optimized with the Yoast SEO Premium plugin v28.5 (Yoast SEO v29.1) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->
+	<title>Goiás x Itambé Minas | Superliga Masculina 2026/27</title>
+	<meta name="description" content="Confira o placar, o resultado e as informações de Goiás x Itambé Minas pela Superliga Masculina 2026/27 no Olimpíada Todo Dia." />
+	<link rel="canonical" href="https://www.olimpiadatododia.com.br/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas/" />
+	<meta property="og:locale" content="pt_BR" />
+	<meta property="og:type" content="article" />
+	<meta property="og:title" content="Goiás x Itambé Minas — Superliga Masculina 2026/27" />
+	<meta property="og:description" content="Confira o placar, o resultado e as informações de Goiás x Itambé Minas pela Superliga Masculina 2026/27 no Olimpíada Todo Dia." />
+	<meta property="og:url" content="https://www.olimpiadatododia.com.br/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas/" />
+	<meta property="og:site_name" content="Olimpíada Todo Dia" />
+	<meta property="article:publisher" content="https://www.facebook.com/OlimpiadaTodoDia" />
+	<meta property="article:modified_time" content="2026-12-07T17:04:08+00:00" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:site" content="@otd_oficial" />
+	<script type="application/ld+json" class="yoast-schema-graph">{"@context":"https:\/\/schema.org","@graph":[{"@type":"NewsArticle","@id":"https:\/\/www.olimpiadatododia.com.br\/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas\/#article","isPartOf":{"@id":"https:\/\/www.olimpiadatododia.com.br\/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas\/"},"author":{"name":"Fernando Gavini","@id":"https:\/\/www.olimpiadatododia.com.br\/#\/schema\/person\/1bc620bb37f42ab0085e7dd3c9e59094"},"headline":"Goiás x Itambé Minas — Superliga Masculina 2026\/27","datePublished":"2026-12-07T15:42:43+00:00","dateModified":"2026-12-07T17:04:08+00:00","mainEntityOfPage":{"@id":"https:\/\/www.olimpiadatododia.com.br\/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas\/"},"wordCount":103,"publisher":{"@id":"https:\/\/www.olimpiadatododia.com.br\/#organization"},"inLanguage":"pt-BR","copyrightYear":"2026","copyrightHolder":{"@id":"https:\/\/www.olimpiadatododia.com.br\/#organization"}},{"@type":"WebPage","@id":"https:\/\/www.olimpiadatododia.com.br\/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas\/","url":"https:\/\/www.olimpiadatododia.com.br\/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas\/","name":"Goiás x Itambé Minas | Superliga Masculina 2026\/27","isPartOf":{"@id":"https:\/\/www.olimpiadatododia.com.br\/#website"},"datePublished":"2026-12-07T15:42:43+00:00","dateModified":"2026-12-07T17:04:08+00:00","description":"Confira o placar, o resultado e as informações de Goiás x Itambé Minas pela Superliga Masculina 2026\/27 no Olimpíada Todo Dia.","breadcrumb":{"@id":"https:\/\/www.olimpiadatododia.com.br\/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas\/#breadcrumb"},"inLanguage":"pt-BR","potentialAction":[{"@type":"ReadAction","target":["https:\/\/www.olimpiadatododia.com.br\/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas\/"]}]},{"@type":"BreadcrumbList","@id":"https:\/\/www.olimpiadatododia.com.br\/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas\/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https:\/\/www.olimpiadatododia.com.br\/"},{"@type":"ListItem","position":2,"name":"Goiás x Itambé Minas — Superliga Masculina 2026\/27"}]},{"@type":"WebSite","@id":"https:\/\/www.olimpiadatododia.com.br\/#website","url":"https:\/\/www.olimpiadatododia.com.br\/","name":"Olimpíada Todo Dia","description":"Portal do Esporte Olímpico e Paralímpico do Brasil","publisher":{"@id":"https:\/\/www.olimpiadatododia.com.br\/#organization"},"potentialAction":[{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https:\/\/www.olimpiadatododia.com.br\/?s={search_term_string}"},"query-input":{"@type":"PropertyValueSpecification","valueRequired":true,"valueName":"search_term_string"}}],"inLanguage":"pt-BR"},{"@type":"Organization","@id":"https:\/\/www.olimpiadatododia.com.br\/#organization","name":"Olimpíada Todo Dia","url":"https:\/\/www.olimpiadatododia.com.br\/","logo":{"@type":"ImageObject","inLanguage":"pt-BR","@id":"https:\/\/www.olimpiadatododia.com.br\/#\/schema\/logo\/image\/","url":"https:\/\/www.olimpiadatododia.com.br\/wp-content\/uploads\/2022\/12\/logo_otd.png","contentUrl":"https:\/\/www.olimpiadatododia.com.br\/wp-content\/uploads\/2022\/12\/logo_otd.png","width":103,"height":70,"caption":"Olimpíada Todo Dia"},"image":{"@id":"https:\/\/www.olimpiadatododia.com.br\/#\/schema\/logo\/image\/"},"sameAs":["https:\/\/www.facebook.com\/OlimpiadaTodoDia","https:\/\/x.com\/otd_oficial"]},{"@type":"Person","@id":"https:\/\/www.olimpiadatododia.com.br\/#\/schema\/person\/1bc620bb37f42ab0085e7dd3c9e59094","name":"Fernando Gavini","image":{"@type":"ImageObject","inLanguage":"pt-BR","@id":"https:\/\/secure.gravatar.com\/avatar\/e18294bf46ff2fd87a38b32645ae6fbfda3dde7109fadece8cf743d5f35210fa?s=96&d=mm&r=g","url":"https:\/\/secure.gravatar.com\/avatar\/e18294bf46ff2fd87a38b32645ae6fbfda3dde7109fadece8cf743d5f35210fa?s=96&d=mm&r=g","contentUrl":"https:\/\/secure.gravatar.com\/avatar\/e18294bf46ff2fd87a38b32645ae6fbfda3dde7109fadece8cf743d5f35210fa?s=96&d=mm&r=g","caption":"Fernando Gavini"},"description":"Fundador e diretor de conteúdo do Olimpíada Todo Dia Jornalista esportivo desde 1997 com experiência em coberturas de Jogos Olímpicos, Copas do Mundo, Mundiais, Jogos Pan-Americanos e muito mais. Teve passagens por ESPN, Portal Terra, TV Gazeta, Gazeta Esportiva, Agora São Paulo e Agência Estado","sameAs":["https:\/\/www.olimpiadatododia.com.br","https:\/\/www.facebook.com\/fernando.gavini.7","https:\/\/www.instagram.com\/fernandogavini\/?hl=pt","https:\/\/br.linkedin.com\/in\/fernando-gavini-23719036","https:\/\/x.com\/https:\/\/twitter.com\/fernandogavini"],"url":"https:\/\/www.olimpiadatododia.com.br\/author\/gavini\/"}]}</script>
+	<!-- / Yoast SEO Premium plugin. -->
+
+
+<link rel='dns-prefetch' href='//www.googletagmanager.com' />
+<link rel='dns-prefetch' href='//fonts.googleapis.com' />
+<link href='https://fonts.gstatic.com' crossorigin rel='preconnect' />
+<link rel="alternate" type="application/rss+xml" title="Feed para Olimpíada Todo Dia &raquo;" href="https://www.olimpiadatododia.com.br/feed/" />
+<link rel="alternate" type="application/rss+xml" title="Feed de comentários para Olimpíada Todo Dia &raquo;" href="https://www.olimpiadatododia.com.br/comments/feed/" />
+<style>.otd-set-board a.otd-tennis-cell{display:block;color:inherit!important;text-decoration:none!important}</style><link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://www.olimpiadatododia.com.br/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.olimpiadatododia.com.br%2Fsuperliga-masculina-2026-27-jogo-10-goias-x-itambe-minas%2F" />
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://www.olimpiadatododia.com.br/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.olimpiadatododia.com.br%2Fsuperliga-masculina-2026-27-jogo-10-goias-x-itambe-minas%2F&#038;format=xml" />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<link rel='stylesheet' id='wp-block-library-css' href='https://www.olimpiadatododia.com.br/wp-includes/css/dist/block-library/style.min.css?ver=43a2ee0a474bad15e8eb7ef1b4735a95' media='all' />
+<style id="classic-theme-styles-inline-css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/wp-includes/css/classic-themes.min.css */
+</style>
+<link rel='stylesheet' id='jetpack-block-podcast-episode-css' href='https://www.olimpiadatododia.com.br/wp-content/plugins/jetpack/jetpack_vendor/automattic/jetpack-podcast/dist/blocks/podcast-episode/style.css?minify=false&#038;ver=479c6a3f4f2392c72b11' media='all' />
+<link rel='stylesheet' id='jetpack-forms-layout-css' href='https://www.olimpiadatododia.com.br/wp-content/plugins/jetpack/jetpack_vendor/automattic/jetpack-forms/src/../dist/contact-form/css/jetpack-forms-layout.css?ver=16.4' media='all' />
+<link rel='stylesheet' id='jetpack-block-paypal-payment-buttons-css' href='https://www.olimpiadatododia.com.br/wp-content/plugins/jetpack/jetpack_vendor/automattic/jetpack-paypal-payments/dist/paypal-payment-buttons/style.css?minify=false&#038;ver=563b387a790ea8ca1677' media='all' />
+<link rel='stylesheet' id='mediaelement-css' href='https://www.olimpiadatododia.com.br/wp-includes/js/mediaelement/mediaelementplayer-legacy.min.css?ver=4.2.17' media='all' />
+<link rel='stylesheet' id='wp-mediaelement-css' href='https://www.olimpiadatododia.com.br/wp-includes/js/mediaelement/wp-mediaelement.min.css?ver=43a2ee0a474bad15e8eb7ef1b4735a95' media='all' />
+<style id="elasticpress-related-posts-style-inline-css">
+.editor-styles-wrapper .wp-block-elasticpress-related-posts ul,.wp-block-elasticpress-related-posts ul{list-style-type:none;padding:0}.editor-styles-wrapper .wp-block-elasticpress-related-posts ul li a>div{display:inline}
+
+/*# sourceURL=https://www.olimpiadatododia.com.br/wp-content/plugins/elasticpress/dist/css/related-posts-block-styles.css */
+</style>
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+:root :where(.wp-block-icon svg){width: 24px;}
+:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-term-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-term-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}
+:root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+<link rel='stylesheet' id='cookie-notice-front-css' href='https://www.olimpiadatododia.com.br/wp-content/plugins/cookie-notice/css/front.min.css?ver=3.1.1' media='all' />
+<link rel='stylesheet' id='essential-addons-kit-elementor-lite-css' href='https://www.olimpiadatododia.com.br/wp-content/plugins/essential-addons-kit-elementor-lite/public/css/essential-addons-kit-elementor-lite-public.css?ver=1.0.2' media='all' />
+<link rel='stylesheet' id='otd-placares-clicaveis-css' href='https://www.olimpiadatododia.com.br/wp-content/plugins/otd-placares-clicaveis/placares.css?ver=1.0.1' media='all' />
+<link rel='stylesheet' id='otdpi-css' href='https://www.olimpiadatododia.com.br/wp-content/plugins/otd-placares-internacionais/placares.css?ver=1.2' media='all' />
+<link rel='stylesheet' id='otd-quadra-css' href='https://www.olimpiadatododia.com.br/wp-content/plugins/otd-superliga-quadra/quadra.css?ver=1.1.0' media='all' />
+<link rel='stylesheet' id='otd-volei-quadros-css' href='https://www.olimpiadatododia.com.br/wp-content/plugins/otd-volei-quadros/placar.css?ver=2.0' media='all' />
+<style id="jetpack-stats-inline-css">
+img#wpstats{display:none}
+/*# sourceURL=jetpack-stats-inline-css */
+</style>
+<link rel='stylesheet' id='ep_general_styles-css' href='https://www.olimpiadatododia.com.br/wp-content/plugins/elasticpress/dist/css/general-styles.css?ver=66295efe92a630617c00' media='all' />
+<link rel='stylesheet' id='mvp-custom-style-css' href='https://www.olimpiadatododia.com.br/wp-content/themes/the-league-old/style.css?ver=43a2ee0a474bad15e8eb7ef1b4735a95' media='all' />
+<style id="mvp-custom-style-inline-css">
+
+
+#mvp-wallpaper {
+	background: url() no-repeat 50% 0;
+	}
+
+a,
+a:visited,
+.post-info-name a,
+ul.mvp-author-info-list li.mvp-author-info-name span a,
+.woocommerce .woocommerce-breadcrumb a {
+	color: #f7941d;
+	}
+
+#mvp-comments-button a,
+#mvp-comments-button span.mvp-comment-but-text,
+a.mvp-inf-more-but,
+.sp-template a,
+.sp-data-table a {
+	color: #f7941d !important;
+	}
+
+#mvp-comments-button a:hover,
+#mvp-comments-button span.mvp-comment-but-text:hover,
+a.mvp-inf-more-but:hover {
+	border: 1px solid #f7941d;
+	color: #f7941d !important;
+	}
+
+a:hover,
+.mvp-feat4-sub-text h2 a:hover,
+span.mvp-widget-head-link a,
+.mvp-widget-list-text1 h2 a:hover,
+.mvp-blog-story-text h2 a:hover,
+.mvp-side-tab-text h2 a:hover,
+.mvp-more-post-text h2 a:hover,
+span.mvp-blog-story-author a,
+.woocommerce .woocommerce-breadcrumb a:hover,
+#mvp-side-wrap a:hover,
+.mvp-post-info-top h3 a:hover,
+#mvp-side-wrap .mvp-widget-feat-text h3 a:hover,
+.mvp-widget-author-text h3 a:hover,
+#mvp-side-wrap .mvp-widget-author-text h3 a:hover {
+	color: #f05a28 !important;
+	}
+
+#mvp-main-nav-wrap,
+#mvp-fly-wrap,
+ul.mvp-fly-soc-list li a:hover {
+	background: #ffffff;
+	}
+
+ul.mvp-fly-soc-list li a {
+	color: #ffffff !important;
+	}
+
+#mvp-nav-menu ul li a,
+span.mvp-nav-soc-head,
+span.mvp-nav-search-but,
+span.mvp-nav-soc-but,
+nav.mvp-fly-nav-menu ul li.menu-item-has-children:after,
+nav.mvp-fly-nav-menu ul li.menu-item-has-children.tog-minus:after,
+nav.mvp-fly-nav-menu ul li a,
+span.mvp-fly-soc-head {
+	color: #333333;
+	}
+
+ul.mvp-fly-soc-list li a:hover {
+	color: #333333 !important;
+	}
+
+.mvp-fly-but-wrap span,
+ul.mvp-fly-soc-list li a {
+	background: #333333;
+	}
+
+ul.mvp-fly-soc-list li a:hover {
+	border: 2px solid #333333;
+	}
+
+#mvp-nav-menu ul li.menu-item-has-children ul.sub-menu li a:after,
+#mvp-nav-menu ul li.menu-item-has-children ul.sub-menu li ul.sub-menu li a:after,
+#mvp-nav-menu ul li.menu-item-has-children ul.sub-menu li ul.sub-menu li ul.sub-menu li a:after,
+#mvp-nav-menu ul li.menu-item-has-children ul.mvp-mega-list li a:after,
+#mvp-nav-menu ul li.menu-item-has-children a:after {
+	border-color: #333333 transparent transparent transparent;
+	}
+
+#mvp-nav-menu ul li:hover a,
+span.mvp-nav-search-but:hover,
+span.mvp-nav-soc-but:hover,
+#mvp-nav-menu ul li ul.mvp-mega-list li a:hover,
+nav.mvp-fly-nav-menu ul li a:hover {
+	color: #f05a28 !important;
+	}
+
+#mvp-nav-menu ul li:hover a {
+	border-bottom: 1px solid #f05a28;
+	}
+
+.mvp-fly-but-wrap:hover span {
+	background: #f05a28;
+	}
+
+#mvp-nav-menu ul li.menu-item-has-children:hover a:after {
+	border-color: #f05a28 transparent transparent transparent !important;
+	}
+
+ul.mvp-score-list li:hover {
+	border: 1px solid #f05a28;
+	}
+
+.es-nav span:hover a,
+ul.mvp-side-tab-list li span.mvp-side-tab-head i {
+	color: #f05a28;
+	}
+
+span.mvp-feat1-cat,
+.mvp-vid-box-wrap,
+span.mvp-post-cat,
+.mvp-prev-next-text a,
+.mvp-prev-next-text a:visited,
+.mvp-prev-next-text a:hover,
+.mvp-mob-soc-share-but {
+	background: #f05a28;
+	}
+
+.woocommerce .star-rating span:before,
+.woocommerce-message:before,
+.woocommerce-info:before,
+.woocommerce-message:before {
+	color: #f05a28;
+	}
+
+.woocommerce .widget_price_filter .ui-slider .ui-slider-range,
+.woocommerce .widget_price_filter .ui-slider .ui-slider-handle,
+.woocommerce span.onsale,
+.woocommerce #respond input#submit.alt,
+.woocommerce a.button.alt,
+.woocommerce button.button.alt,
+.woocommerce input.button.alt,
+.woocommerce #respond input#submit.alt:hover,
+.woocommerce a.button.alt:hover,
+.woocommerce button.button.alt:hover,
+.woocommerce input.button.alt:hover {
+	background-color: #f05a28;
+	}
+
+span.mvp-sec-head,
+.mvp-authors-name {
+	border-bottom: 1px solid #f05a28;
+	}
+
+.woocommerce-error,
+.woocommerce-info,
+.woocommerce-message {
+	border-top-color: #f05a28;
+	}
+
+#mvp-nav-menu ul li a,
+nav.mvp-fly-nav-menu ul li a,
+#mvp-foot-nav ul.menu li a,
+#mvp-foot-menu ul.menu li a {
+	font-family: 'Comfortaa', sans-serif;
+	}
+
+body,
+.mvp-feat1-text p,
+.mvp-feat4-main-text p,
+.mvp-feat2-main-text p,
+.mvp-feat3-main-text p,
+.mvp-feat4-sub-text p,
+.mvp-widget-list-text1 p,
+.mvp-blog-story-text p,
+.mvp-blog-story-info,
+span.mvp-post-excerpt,
+ul.mvp-author-info-list li.mvp-author-info-name p,
+ul.mvp-author-info-list li.mvp-author-info-name span,
+.mvp-post-date,
+span.mvp-feat-caption,
+span.mvp-feat-caption-wide,
+#mvp-content-main p,
+#mvp-author-box-text p,
+.mvp-more-post-text p,
+#mvp-404 p,
+#mvp-foot-copy,
+#searchform input,
+span.mvp-author-page-desc,
+#woo-content p,
+.mvp-search-text p,
+#comments .c p,
+.mvp-widget-feat-text p {
+	font-family: 'Titillium Web', sans-serif;
+	}
+
+span.mvp-nav-soc-head,
+.mvp-score-status p,
+.mvp-score-teams p,
+ul.mvp-feat2-list li h3,
+.mvp-feat4-sub-text h3,
+.mvp-widget-head-wrap h4,
+span.mvp-widget-head-link,
+.mvp-widget-list-text1 h3,
+.mvp-blog-story-text h3,
+ul.mvp-side-tab-list li span.mvp-side-tab-head,
+.mvp-side-tab-text h3,
+span.mvp-post-cat,
+.mvp-post-tags,
+span.mvp-author-box-name,
+#mvp-comments-button a,
+#mvp-comments-button span.mvp-comment-but-text,
+span.mvp-sec-head,
+a.mvp-inf-more-but,
+.pagination span, .pagination a,
+.woocommerce ul.product_list_widget span.product-title,
+.woocommerce ul.product_list_widget li a,
+.woocommerce #reviews #comments ol.commentlist li .comment-text p.meta,
+.woocommerce .related h2,
+.woocommerce div.product .woocommerce-tabs .panel h2,
+.woocommerce div.product .product_title,
+#mvp-content-main h1,
+#mvp-content-main h2,
+#mvp-content-main h3,
+#mvp-content-main h4,
+#mvp-content-main h5,
+#mvp-content-main h6,
+#woo-content h1.page-title,
+.woocommerce .woocommerce-breadcrumb,
+.mvp-authors-name,
+#respond #submit,
+.comment-reply a,
+#cancel-comment-reply-link,
+span.mvp-feat1-cat,
+span.mvp-post-info-date,
+.mvp-widget-feat-text h3,
+.mvp-widget-author-text h3 a,
+.sp-table-caption {
+	font-family: 'Comfortaa', sans-serif !important;
+	}
+
+.mvp-feat1-text h2,
+.mvp-feat1-text h2.mvp-stand-title,
+.mvp-feat4-main-text h2,
+.mvp-feat4-main-text h2.mvp-stand-title,
+.mvp-feat1-sub-text h2,
+.mvp-feat2-main-text h2,
+.mvp-feat2-sub-text h2,
+ul.mvp-feat2-list li h2,
+.mvp-feat3-main-text h2,
+.mvp-feat3-sub-text h2,
+.mvp-feat4-sub-text h2 a,
+.mvp-widget-list-text1 h2 a,
+.mvp-blog-story-text h2 a,
+.mvp-side-tab-text h2 a,
+#mvp-content-main blockquote p,
+.mvp-more-post-text h2 a,
+h2.mvp-authors-latest a,
+.mvp-widget-feat-text h2 a,
+.mvp-widget-author-text h2 a {
+	font-family: 'Roboto Condensed', sans-serif;
+	}
+
+h1.mvp-post-title,
+.mvp-cat-head h1,
+#mvp-404 h1,
+h1.mvp-author-top-head,
+#woo-content h1.page-title,
+.woocommerce div.product .product_title,
+.woocommerce ul.products li.product h3 {
+	font-family: 'Roboto', sans-serif;
+	}
+
+	
+
+	.mvp-nav-links {
+		display: none;
+		}
+		
+
+	.mvp-post-content-out {
+		margin-right: -72px !important;
+		}
+	.mvp-post-content-in {
+		margin-right: 72px !important;
+		}
+	#mvp-post-content {
+		text-align: center;
+		}
+	@media screen and (max-width: 767px){
+		.mvp-sec-pad .mvp-post-content-out, .mvp-sec-pad .mvp-post-content-out .mvp-post-content-in {
+		    margin-right: 0 !important;
+		}
+	}
+	.mvp-content-box {
+		margin: 0 auto;
+		max-width: 872px;
+		position: relative;
+		text-align: left;
+		}
+		
+
+	.single #mvp-foot-wrap {
+		padding-bottom: 70px;
+		}
+		
+
+ 	#mvp-top-nav-logo {
+    line-height: 0;
+    max-height: 60px;
+    padding: 3px 0;
+}
+.mvp-bot-nav-out {
+    float: right;
+    margin-left: -60px;
+    width: 100%;
+    margin-top: 4px;
+}
+
+#mvp-nav-menu ul, #mvp-nav-menu ul li {
+    float: right;
+}
+nav.mvp-fly-nav-menu ul li:first-child {
+    border-top: none;
+    margin-top: 10px;
+}
+nav.mvp-fly-nav-menu ul li a {
+    display: inline-block;
+    float: left;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 12px;
+    text-transform: uppercase;
+}
+.mvp-cat-head {
+    margin: 8px 0 0 40px;
+    height: 50px;
+}
+span.mvp-nav-search-but {
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    padding: 20px 0;
+}
+.mvp-cat-head h1 {
+    font-size: 36px;
+    font-family: "comfortaa";
+    margin-left: 180px;
+    color: #f05a28;
+}
+#mvp-nav-menu ul li a, #mvp-nav-menu ul li:hover a {
+    padding-top:17px;
+    padding-bottom: 1px;
+}
+#mvp-wallpaper {
+background-color: #ddd;
+}
+ul.mvp-side-tab-list li span.mvp-side-tab-head {
+    font-size: .6rem;
+}
+#mvp-top-nav-soc  {
+margin-top: 5px;
+}
+
+.mvp-score-teams-right {
+    float: right;
+    text-align: right;
+    width: 16%;
+    height: 30px;
+}
+.mvp-score-teams-left {
+    width: 84%;
+    height: 30px;
+}
+#mvp-score-wrap {
+    background: #f7941e;
+}
+ul.mvp-score-list li {
+    background: #f1592a;
+    border: 1px solid #FFF;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    -ms-border-radius: 3px;
+    -o-border-radius: 3px;
+    border-radius: 3px;
+    float: left;
+    margin: 7px 7px 7px 0;
+    padding: 3px 10px 6px;
+    width: 100px;
+    height: 47px;
+}
+.mvp-score-status p {
+    color: #fbce98;
+    font-weight: 400;
+    line-height: 1;
+}
+.mvp-score-nav-menu select {
+    background: #f1592a;
+font-family: 'Comfortaa', sans-serif;
+font-size: 14px;
+}
+.mvp-score-nav-menu select option {
+    background: #f1592a;
+font-family: 'Comfortaa', sans-serif;
+font-size: 14px;
+}
+#mvp-foot-soc {
+margin-bottom:0px;
+}
+.mvp-fly-but-wrap, .mvp-search-but-wrap {
+    margin-top: 4px;
+}
+span.mvp-blog-story-author {
+display:none;
+}
+ul.mvp-main-blog-wrap li.mvp-blog-story-wrap.Off {
+display:none;
+}
+@media (max-width: 768px) {
+div#mvp-top-nav-logo img {
+    max-width: 70px;
+}
+}
+.sip-point .sip-popup.sip-popup-right  {
+width:200px;
+}
+.sip-point .sip-popup.sip-popup-left {
+width:200px;
+}
+.tabclass {
+font-size:12px;
+}
+
+.mvp-footer-widget li a {
+font-family: "comfortaa";
+}
+.mvp-footer-widget li {
+float:left;
+padding-left:20px;
+}
+
+.page h1.mvp-post-title {
+text-align:left;
+}
+
+#mvp-nav-menu {
+visibility: hidden;
+}
+#mvp-foot-menu-wrap {
+padding:0px 0px 10px;
+}
+.mvp-widget-ad {
+width:48.5%;
+padding:30px 0 0 0;
+}
+.floatright {
+float:right;
+}
+.mvp-body-sec-wrap.teste {
+width:51.5%;
+}
+.mvp-body-sec-wrap.teste ul.mvp-widget-feat-list li  {
+width:46%;
+margin: 0 20px 20px 0;
+}
+.mvp-content-box {
+max-width:100%;
+}
+.mvp-sec-pad.jogosolimpicosdeinverno2014{
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/01/bg_especial.jpg");
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.jogosolimpicosdeinverno2014 .mvp-post-soc-out, body.category-jogosolimpicosdeinverno2014 .mvp-main-body-blog, body.category-jogosolimpicosdeinverno2014 .mvp-side-tab-wrap, .mvp-sec-pad.jogosolimpicosdeinverno2014 .mvp-side-widget, .mvp-sec-pad.jogosolimpicosdeinverno2014 #mvp-more-post-wrap, section.jogosolimpicosdeinverno2014 {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+.mvp-post-cat.jogosolimpicosdeinverno2014 {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/01/header_jogos.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 700px;
+    height: 70px;
+}
+.mvp-post-cat.jogosolimpicosdeinverno2014 span {
+color:#205051;
+line-height:115px;
+}
+.mvp-post-cat.jogos-olimpicos-de-inverno .mvp-post-date {
+color:#000;
+}
+h1.Jogos {
+font-size:26px;
+color:#205051;
+}
+.category-jogosolimpicosdeinverno2014 .mvp-cat-head, h1.jogosolimpicosdeinverno2014 {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/01/header_jogos.png);
+	background-repeat: no-repeat;
+width:650px;
+}
+
+body.category-jogosolimpicosdeinverno2014 .mvp-sec-pad {
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/01/bg_especial.jpg");
+    background-repeat: repeat-y;
+}
+ul.lcp_catlist li a{
+color:#205051;
+}
+h1.jogosolimpicosdeinverno2014 {
+    padding-left: 200px;
+    color: #205051;
+    padding-bottom: 30px;
+}
+.gold, .silver, .bronze, .Total {
+text-align:center;
+}
+
+.mvp-sec-pad.voltaolimpica{
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/04/bg_volta.jpg");
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.voltaolimpica .mvp-post-soc-out, body.category-voltaolimpica .mvp-main-body-blog, body.category-voltaolimpica .mvp-side-tab-wrap, .mvp-sec-pad.voltaolimpica .mvp-side-widget, .mvp-sec-pad.voltaolimpica #mvp-more-post-wrap, section.voltaolimpica {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+body.category-voltaolimpica .mvp-sec-pad {
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/04/bg_volta.jpg");
+    background-repeat: repeat-y;
+}
+
+.category-voltaolimpica .mvp-cat-head, h1.voltaolimpica {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/04/header.png);
+	background-repeat: no-repeat;
+width:650px;
+}
+
+.mvp-post-cat.voltaolimpica {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/04/header.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 700px;
+    height: 70px;
+}
+section.voltaolimpica {
+padding:10px 0 0 0;
+}
+
+.mvp-sec-pad.minhamedalha{
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/05/bg_minha_medalha.jpg");
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.minhamedalha .mvp-post-soc-out, body.category-minhamedalha .mvp-main-body-blog, body.category-minhamedalha .mvp-side-tab-wrap, .mvp-sec-pad.minhamedalha .mvp-side-widget, .mvp-sec-pad.minhamedalha #mvp-more-post-wrap, section.minhamedalha {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+body.category-minhamedalha .mvp-sec-pad {
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/05/bg_minha_medalha.jpg");
+    background-repeat: repeat-y;
+}
+
+.category-minhamedalha .mvp-cat-head, h1.minhamedalha {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/05/header_minhamedalha.png);
+	background-repeat: no-repeat;
+width:650px;
+}
+
+.mvp-post-cat.minhamedalha {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/05/header_minhamedalha.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 700px;
+    height: 70px;
+}
+section.minhamedalha {
+padding:10px 0 0 0;
+}
+
+.mvp-sec-pad.otdentrevista{
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/05/bg_otdentrevista.jpg");
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.otdentrevista .mvp-post-soc-out, body.category-otdentrevista .mvp-main-body-blog, body.category-otdentrevista .mvp-side-tab-wrap, .mvp-sec-pad.otdentrevista .mvp-side-widget, .mvp-sec-pad.otdentrevista #mvp-more-post-wrap, section.otdentrevista {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+body.category-otdentrevista .mvp-sec-pad {
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/05/bg_otdentrevista.jpg");
+    background-repeat: repeat-y;
+}
+
+.category-otdentrevista .mvp-cat-head, h1.otdentrevista {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/05/header_otdentrevista.png);
+	background-repeat: no-repeat;
+width:650px;
+}
+
+.mvp-post-cat.otdentrevista {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/05/header_otdentrevista.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 700px;
+    height: 70px;
+}
+section.otdentrevista {
+padding:10px 0 0 0;
+}
+
+
+.mvp-sec-pad.jogos-sul-americanos{
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/05/bg_sudamericanos.jpg");
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.jogos-sul-americanos .mvp-post-soc-out, body.category-jogos-sul-americanos .mvp-main-body-blog, body.category-jogos-sul-americanos .mvp-side-tab-wrap, .mvp-sec-pad.jogos-sul-americanos .mvp-side-widget, .mvp-sec-pad.jogos-sul-americanos #mvp-more-post-wrap, section.jogos-sul-americanos {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+body.category-jogos-sul-americanos .mvp-sec-pad {
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/05/bg_sudamericanos.jpg");
+    background-repeat: repeat-y;
+}
+
+.category-jogos-sul-americanos .mvp-cat-head, h1.jogos-sul-americanos {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/05/header_sudamericanos.png);
+	background-repeat: no-repeat;
+width:650px;
+}
+
+.mvp-post-cat.jogos-sul-americanos {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/05/header_jogos-sul-americanos.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 700px;
+    height: 70px;
+}
+section.jogos-sul-americanos {
+padding:10px 0 0 0;
+}
+
+h1.Sul-Americanos {
+    font-size: 26px;
+    color: #fe0909;
+}
+
+body .mvp-sec-pad.nissan {
+    background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/07/bg_nissan_04.jpg);
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.nissan {
+color: #fff;
+}
+
+h1.nissan { font-family: 'Righteous', cursive;
+color: #fff;
+}
+
+.su-column-size-1-2 {
+    width: 45%;
+}
+
+span.nissan { 
+font-family: 'Righteous', cursive;
+font-size: 2.4rem;
+color: #bbb;
+}
+span.title-nissan {
+color:#fff;
+}
+div.data-nissan {
+padding:0 20px 10px 0;
+float:left;
+}
+span.medal-nissan {
+font-size: 1.6rem;
+color:#aaa;
+}
+div.line-nissan {
+    height: 60px;
+}
+.icones-nissan img{
+padding-right:10px;
+}
+.resultados {
+margin-bottom:20px;
+}
+span.cat-nissan {
+font-size: 1.0rem;
+color:#aaa;
+}
+.mvp-sec-pad.nissan  p{
+color:#fff;
+}
+.news-nissan {
+background:#fff;
+padding: 5px 5px;
+}
+.-skin-default .-items .-item .itembox {
+border: 0px;
+}
+
+.mvp-sec-pad.la-fora{
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/09/bg_la-fora.jpg");
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.la-fora .mvp-post-soc-out, body.category-la-fora .mvp-main-body-blog, body.category-la-fora .mvp-side-tab-wrap, .mvp-sec-pad.la-fora .mvp-side-widget, .mvp-sec-pad.la-fora #mvp-more-post-wrap, section.la-fora {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+body.category-la-fora .mvp-sec-pad {
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/09/bg_la-fora.jpg");
+    background-repeat: repeat-y;
+}
+
+.category-la-fora .mvp-cat-head, h1.la-fora {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/09/header_la-fora.png);
+	background-repeat: no-repeat;
+width:650px;
+}
+
+.mvp-post-cat.la-fora {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/09/header_la-fora.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 700px;
+    height: 70px;
+}
+section.la-fora {
+padding:10px 0 0 0;
+}
+
+h1.la-fora {
+    font-size: 26px;
+    color: #fe0909;
+}
+#mvp-content-main ul li, #mvp-content-main ol li {
+margin-left:40px;
+}
+.invisible {
+visibility:hidden;
+}
+
+.mvp-sec-pad.planeta-ippon{
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/bg_ippon.jpg");
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.planeta-ippon .mvp-post-soc-out, body.category-planeta-ippon .mvp-main-body-blog, body.category-planeta-ippon .mvp-side-tab-wrap, .mvp-sec-pad.planeta-ippon .mvp-side-widget, .mvp-sec-pad.ippon #mvp-more-post-wrap, section.planeta-ippon {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+body.category-planeta-ippon .mvp-sec-pad {
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/bg_ippon.jpg");
+    background-repeat: repeat-y;
+}
+
+.category-planeta-ippon .mvp-cat-head {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/header_ippon.png);
+	background-repeat: no-repeat;
+width:650px;
+}
+
+.mvp-post-cat.planeta-ippon {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/header_ippon.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 700px;
+    height: 70px;
+}
+section.planeta-ippon {
+padding:10px 0 0 0;
+}
+
+.mvp-sec-pad.cronicas-olimpicas{
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/bg_cronicas.jpg");
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.cronicas-olimpicas .mvp-post-soc-out, body.category-cronicas-olimpicas .mvp-main-body-blog, body.category-cronicas-olimpicas .mvp-side-tab-wrap, .mvp-sec-pad.cronicas-olimpicas .mvp-side-widget, .mvp-sec-pad.cronicas #mvp-more-post-wrap, section.cronicas-olimpicas {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+body.category-cronicas-olimpicas .mvp-sec-pad {
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/bg_cronicas.jpg");
+    background-repeat: repeat-y;
+}
+
+.category-cronicas-olimpicas .mvp-cat-head {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/header_cronicas.png);
+	background-repeat: no-repeat;
+width:650px;
+}
+
+.mvp-post-cat.cronicas-olimpicas {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/header_cronicas.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 700px;
+    height: 70px;
+}
+section.cronicas-olimpicas {
+padding:10px 0 0 0;
+}
+
+.mvp-sec-pad.under{
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/bg_under.jpg");
+    background-repeat: repeat-y;
+}
+body.category-under .mvp-main-body-blog, body.category-under .mvp-side-tab-wrap, .mvp-sec-pad.under .mvp-side-widget, .mvp-sec-pad.under #mvp-more-post-wrap, section.under {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+body.category-under .mvp-sec-pad {
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/bg_under.jpg");
+    background-repeat: repeat-y;
+}
+
+.category-under .mvp-cat-head {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/header_under.png);
+	background-repeat: no-repeat;
+width:650px;
+}
+
+.mvp-post-cat.under {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/header_under.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 700px;
+    height: 70px;
+}
+section.under {
+padding:10px 0 0 0;
+}
+
+body .mvp-sec-pad.under {
+    background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/bg_under.jpg);
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.under {
+color: #fff;
+}
+
+h1.under { font-family: 'Bai Jamjuree', sans-serif;
+color: #fff;
+    padding-left: 90px;
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/10/header_under_page.png);
+    background-repeat: no-repeat;
+}
+
+span.under { 
+font-family: 'Bai Jamjuree', sans-serif;
+font-size: 2.4rem;
+color: #bbb;
+}
+span.title-under {
+color:#fff;
+}
+div.data-under {
+padding:0 20px 10px 0;
+float:left;
+}
+span.medal-under {
+font-size: 1.6rem;
+color:#aaa;
+}
+div.line-under {
+    height: 60px;
+}
+.icones-under img{
+padding-right:10px;
+}
+.resultados {
+margin-bottom:20px;
+}
+span.cat-under {
+font-size: 1.0rem;
+color:#aaa;
+}
+.mvp-sec-pad.under  p{
+color:#fff;
+}
+.news-under {
+background:#fff;
+padding: 5px 5px;
+}
+
+body .mvp-sec-pad.pan {
+    background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/02/bg_pan.jpg);
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.pan {
+color: #fff;
+}
+
+h1.pan { font-family: 'Righteous', cursive;
+color: #fff;
+height:102px;
+padding:20px 0 0 86px;
+background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/02/logo_lima19.png);
+background-repeat: no-repeat;
+}
+
+span.pan { 
+font-family: 'Righteous', cursive;
+font-size: 2.4rem;
+color: #bbb;
+}
+span.title-pan {
+color:#fff;
+}
+div.data-pan {
+padding:0 20px 10px 0;
+float:left;
+}
+span.medal-pan {
+font-size: 1.6rem;
+color:#aaa;
+}
+div.line-pan {
+    height: 60px;
+}
+.icones-pan img{
+padding-right:10px;
+}
+.resultados {
+margin-bottom:20px;
+}
+span.cat-pan {
+font-size: 1.0rem;
+color:#aaa;
+}
+.mvp-sec-pad.pan  p{
+color:#fff;
+}
+.news-pan {
+background:#fff;
+padding: 5px 5px;
+}
+.nissan-header {
+    float: right;
+    position: absolute;
+    right: 0;
+}
+
+
+
+.mvp-sec-pad.pan .mvp-post-soc-out, body.category-pan .mvp-main-body-blog, body.category-pan .mvp-side-tab-wrap, .mvp-sec-pad.pan .mvp-side-widget, .mvp-sec-pad.pan #mvp-more-post-wrap, section.pan {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+.mvp-sec-pad.pan #shortcodes-ultimate-7, .mvp-sec-pad.pan #shortcodes-ultimate-8  {
+background-color:rgba(256, 256, 256, 0);
+}
+
+.mvp-sec-pad.pan .mvp-post-soc-out {
+    padding: 10px 10px 0 0;
+}
+.mvp-sec-pad.pan .mvp-post-soc-out.pan_home {
+background-color:rgba(256, 256, 256, 0);
+}
+
+
+
+.mvp-sec-pad.sitedohandebol{
+background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/03/bg_hand.jpg);
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.sitedohandebol .mvp-post-soc-out, body.category-sitedohandebol .mvp-main-body-blog, body.category-sitedohandebol .mvp-side-tab-wrap, .mvp-sec-pad.sitedohandebol .mvp-side-widget, .mvp-sec-pad.sitedohandebol #mvp-more-post-wrap, section.sitedohandebol {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+body.category-sitedohandebol .mvp-sec-pad {
+background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/03/bg_hand.jpg);
+    background-repeat: repeat-y;
+}
+
+.category-sitedohandebol .mvp-cat-head, h1.sitedohandebol {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/03/header_sdh.png);
+	background-repeat: no-repeat;
+width:650px;
+}
+
+.mvp-post-cat.sitedohandebol {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/03/header_sdh.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 700px;
+    height: 70px;
+}
+section.sitedohandebol {
+padding:10px 0 0 0;
+}
+.mvp-post-cat.jogos-pan-americanos {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/05/logo_lima19_02.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 642px;
+    height: 100px;
+}
+#mvp-article-head2 h1.mvp-post-title.pan {
+    width: 74%;
+}
+
+.mvp-sec-pad.sportsnetwork .mvp-post-soc-out, body.category-sportsnetwork .mvp-main-body-blog, body.category-sportsnetwork .mvp-side-tab-wrap, .mvp-sec-pad.sportsnetwork .mvp-side-widget, .mvp-sec-pad.sportsnetwork #mvp-more-post-wrap, section.sportsnetwork {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+body.category-sportsnetwork .mvp-sec-pad {
+background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/04/bg_sports.jpg);
+    background-repeat: repeat-y;
+}
+
+.category-sportsnetwork .mvp-cat-head, h1.sportsnetwork {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/04/header_sports_02.png);
+	background-repeat: no-repeat;
+width:650px;
+}
+
+.mvp-post-cat.sportsnetwork {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/04/header_sports.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 700px;
+    height: 90px;
+}
+section.sportsnetwork {
+padding:10px 0 0 0;
+}
+
+#mvp-article-wrap.category-jogos-pan-americanos .mvp-sec-pad {
+background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/02/bg_pan.jpg);
+    background-repeat: repeat-y;
+}
+#mvp-article-wrap.category-jogos-pan-americanos .mvp-sec-pad h1 {
+color:#fff;
+}
+#mvp-article-wrap.category-jogos-pan-americanos .mvp-sec-pad span.mvp-post-excerpt p {
+color:#eee;
+}
+#mvp-article-wrap.category-jogos-pan-americanos .mvp-sec-pad #mvp-content-main {
+background-color:rgba(256, 256, 256, 0.8);
+padding:0 10px;
+}
+#mvp-article-wrap.category-jogos-pan-americanos .mvp-sec-pad .mvp-side-widget {
+background-color:rgba(256, 256, 256, 0.8);
+}
+#mvp-article-wrap.category-jogos-pan-americanos  .mvp-post-date {
+color:#fff;
+}
+h3.mvp-post-cat.jogos-pan-americanos span 
+{color:#fff;
+line-height: 95px;
+margin-left: 60px;
+font-size:36px;}
+
+span.mvp-post-cat {
+    color: #f05a28;
+    font-size: 24px;
+    line-height: 75px;
+    background: none;
+    margin-left: 170px;
+}
+
+@media screen and (max-width: 479px) {	span.mvp-post-cat {
+    line-height: 55px;
+	font-size: 0.9rem;
+}
+.mvp-post-cat.jogos-pan-americanos {
+width: 100%;
+background-size: 98%;
+}
+h3.mvp-post-cat.jogos-pan-americanos span {
+line-height: 2.9rem;
+    margin-left: 8%;
+}
+h1.pan {
+background-size: 20%;
+padding: 3% 0 0 20%;
+height:62px;
+}
+.nissan-header img {
+width:70%;
+}
+.nissan-header {
+right: -12%;
+}
+#mvp-article-head2 h1.mvp-post-title.pan {
+width:60%;
+}
+
+}
+body.category-jogos-pan-americanos .mvp-sec-pad {
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2019/02/bg_pan.jpg");
+    background-repeat: repeat-y;
+}
+
+.category-jogos-pan-americanos .mvp-cat-head, h1.jogos-sul-americanos {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/02/logo_lima19.png);
+	background-repeat: no-repeat;
+width:650px;
+background-size: 6%;
+}
+.mvp-sec-pad.jogos-pan-americanos .mvp-post-soc-out, body.category-jogos-pan-americanos .mvp-main-body-blog, body.category-jogos-pan-americanos .mvp-side-tab-wrap, .mvp-sec-pad.jogos-pan-americanos .mvp-side-widget, .mvp-sec-pad.jogos-pan-americanos #mvp-more-post-wrap, section.jogos-pan-americanos {
+background-color:rgba(256, 256, 256, 0.8);
+}
+h1.JOGOS.PAN-AMERICANOS {
+    font-size: 26px;
+    color: #fe0909;
+    margin-left: 60px;
+}
+
+body .mvp-sec-pad.parapan {
+    background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/02/bg_pan.jpg);
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.parapan {
+color: #fff;
+}
+
+h1.parapan { font-family: 'Righteous', cursive;
+color: #fff;
+background-image: 
+}
+
+span.parapan { 
+font-family: 'Righteous', cursive;
+font-size: 2.4rem;
+color: #bbb;
+}
+sparapan.title-parapan {
+color:#fff;
+}
+div.data-parapan {
+padding:0 20px 10px 0;
+float:left;
+}
+sparapan.medal-parapan {
+font-size: 1.6rem;
+color:#aaa;
+}
+div.line-parapan {
+    height: 60px;
+}
+.icones-parapan img{
+padding-right:10px;
+}
+.resultados {
+margin-bottom:20px;
+}
+sparapan.cat-parapan {
+font-size: 1.0rem;
+color:#aaa;
+}
+.mvp-sec-pad.parapan  p{
+color:#fff;
+}
+.news-parapan {
+background:#fff;
+padding: 5px 5px;
+}
+
+#mvp-article-wrap.category-jogos-parapan-americanos .mvp-sec-pad {
+background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/02/bg_pan.jpg);
+    background-repeat: repeat-y;
+}
+
+body.category-jogos-parapan-americanos .mvp-sec-pad {
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2019/02/bg_pan.jpg");
+    background-repeat: repeat-y;
+}
+
+.category-jogos-parapan-americanos .mvp-cat-head, h1.jogos-parapan-americanos {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/06/logo_para_lima19.png);
+	background-repeat: no-repeat;
+width:650px;
+background-size: 10%;
+}
+
+.mvp-post-cat.jogos-parapan-americanos {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/06/logo_para_lima19.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 700px;
+    height: 100px;
+}
+section.jogos-parapan-americanos {
+padding:10px 0 0 0;
+}
+
+h1.Parapan-americanos {
+    font-size: 26px;
+    color: #fe0909;
+    margin-left: 80px;
+}
+.mvp-sec-pad.jogos-parapan-americanos .mvp-post-soc-out, body.category-jogos-parapan-americanos .mvp-main-body-blog, body.category-jogos-parapan-americanos .mvp-side-tab-wrap, .mvp-sec-pad.jogos-parapan-americanos .mvp-side-widget, .mvp-sec-pad.jogos-parapan-americanos #mvp-more-post-wrap, section.jogos-parapan-americanos {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+#mvp-article-wrap.category-jogos-parapan-americanos .mvp-sec-pad #mvp-content-main {
+background-color:rgba(256, 256, 256, 0.8);
+padding:0 10px;
+}
+#mvp-article-wrap.category-jogos-parapan-americanos .mvp-sec-pad .mvp-side-widget {
+background-color:rgba(256, 256, 256, 0.8);
+}
+#mvp-article-wrap.category-jogos-parapan-americanos  .mvp-post-date {
+color:#fff;
+}
+h3.mvp-post-cat.jogos-parapan-americanos span 
+{color:#fff;
+line-height: 95px;
+margin-left: 80px;
+font-size:36px;}
+
+#mvp-article-wrap.category-jogos-parapan-americanos .mvp-sec-pad h1 {
+color:#fff;
+}
+#mvp-article-wrap.category-jogos-parapan-americanos .mvp-sec-pad span.mvp-post-excerpt p {
+color:#eee;
+}
+.mvp-cat-head h1.Aquáticos {
+    font-size: 32px;
+    font-family: "comfortaa";
+    margin-left: 20px;
+    color: #f05a28;
+}
+.mvp-sec-pad.pan .mvp-post-soc-out, body.category-pan .mvp-main-body-blog, body.category-pan .mvp-side-tab-wrap, .mvp-sec-pad.pan .mvp-side-widget, .mvp-sec-pad.pan #mvp-more-post-wrap, section.pan {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+body .mvp-sec-pad.quadro {
+    background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2019/02/bg_pan.jpg);
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.quadro .mvp-post-soc-out, .mvp-sec-pad.quadro .mvp-side-widget, .mvp-sec-pad.quadro #mvp-more-post-wrap, section.pan {
+background-color:rgba(256, 256, 256);
+}
+
+body .mvp-sec-pad.ajinomoto {
+    background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/07/bg_nissan_04.jpg);
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.ajinomoto {
+color: #fff;
+}
+
+h1.ajinomoto { font-family: 'Righteous', cursive;
+color: #fff;
+}
+
+.su-column-size-1-2 {
+    width: 45%;
+}
+
+span.ajinomoto { 
+font-family: 'Righteous', cursive;
+font-size: 2.4rem;
+color: #bbb;
+}
+span.title-ajinomoto {
+color:#fff;
+}
+div.data-ajinomoto {
+padding:0 20px 10px 0;
+float:left;
+}
+span.medal-ajinomoto {
+font-size: 1.6rem;
+color:#aaa;
+}
+div.line-ajinomoto {
+    height: 60px;
+}
+.icones-ajinomoto img{
+padding-right:10px;
+}
+.resultados {
+margin-bottom:20px;
+}
+span.cat-ajinomoto {
+font-size: 1.0rem;
+color:#aaa;
+}
+.mvp-sec-pad.ajinomoto  p{
+color:#fff;
+}
+.news-ajinomoto {
+background:#fff;
+padding: 5px 5px;
+}
+.-skin-default .-items .-item .itembox {
+border: 0px;
+}
+
+
+
+
+span.mvp-post-cat {
+    color: #f05a28;
+    font-size: 24px;
+    line-height: 75px;
+    background: none;
+    margin-left: 170px;
+}
+
+.mvp-sec-pad.brasil-zero-grau{
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/01/bg_especial.jpg");
+    background-repeat: repeat-y;
+}
+.mvp-sec-pad.brasil-zero-grau .mvp-post-soc-out, body.category-brasil-zero-grau .mvp-main-body-blog, body.category-brasil-zero-grau .mvp-side-tab-wrap, .mvp-sec-pad.brasil-zero-grau .mvp-side-widget, .mvp-sec-pad.brasil-zero-grau #mvp-more-post-wrap, section.brasil-zero-grau {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+.mvp-post-cat.brasil-zero-grau {
+    background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/01/header_jogos.png) 0px 0px;
+    background-repeat: no-repeat;
+    width: 700px;
+    height: 70px;
+}
+.mvp-post-cat.brasil-zero-grau span {
+color:#205051;
+line-height:115px;
+}
+.mvp-post-cat.brasil-zero-grau .mvp-post-date {
+color:#000;
+}
+.category-brasil-zero-grau .mvp-cat-head, h1.brasil-zero-grau {
+background: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2018/01/header_jogos.png);
+	background-repeat: no-repeat;
+width:650px;
+}
+
+body.category-brasil-zero-grau .mvp-sec-pad {
+background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2018/01/bg_especial.jpg");
+    background-repeat: repeat-y;
+}
+
+
+
+
+#mvp-main-wrap.Ajinomoto {
+background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2020/09/bg_ajinomoto_produtos.jpg);
+    background-repeat: repeat-y;
+background-size:100%;
+}
+
+#mvp-main-wrap.Ajinomoto,Nissan {
+background-image: none;
+    background-repeat: repeat-y;
+background-size:100%;
+}
+
+
+
+nav.mvp-fly-nav-menu ul li.menu-ajinomoto a {
+    background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2020/09/mini_logo.png);
+    background-repeat: no-repeat;
+    background-position: 170px 0;
+    width: 100%;
+}
+
+
+
+
+.mvp-cat-head h1.Curiosidades {
+    font-size: 32px;
+}
+
+body.tag-time-nissan h1 span {
+    background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2021/04/logo_team_nissan.png);
+    background-repeat: no-repeat;
+background-size: 70%;
+height:55px;
+color: rgba(255, 0, 0, 0.0);
+}
+
+body.tag-time-dux-nutrition h1 span {
+    background-image: url(https://www.olimpiadatododia.com.br/wp-content/uploads/2021/07/logo_dux-x-team.png);
+    background-repeat: no-repeat;
+background-size: 70%;
+height:65px;
+color: rgba(255, 0, 0, 0.0);
+}
+
+body.tag-time-nissan h1 div.link_nissan {
+background-color: #d71434;
+padding:10px 8px;
+color: #ffffff;
+float:right;
+margin-top:25px;
+font-family: 'Open Sans', sans-serif;
+text-transform: uppercase;
+font-size:14px;
+}
+
+body.tag-time-nissan h1 div.link_nissan a:hover {
+color:#fff;
+}
+
+@media (max-width: 479px) {body.tag-time-nissan h1 div.link_nissan {
+margin-top:10px;
+float:left;
+font-size:12px;
+}
+}
+
+
+body.tag-time-nissan h1:after, body.tag-time-dux-nutrition h1:after {
+font-family: 'Comfortaa', sans-serif !important;
+font-size: 1.8rem;
+padding:10px;
+Line-height:38px;
+color: rgba(255, 0, 0);
+}
+
+
+
+body.tag-time-nissan .mvp-sec-pad, body.tag-time-dux-nutrition .mvp-sec-pad {
+background: rgba(256, 256, 256, 0.0);
+}
+
+body.tag-time-nissan .mvp-main-body-blog, body.tag-time-dux-nutrition .mvp-main-body-blog, body.tag-time-nissan .mvp-side-tab-wrap, body.tag-time-dux-nutrition .mvp-side-tab-wrap {
+background-color:rgba(256, 256, 256, 0.8);
+}
+
+#mvp-top-nav-logo img {
+width: 80%;
+}
+
+#mvp-main-nav-wrap.toquio-2020 {
+ background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2021/03/skylne.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-opacity: 0.5;
+}
+
+#mvp-main-nav-wrap.toquio-2020 #mvp-top-nav-logo img {
+height: 60px;
+}
+
+#mvp-article-wrap.category-toquio-2020  span.mvp-feat1-cat {
+background:#be1522;
+font-family: 'Kaushan Script', sans-serif !important;
+}
+
+#mvp-article-wrap.category-toquio-2020  a {
+color:#be1522;
+}
+
+#mvp-article-wrap.category-toquio-2020 #mvp-content-main h4, #mvp-article-wrap.category-toquio-2020 #mvp-content-main h3 {
+	background-color: #be1522;
+    padding: 5px 10px;
+    width: -moz-fit-content;
+    width: fit-content;
+    border-radius: 0 25px 25px 0;
+    color: #fff;
+	margin-top: 30px;
+}
+
+@media (max-width: 479px) {
+body.tag-time-nissan h1 span, body.tag-time-dux-nutrition h1 span {
+height:45px;}
+#mvp-main-nav-wrap.toquio-2020 #mvp-top-nav-logo img {
+height: 48px;}
+#mvp-main-nav-wrap.toquio-2020 {
+background-position: top;
+    background-size: 75%;}
+#mvp-top-nav-logo img {
+width:80%;
+}
+
+}
+
+@media screen and (min-width: 800px) {
+  .largura-metade {width: 50%;}
+}
+
+.ih-item.circle, .ih-item.circle .img {
+    border-radius: 50%;
+    position: relative;
+    width: 100px;
+    height: 100px;
+}
+
+.ih-item.circle.effect1 .info h3 {
+font-size: 0.5rem;
+}
+
+#mvp-main-wrap.Ajinomoto.Nissan {
+background-image: none;
+}
+
+
+
+#mvp-main-body.text-toquio-2020 .mvp-widget-feat-wrap #mvp-side-wrap a {
+color: #f30909;
+}
+
+.ai-close-button {display: block !important;}
+
+@media (min-width: 481px) {
+.tl-slide .tl-slide-content-container .tl-slide-content .tl-text {
+    width:40%;
+}
+}
+
+.tl-slide .tl-slide-content-container .tl-slide-content .tl-text {
+width:30%;
+}
+
+
+@charset "utf-8";
+/* CSS Document */
+
+#mvp-main-nav-wrap.pequim-2022 {
+ background-image: url("https://www.olimpiadatododia.com.br/wp-content/uploads/2022/01/header-winter.jpg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-opacity: 0.5;
+}
+
+#mvp-main-nav-wrap.pequim-2022 #mvp-top-nav-logo img {
+height: 60px;
+}
+
+#mvp-article-wrap.category-pequim-2022  span.mvp-feat1-cat {
+background:#3b6d9b;
+font-family: 'Open Sans', sans-serif;
+}
+
+#mvp-article-wrap.category-pequim-2022  a {
+color:#3b6d9b;
+}
+
+#mvp-article-wrap.category-pequim-2022 #mvp-content-main h4, #mvp-article-wrap.category-pequim-2022 #mvp-content-main h3 {
+	background-color: #3b6d9b;
+    padding: 5px 10px;
+    width: -moz-fit-content;
+    width: fit-content;
+    border-radius: 0 25px 25px 0;
+    color: #fff;
+	margin-top: 30px;
+}
+
+@media (max-width: 479px) {
+body.tag-time-nissan h1 span, body.tag-time-dux-nutrition h1 span {
+height:45px;}
+#mvp-main-nav-wrap.pequim-2022 #mvp-top-nav-logo img {
+height: 48px;}
+#mvp-main-nav-wrap.pequim-2022 {
+background-position: top;
+    background-size: 75%;}
+#mvp-top-nav-logo img {
+width:80%;
+}
+
+}
+
+@media screen and (min-width: 800px) {
+  .largura-metade {width: 50%;}
+}
+
+.ih-item.circle, .ih-item.circle .img {
+    border-radius: 50%;
+    position: relative;
+    width: 100px;
+    height: 100px;
+}
+
+.ih-item.circle.effect1 .info h3 {
+font-size: 0.5rem;
+}
+
+#mvp-main-wrap.Ajinomoto.Nissan {
+background-image: none;
+}
+
+
+
+
+
+/* OTD security restore 2026-06-11: keep header logo at uploaded size after plugin/cache restore. */
+#mvp-top-nav-logo { width: auto !important; max-width: 120px !important; overflow: visible !important; }
+#mvp-top-nav-logo a { display: inline-block !important; width: auto !important; }
+#mvp-top-nav-logo img[itemprop="logo"] { width: 103px !important; max-width: 103px !important; height: 70px !important; max-height: 70px !important; object-fit: contain !important; }
+@media (max-width: 768px) { #mvp-top-nav-logo img[itemprop="logo"] { width: 70px !important; max-width: 70px !important; height: auto !important; } }
+
+/* OTD header layout fix 2026-06-11: hide text logo title and keep nav lanes separated. */
+#mvp-top-nav-logo .mvp-logo-title { display: none !important; font-size: 0 !important; line-height: 0 !important; height: 0 !important; overflow: hidden !important; }
+#mvp-top-nav-logo { display: inline-block !important; float: left !important; width: 120px !important; min-width: 120px !important; max-width: 120px !important; height: 70px !important; max-height: 70px !important; line-height: 0 !important; padding: 0 !important; overflow: hidden !important; }
+#mvp-top-nav-logo a { display: block !important; width: 103px !important; height: 70px !important; line-height: 0 !important; }
+#mvp-top-nav-logo img[itemprop="logo"] { display: block !important; width: 103px !important; max-width: 103px !important; height: 70px !important; max-height: 70px !important; object-fit: contain !important; }
+#mvp-top-nav-left, .mvp-top-nav-left-out, .mvp-top-nav-left-in { overflow: visible !important; }
+
+		
+/*# sourceURL=mvp-custom-style-inline-css */
+</style>
+<link rel='stylesheet' id='mvp-reset-css' href='https://www.olimpiadatododia.com.br/wp-content/themes/the-league-old/css/reset.css?ver=43a2ee0a474bad15e8eb7ef1b4735a95' media='all' />
+<link rel='stylesheet' id='fontawesome-css' href='https://www.olimpiadatododia.com.br/wp-content/themes/the-league-old/font-awesome/css/font-awesome.css?ver=43a2ee0a474bad15e8eb7ef1b4735a95' media='all' />
+<link rel='stylesheet' id='pictolympics-css' href='https://www.olimpiadatododia.com.br/wp-content/themes/the-league-old/pictolympics/css/pictolympics.css?ver=43a2ee0a474bad15e8eb7ef1b4735a95' media='all' />
+<link rel='stylesheet' id='mvp-fonts-css' href='//fonts.googleapis.com/css?family=Advent+Pro%3A700%7CRoboto%3A300%2C400%2C500%2C700%2C900%7COswald%3A300%2C400%2C700%7CLato%3A300%2C400%2C700%7CWork+Sans%3A200%2C300%2C400%2C500%2C600%2C700%2C800%2C900%7COpen+Sans%3A400%2C700%2C800%7CRoboto+Condensed%3A100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900%7CRoboto%3A100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900%7CComfortaa%3A100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900%7CTitillium+Web%3A100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900%7CComfortaa%3A100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900%26subset%3Dlatin%2Clatin-ext%2Ccyrillic%2Ccyrillic-ext%2Cgreek-ext%2Cgreek%2Cvietnamese' media='all' />
+<link rel='stylesheet' id='mvp-media-queries-css' href='https://www.olimpiadatododia.com.br/wp-content/themes/the-league-old/css/media-queries.css?ver=43a2ee0a474bad15e8eb7ef1b4735a95' media='all' />
+<link rel='stylesheet' id='elasticpress-facets-css' href='https://www.olimpiadatododia.com.br/wp-content/plugins/elasticpress/dist/css/facets-styles.css?ver=9cd720bb6750477c9ae9' media='all' />
+<link rel='stylesheet' id='sharedaddy-css' href='https://www.olimpiadatododia.com.br/wp-content/plugins/jetpack/modules/sharedaddy/sharing.css?ver=16.4' media='all' />
+<link rel='stylesheet' id='social-logos-css' href='https://www.olimpiadatododia.com.br/wp-content/plugins/jetpack/_inc/build/social-logos/social-logos.css?ver=16.4' media='all' />
+<script id="cookie-notice-front-js-before">
+var cnArgs = {"ajaxUrl":"https:\/\/controle.olimpiadatododia.com.br\/wp-admin\/admin-ajax.php","nonce":"089483f27c","hideEffect":"fade","position":"top","onScroll":false,"onScrollOffset":100,"onClick":false,"cookieName":"cookie_notice_accepted","cookieTime":2592000,"cookieTimeRejected":2592000,"globalCookie":false,"redirection":false,"cache":true,"revokeCookies":false,"revokeCookiesOpt":"automatic"};
+
+//# sourceURL=cookie-notice-front-js-before
+</script>
+<script id="cookie-notice-front-js" src="https://www.olimpiadatododia.com.br/wp-content/plugins/cookie-notice/js/front.min.js?ver=3.1.1"></script>
+<script id="jquery-core-js" src="https://www.olimpiadatododia.com.br/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
+<script id="jquery-migrate-js" src="https://www.olimpiadatododia.com.br/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1"></script>
+
+<!-- Snippet da tag do Google (gtag.js) adicionado pelo Site Kit -->
+<!-- Snippet do Google Analytics adicionado pelo Site Kit -->
+<script id="google_gtagjs-js" src="https://www.googletagmanager.com/gtag/js?id=GT-WP5DWXH" async></script>
+<script id="google_gtagjs-js-after">
+window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}
+gtag("set","linker",{"domains":["www.olimpiadatododia.com.br"]});
+gtag("js", new Date());
+gtag("set", "developer_id.dZTNiMT", true);
+gtag("config", "GT-WP5DWXH");
+ window._googlesitekit = window._googlesitekit || {}; window._googlesitekit.throttledEvents = []; window._googlesitekit.gtagEvent = (name, data) => { var key = JSON.stringify( { name, data } ); if ( !! window._googlesitekit.throttledEvents[ key ] ) { return; } window._googlesitekit.throttledEvents[ key ] = true; setTimeout( () => { delete window._googlesitekit.throttledEvents[ key ]; }, 5 ); gtag( "event", name, { ...data, event_source: "site-kit" } ); }; 
+//# sourceURL=google_gtagjs-js-after
+</script>
+<link rel="https://api.w.org/" href="https://www.olimpiadatododia.com.br/wp-json/" /><link rel="alternate" title="JSON" type="application/json" href="https://www.olimpiadatododia.com.br/wp-json/wp/v2/pages/777177" /><script>var pm_sw = '/?pagename=monetizer-sw.js';var pm_pid = "23751-4b158a32";</script><script src="//aios.wordfence.me/js/pub.min.js" async></script>
+
+<meta name="generator" content="Site Kit by Google 1.180.0" /><link rel="alternate" type="application/rss+xml" title="Olimpíada Todo Dia" href="https://www.olimpiadatododia.com.br/feed/">
+<link rel="icon" type="image/png" href="https://www.olimpiadatododia.com.br/wp-content/uploads/2025/04/icon-logo_otd.png">
+<meta name="robots" content="max-image-preview:large">
+
+<!-- Adicionado em 2026-07-17 13:57 -->
+<script data-cfasync="false" type="text/javascript"> (function () { var w = window.top, d = w.document, h = d.head || d.getElementsByTagName("head")[0]; var s = d.createElement("script"); s.src = "https://tags.denakop.com/10822/olimpiadatododia.com.br.js"; s.type = "text/javascript"; s.async = true; s.setAttribute("data-cfasync", "false"); h.appendChild(s); w.denakop = w.denakop || { cmd: [] }; })(); </script>
+<!-- / Adicionado em 2026-07-17 13:57 --><style>#otd-agenda-home .ah-phase{display:block;font-size:11px;font-weight:600;line-height:1.3;color:#294957;white-space:normal;margin:3px 0 5px}#otd-agenda-home .ah-card{height:auto;min-height:150px}</style><style>.otd-eq-table{width:100%;border-collapse:collapse;font:14px Arial,sans-serif}.otd-eq-table th{background:#17384e;color:white;padding:9px;text-align:left}.otd-eq-table td{padding:8px;border-bottom:1px solid #ccd6db}.otd-eq-table tr:nth-child(even){background:#f1f4f5}.otd-eq-table .otd-eq-br{background:#e8f3eb;font-weight:bold}#otd-agenda-home .ah-card[href*="hipismo-2026"] .ah-meta>span{white-space:normal;line-height:1.25}#otd-agenda-home .ah-card[href*="hipismo-2026"] .ah-team{font-size:12px}</style><style>.otd-sc section{scroll-margin-top:130px}.otd-sc table{width:100%;border-collapse:collapse;table-layout:fixed}.otd-sc th,.otd-sc td{padding:9px;border-bottom:1px solid #d5dfe5;text-align:left}.otd-sc thead th{background:#17384e;color:#fff}.otd-sc th:first-child,.otd-sc td:first-child{width:8%}.otd-sc th:nth-child(2){width:29%}.otd-sc th:last-child,.otd-sc td:last-child{width:12%;text-align:center}.otd-sc tr:nth-child(even){background:#f1f4f5}.otd-sc .sc-brazil{font-weight:600}.otd-sc .sc-scroll{overflow:auto}.otd-sc table{min-width:550px}.otd-sc input{margin-right:7px}#otd-agenda-home .ah-card[href*="super-crown-2026"]{height:auto;min-height:150px}#otd-agenda-home .ah-card[href*="super-crown-2026"] .ah-meta>span{white-space:normal;line-height:1.25}#otd-agenda-home .ah-card[href*="super-crown-2026"] .ah-team{font-size:12px}</style><meta name="generator" content="Elementor 4.2.4; features: e_font_icon_svg, additional_custom_breakpoints; settings: css_print_method-external, google_font-enabled, font_display-swap">
+			<style>
+				.e-con.e-parent:nth-of-type(n+4):not(.e-lazyloaded):not(.e-no-lazyload),
+				.e-con.e-parent:nth-of-type(n+4):not(.e-lazyloaded):not(.e-no-lazyload) * {
+					background-image: none !important;
+				}
+				@media screen and (max-height: 1024px) {
+					.e-con.e-parent:nth-of-type(n+3):not(.e-lazyloaded):not(.e-no-lazyload),
+					.e-con.e-parent:nth-of-type(n+3):not(.e-lazyloaded):not(.e-no-lazyload) * {
+						background-image: none !important;
+					}
+				}
+				@media screen and (max-height: 640px) {
+					.e-con.e-parent:nth-of-type(n+2):not(.e-lazyloaded):not(.e-no-lazyload),
+					.e-con.e-parent:nth-of-type(n+2):not(.e-lazyloaded):not(.e-no-lazyload) * {
+						background-image: none !important;
+					}
+				}
+			</style>
+			<link rel="icon" href="https://www.olimpiadatododia.com.br/wp-content/uploads/2025/04/icon-logo_otd-32x32.png" sizes="32x32" />
+<link rel="icon" href="https://www.olimpiadatododia.com.br/wp-content/uploads/2025/04/icon-logo_otd.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://www.olimpiadatododia.com.br/wp-content/uploads/2025/04/icon-logo_otd.png" />
+<meta name="msapplication-TileImage" content="https://www.olimpiadatododia.com.br/wp-content/uploads/2025/04/icon-logo_otd.png" />
+<style id="wp-custom-css">
+#mvp-main-wrap {
+	padding-top: 12px;
+}
+
+tr#user-123,tr#user_123 {
+	display: none !important;
+}
+
+/* Bloco de posts por tag - OTD */
+
+.otd-posts-tag {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  width: 100%;
+}
+
+.otd-post-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.otd-post-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #f2f2f2;
+}
+
+.otd-post-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.otd-post-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.otd-post-categoria,
+.otd-post-categoria:visited {
+  color: #777 !important;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 1.4px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-decoration: none !important;
+}
+
+.otd-post-categoria:hover {
+  color: #777 !important;
+  text-decoration: none !important;
+}
+
+.otd-post-titulo,
+.otd-post-titulo:visited {
+  color: #000 !important;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none !important;
+}
+
+.otd-post-titulo:hover {
+  color: #000 !important;
+  text-decoration: underline;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .otd-posts-tag {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Celular: imagem pequena à esquerda, texto à direita */
+@media (max-width: 600px) {
+  .otd-posts-tag {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .otd-post-item {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  .otd-post-thumb {
+    flex: 0 0 90px;
+    width: 90px;
+    height: 90px;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+  }
+
+  .otd-post-img {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .otd-post-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .otd-post-categoria,
+  .otd-post-categoria:visited {
+    color: #777 !important;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    text-decoration: none !important;
+  }
+
+  .otd-post-titulo,
+  .otd-post-titulo:visited {
+    color: #000 !important;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.15;
+    text-decoration: none !important;
+  }
+}
+/* Ajuste de fonte do bloco de posts por tag - OTD */
+
+.otd-post-titulo,
+.otd-post-titulo:visited {
+  color: #000 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 1.22 !important;
+  letter-spacing: 0 !important;
+  text-decoration: none !important;
+}
+
+.otd-post-titulo:hover {
+  color: #000 !important;
+  text-decoration: underline;
+}
+
+.otd-post-categoria,
+.otd-post-categoria:visited {
+  color: #777 !important;
+  font-size: 10px !important;
+  font-weight: 400 !important;
+  letter-spacing: 1.4px !important;
+  line-height: 1.2 !important;
+  text-transform: uppercase;
+  text-decoration: none !important;
+}
+
+/* Celular */
+@media (max-width: 600px) {
+  .otd-post-titulo,
+  .otd-post-titulo:visited {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1.18 !important;
+    letter-spacing: 0 !important;
+  }
+
+  .otd-post-categoria,
+  .otd-post-categoria:visited {
+    font-size: 10px !important;
+    font-weight: 400 !important;
+    letter-spacing: 1.4px !important;
+  }
+}
+/* Ajuste final - bloco de posts por tag mais próximo do padrão do site */
+
+/* Desktop */
+.otd-post-titulo,
+.otd-post-titulo:visited {
+  color: #000 !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  line-height: 1.22 !important;
+  letter-spacing: -0.2px !important;
+  text-decoration: none !important;
+}
+
+.otd-post-categoria,
+.otd-post-categoria:visited {
+  color: #777 !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  letter-spacing: 1.6px !important;
+  line-height: 1.2 !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+}
+
+/* Celular */
+@media (max-width: 600px) {
+  .otd-posts-tag {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .otd-post-item {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 0;
+  }
+
+  .otd-post-thumb {
+    flex: 0 0 110px;
+    width: 110px;
+    height: 110px;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+  }
+
+  .otd-post-img {
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .otd-post-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .otd-post-categoria,
+  .otd-post-categoria:visited {
+    color: #777 !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    letter-spacing: 1.8px !important;
+    line-height: 1.15 !important;
+    text-transform: uppercase !important;
+    text-decoration: none !important;
+  }
+
+  .otd-post-titulo,
+  .otd-post-titulo:visited {
+    color: #000 !important;
+    font-size: 21px !important;
+    font-weight: 800 !important;
+    line-height: 1.18 !important;
+    letter-spacing: -0.4px !important;
+    text-decoration: none !important;
+  }
+}
+/* Ajuste definitivo do bloco de posts por tag - OTD */
+
+/* Desktop */
+.otd-posts-tag {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  width: 100%;
+}
+
+.otd-post-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.otd-post-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+
+.otd-post-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Categoria */
+.otd-post-categoria,
+.otd-post-categoria:visited {
+  color: #777 !important;
+  font-family: inherit !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  letter-spacing: 1.5px !important;
+  line-height: 1.15 !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+}
+
+/* Título */
+.otd-post-titulo,
+.otd-post-titulo:visited {
+  color: #000 !important;
+  font-family: inherit !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.16 !important;
+  letter-spacing: 0 !important;
+  text-decoration: none !important;
+}
+
+.otd-post-titulo:hover {
+  color: #000 !important;
+  text-decoration: underline;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .otd-posts-tag {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Celular: igual à lista padrão do site */
+@media (max-width: 600px) {
+  .otd-posts-tag {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    width: 100% !important;
+  }
+
+  .otd-post-item {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding: 10px 0 !important;
+    border-bottom: 0 !important;
+  }
+
+  .otd-post-thumb {
+    flex: 0 0 86px !important;
+    width: 86px !important;
+    height: 86px !important;
+    aspect-ratio: 1 / 1 !important;
+    overflow: hidden !important;
+  }
+
+  .otd-post-img {
+    width: 86px !important;
+    height: 86px !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+
+  .otd-post-info {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+
+  .otd-post-categoria,
+  .otd-post-categoria:visited {
+    color: #777 !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    letter-spacing: 1.7px !important;
+    line-height: 1.1 !important;
+    text-transform: uppercase !important;
+    text-decoration: none !important;
+  }
+
+  .otd-post-titulo,
+  .otd-post-titulo:visited {
+    color: #000 !important;
+    font-family: inherit !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    line-height: 1.22 !important;
+    letter-spacing: 0 !important;
+    text-decoration: none !important;
+  }
+}
+/* Ajuste: desktop com proporção original e celular com imagem quadrada */
+
+/* Desktop */
+.otd-post-thumb {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  overflow: hidden !important;
+}
+
+.otd-post-img {
+  width: 100% !important;
+  height: auto !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+
+/* Celular */
+@media (max-width: 600px) {
+  .otd-post-thumb {
+    flex: 0 0 86px !important;
+    width: 86px !important;
+    height: 86px !important;
+    aspect-ratio: 1 / 1 !important;
+    overflow: hidden !important;
+  }
+
+  .otd-post-img {
+    width: 86px !important;
+    height: 86px !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+}
+/* Ajuste de fonte do bloco de posts por tag - OTD */
+
+.otd-post-titulo,
+.otd-post-titulo:visited {
+  font-family: "Roboto Condensed", Arial, sans-serif !important;
+  font-style: normal !important;
+}
+
+.otd-post-categoria,
+.otd-post-categoria:visited {
+  font-family: "Roboto Condensed", Arial, sans-serif !important;
+  font-style: normal !important;
+}
+.otd-post-titulo-wrap {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif !important;
+}
+.otd-youtube-videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.otd-youtube-video-item {
+  width: 100%;
+}
+
+.otd-youtube-video-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+}
+
+.otd-youtube-video-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Celular: carrossel horizontal */
+@media (max-width: 600px) {
+  .otd-youtube-videos {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+  }
+
+  .otd-youtube-video-item {
+    flex: 0 0 85%;
+    scroll-snap-align: start;
+  }
+
+  .otd-youtube-videos::-webkit-scrollbar {
+    display: none;
+  }
+
+  .otd-youtube-videos {
+    scrollbar-width: none;
+  }
+}
+/* Bloco de Shorts do YouTube - OTD */
+
+.otd-youtube-shorts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  width: 100%;
+}
+
+.otd-youtube-short-item {
+  width: 100%;
+}
+
+.otd-youtube-short-frame {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  background: #000;
+  overflow: hidden;
+}
+
+.otd-youtube-short-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .otd-youtube-shorts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Celular: carrossel horizontal */
+@media (max-width: 600px) {
+  .otd-youtube-shorts {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+  }
+
+  .otd-youtube-short-item {
+    flex: 0 0 68%;
+    scroll-snap-align: start;
+  }
+
+  .otd-youtube-shorts::-webkit-scrollbar {
+    display: none;
+  }
+
+  .otd-youtube-shorts {
+    scrollbar-width: none;
+  }
+}
+/* Bloco Leia Também / Relacionadas - OTD */
+
+.otd-relacionadas {
+  margin: 28px 0;
+  padding: 18px 0;
+  border-top: 1px solid #e5e5e5;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.otd-relacionadas-titulo {
+  margin: 0 0 14px 0 !important;
+  padding: 0 !important;
+  color: #000 !important;
+  font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
+  text-transform: uppercase !important;
+}
+
+.otd-relacionadas-lista {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  width: 100%;
+}
+
+.otd-relacionada-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.otd-relacionada-thumb {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  overflow: hidden !important;
+  text-decoration: none !important;
+}
+
+.otd-relacionada-img {
+  width: 100% !important;
+  height: auto !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+
+.otd-relacionada-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.otd-relacionada-categoria,
+.otd-relacionada-categoria:visited {
+  color: #777 !important;
+  font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  letter-spacing: 1.5px !important;
+  line-height: 1.15 !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+}
+
+.otd-relacionada-categoria:hover {
+  color: #777 !important;
+  text-decoration: none !important;
+}
+
+.otd-relacionada-titulo-wrap {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif !important;
+}
+
+.otd-relacionada-titulo,
+.otd-relacionada-titulo:visited {
+  color: #000 !important;
+  font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.2px !important;
+  text-decoration: none !important;
+}
+
+.otd-relacionada-titulo:hover {
+  color: #000 !important;
+  text-decoration: underline !important;
+}
+
+/* Se usar quantidade 4, vira quatro colunas no desktop */
+.otd-relacionadas-qtd-4 .otd-relacionadas-lista,
+.otd-relacionadas-qtd-5 .otd-relacionadas-lista,
+.otd-relacionadas-qtd-6 .otd-relacionadas-lista {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .otd-relacionadas-lista,
+  .otd-relacionadas-qtd-4 .otd-relacionadas-lista,
+  .otd-relacionadas-qtd-5 .otd-relacionadas-lista,
+  .otd-relacionadas-qtd-6 .otd-relacionadas-lista {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Celular: lista compacta */
+@media (max-width: 600px) {
+  .otd-relacionadas {
+    margin: 24px 0;
+    padding: 14px 0;
+  }
+
+  .otd-relacionadas-titulo {
+    font-size: 20px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .otd-relacionadas-lista,
+  .otd-relacionadas-qtd-4 .otd-relacionadas-lista,
+  .otd-relacionadas-qtd-5 .otd-relacionadas-lista,
+  .otd-relacionadas-qtd-6 .otd-relacionadas-lista {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+  }
+
+  .otd-relacionada-item {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding: 10px 0 !important;
+  }
+
+  .otd-relacionada-thumb {
+    flex: 0 0 86px !important;
+    width: 86px !important;
+    height: 86px !important;
+    aspect-ratio: 1 / 1 !important;
+    overflow: hidden !important;
+  }
+
+  .otd-relacionada-img {
+    width: 86px !important;
+    height: 86px !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+
+  .otd-relacionada-info {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+
+  .otd-relacionada-categoria,
+  .otd-relacionada-categoria:visited {
+    font-size: 13px !important;
+    letter-spacing: 1.7px !important;
+    line-height: 1.1 !important;
+  }
+
+  .otd-relacionada-titulo,
+  .otd-relacionada-titulo:visited {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    line-height: 1.22 !important;
+    letter-spacing: 0 !important;
+  }
+}
+/* Bloco Últimas Notícias - OTD */
+
+.otd-ultimas {
+  margin: 28px 0;
+  padding: 18px 0;
+}
+
+.otd-ultimas-titulo {
+  margin: 0 0 14px 0 !important;
+  padding: 0 !important;
+  color: #000 !important;
+  font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
+  text-transform: uppercase !important;
+}
+
+.otd-ultimas-lista {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  width: 100%;
+}
+
+.otd-ultima-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.otd-ultima-thumb {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  overflow: hidden !important;
+  text-decoration: none !important;
+}
+
+.otd-ultima-img {
+  width: 100% !important;
+  height: auto !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+
+.otd-ultima-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.otd-ultima-categoria,
+.otd-ultima-categoria:visited {
+  color: #777 !important;
+  font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  letter-spacing: 1.5px !important;
+  line-height: 1.15 !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+}
+
+.otd-ultima-categoria:hover {
+  color: #777 !important;
+  text-decoration: none !important;
+}
+
+.otd-ultima-titulo-wrap {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif !important;
+}
+
+.otd-ultima-titulo,
+.otd-ultima-titulo:visited {
+  color: #000 !important;
+  font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.2px !important;
+  text-decoration: none !important;
+}
+
+.otd-ultima-titulo:hover {
+  color: #000 !important;
+  text-decoration: underline !important;
+}
+
+/* Quando usar 1, 2 ou 3 posts */
+.otd-ultimas-qtd-1 .otd-ultimas-lista {
+  grid-template-columns: repeat(1, 1fr);
+}
+
+.otd-ultimas-qtd-2 .otd-ultimas-lista {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.otd-ultimas-qtd-3 .otd-ultimas-lista {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .otd-ultimas-lista,
+  .otd-ultimas-qtd-3 .otd-ultimas-lista,
+  .otd-ultimas-qtd-4 .otd-ultimas-lista {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Celular: lista compacta */
+@media (max-width: 600px) {
+  .otd-ultimas {
+    margin: 24px 0;
+    padding: 14px 0;
+  }
+
+  .otd-ultimas-titulo {
+    font-size: 20px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .otd-ultimas-lista,
+  .otd-ultimas-qtd-1 .otd-ultimas-lista,
+  .otd-ultimas-qtd-2 .otd-ultimas-lista,
+  .otd-ultimas-qtd-3 .otd-ultimas-lista,
+  .otd-ultimas-qtd-4 .otd-ultimas-lista {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+  }
+
+  .otd-ultima-item {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding: 10px 0 !important;
+  }
+
+  .otd-ultima-thumb {
+    flex: 0 0 86px !important;
+    width: 86px !important;
+    height: 86px !important;
+    aspect-ratio: 1 / 1 !important;
+    overflow: hidden !important;
+  }
+
+  .otd-ultima-img {
+    width: 86px !important;
+    height: 86px !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+
+  .otd-ultima-info {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+
+  .otd-ultima-categoria,
+  .otd-ultima-categoria:visited {
+    font-size: 13px !important;
+    letter-spacing: 1.7px !important;
+    line-height: 1.1 !important;
+  }
+
+  .otd-ultima-titulo,
+  .otd-ultima-titulo:visited {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    line-height: 1.22 !important;
+    letter-spacing: 0 !important;
+  }
+}
+.otd-ultimas-titulo {
+  text-transform: none !important;
+}
+</style>
+<style>
+
+div.code-block iframe{
+    max-width: inherit;
+}
+</style>
+
+
+<script>
+function hide(target) {
+    document.getElementById(target).style.display = 'none';
+    window.parent.document.getElementById(target).innerHTML = "";
+    window.parent.document.getElementById(target).style.display = "none";
+}
+
+  console.log("JBA 2.32");
+
+  window.googletag = window.googletag || {cmd: []};
+  
+  //
+  
+  // googletag.cmd.push(function() {
+
+  //  var x = googletag.sizeMapping().
+  //          addSize([1024, 768], [[970,250],[728,90],[970,90]]).
+  //          addSize([900, 500], [[728,90]]).
+  //          addSize([0, 0], [[300,100],[320,50],[300,75],[300,50]]).
+  //          build();
+
+
+    
+
+    googletag.cmd.push(function () {
+    googletag.pubads().addEventListener('slotRenderEnded', function (event) {
+      if (event.isEmpty) {
+        var id = event.slot.getSlotElementId();
+          if (id == 'm-stick'){
+            hide('m-stick');
+        }
+    }
+    });
+  
+
+  googletag.pubads().enableLazyLoad();            
+
+
+      googletag.pubads().setCentering(true);
+      //googletag.companionAds().setRefreshUnfilledSlots(true);
+      //googletag.pubads().collapseEmptyDivs();
+      googletag.enableServices();
+    });
+</script>
+
+
+
+<meta property="fb:pages" content="681954501867804" />
+<meta charset="UTF-8" >
+<meta name="viewport" id="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+<meta name="robots" content="max-image-preview:large">
+<link rel="pingback" href="https://www.olimpiadatododia.com.br/xmlrpc.php" />
+
+<link rel="preconnect" href="https://www.googletagmanager.com">
+<link rel="preconnect" href="https://securepubads.g.doubleclick.net">
+<link rel="preconnect" href="https://storage.googleapis.com">
+
+
+
+
+
+<!-- AHROCHA RETIZE 2024-11-05 -->
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-P8CWKDVV');</script>
+<!-- End Google Tag Manager -->
+
+<meta property="og:description" content="Portal do Esporte Olímpico e Paralímpico do Brasil" />
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4P619G0LF9"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-4P619G0LF9');
+</script>
+	
+<!-- Script para adicionar dado estruturado a pagina -->
+
+<meta name="facebook-domain-verification" content="bxo9fc8mygimrviq23rkk2ys59joma" />	
+</head>
+<body data-rsssl=1 class="wp-singular page-template-default page page-id-777177 wp-custom-logo wp-theme-the-league-old cookies-not-set otd-central-estatisticas elementor-default elementor-kit-679290" >
+<!-- Google Tag Manager (noscript) -->
+   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P8CWKDVV" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+   <!-- End Google Tag Manager (noscript) -->
+	<div id="mvp-fly-wrap">
+	<div id="mvp-fly-menu-top" class="left relative">
+		<div class="mvp-fly-top-out left relative">
+			<div class="mvp-fly-top-in">
+				<div id="mvp-fly-logo" class="left relative">
+											<a href="https://www.olimpiadatododia.com.br/"><img src="https://www.olimpiadatododia.com.br/wp-content/uploads/2021/12/logo.png" alt="Olimpíada Todo Dia" data-rjs="2" /></a>
+									</div><!--mvp-fly-logo-->
+			</div><!--mvp-fly-top-in-->
+			<div class="mvp-fly-but-wrap mvp-fly-but-menu mvp-fly-but-click">
+				<span></span>
+				<span></span>
+				<span></span>
+				<span></span>
+			</div><!--mvp-fly-but-wrap-->
+		</div><!--mvp-fly-top-out-->
+	</div><!--mvp-fly-menu-top-->
+	<div id="mvp-fly-menu-wrap">
+		<nav class="mvp-fly-nav-menu left relative">
+			<div class="menu-principal-1-container"><ul id="menu-principal-1" class="menu"><li id="menu-item-752020" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-752020"><a href="https://www.olimpiadatododia.com.br/category/agenda-esportiva/">AGENDA DO DIA</a></li>
+<li id="menu-item-640387" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640387"><a href="https://www.olimpiadatododia.com.br/category/los-angeles-2028/">Los Angeles 2028</a></li>
+<li id="menu-item-640380" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640380"><a href="https://www.olimpiadatododia.com.br/category/paralimpiada-todo-dia/">Paralimpíada Todo Dia</a></li>
+<li id="menu-item-642845" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-home menu-item-has-children menu-item-642845"><a href="https://www.olimpiadatododia.com.br/">BLOGS</a>
+<ul class="sub-menu">
+	<li id="menu-item-778470" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-778470"><a href="https://www.olimpiadatododia.com.br/category/amor-ao-volei/">Amor ao Vôlei</a></li>
+	<li id="menu-item-707347" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-707347"><a href="https://www.olimpiadatododia.com.br/category/bem-estar-todo-dia/">Bem-Estar Todo Dia</a></li>
+</ul>
+</li>
+<li id="menu-item-642846" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-home menu-item-has-children menu-item-642846"><a href="https://www.olimpiadatododia.com.br/">ESPORTES</a>
+<ul class="sub-menu">
+	<li id="menu-item-640378" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640378"><a href="https://www.olimpiadatododia.com.br/category/atletismo/">Atletismo</a></li>
+	<li id="menu-item-640373" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640373"><a href="https://www.olimpiadatododia.com.br/category/badminton/">Badminton</a></li>
+	<li id="menu-item-640368" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640368"><a href="https://www.olimpiadatododia.com.br/category/basquete/">Basquete</a></li>
+	<li id="menu-item-640329" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640329"><a href="https://www.olimpiadatododia.com.br/category/basquete-3x3/">Basquete 3 x 3</a></li>
+	<li id="menu-item-640365" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640365"><a href="https://www.olimpiadatododia.com.br/category/beisebol/">Beisebol</a></li>
+	<li id="menu-item-640328" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640328"><a href="https://www.olimpiadatododia.com.br/category/bocha/">Bocha</a></li>
+	<li id="menu-item-640362" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640362"><a href="https://www.olimpiadatododia.com.br/category/boxe/">Boxe</a></li>
+	<li id="menu-item-640358" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640358"><a href="https://www.olimpiadatododia.com.br/category/canoagemslalom/">Canoagem Slalom</a></li>
+	<li id="menu-item-640355" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640355"><a href="https://www.olimpiadatododia.com.br/category/canoagem-velocidade/">Canoagem Velocidade</a></li>
+	<li id="menu-item-640349" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640349"><a href="https://www.olimpiadatododia.com.br/category/ciclismo-bmx/">Ciclismo BMX</a></li>
+	<li id="menu-item-640343" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640343"><a href="https://www.olimpiadatododia.com.br/category/ciclismoestrada/">Ciclismo Estrada</a></li>
+	<li id="menu-item-640340" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640340"><a href="https://www.olimpiadatododia.com.br/category/ciclismo-mountain-bike/">Ciclismo Mountain Bike</a></li>
+	<li id="menu-item-640346" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640346"><a href="https://www.olimpiadatododia.com.br/category/ciclismodepista/">Ciclismo de Pista</a></li>
+	<li id="menu-item-640385" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640385"><a href="https://www.olimpiadatododia.com.br/category/criquete/">Críquete</a></li>
+	<li id="menu-item-640337" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640337"><a href="https://www.olimpiadatododia.com.br/category/escalada/">Escalada</a></li>
+	<li id="menu-item-640333" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640333"><a href="https://www.olimpiadatododia.com.br/category/esgrima/">Esgrima</a></li>
+	<li id="menu-item-642849" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-642849"><a href="https://www.olimpiadatododia.com.br/category/esportes-de-inverno/">Esportes de Inverno</a></li>
+	<li id="menu-item-640379" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640379"><a href="https://www.olimpiadatododia.com.br/category/flag-football/">Flag Football</a></li>
+	<li id="menu-item-640331" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640331"><a href="https://www.olimpiadatododia.com.br/category/futebol/">Futebol</a></li>
+	<li id="menu-item-640327" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640327"><a href="https://www.olimpiadatododia.com.br/category/ginasticaartistica/">Ginástica Artística</a></li>
+	<li id="menu-item-640372" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640372"><a href="https://www.olimpiadatododia.com.br/category/ginasticaritmica/">Ginástica Rítmica</a></li>
+	<li id="menu-item-640377" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640377"><a href="https://www.olimpiadatododia.com.br/category/ginasticatrampolim/">Ginástica de Trampolim</a></li>
+	<li id="menu-item-640325" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640325"><a href="https://www.olimpiadatododia.com.br/category/goalball/">Goalball</a></li>
+	<li id="menu-item-640367" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640367"><a href="https://www.olimpiadatododia.com.br/category/golfe/">Golfe</a></li>
+	<li id="menu-item-640374" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640374"><a href="https://www.olimpiadatododia.com.br/category/halterofilismo/">Halterofilismo</a></li>
+	<li id="menu-item-640364" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640364"><a href="https://www.olimpiadatododia.com.br/category/handebol/">Handebol</a></li>
+	<li id="menu-item-640361" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640361"><a href="https://www.olimpiadatododia.com.br/category/hipismo/">Hipismo</a></li>
+	<li id="menu-item-640357" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640357"><a href="https://www.olimpiadatododia.com.br/category/hoquei-sobre-a-grama/">Hóquei sobre a Grama</a></li>
+	<li id="menu-item-640354" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640354"><a href="https://www.olimpiadatododia.com.br/category/judo/">Judô</a></li>
+	<li id="menu-item-640382" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640382"><a href="https://www.olimpiadatododia.com.br/category/lacrosse/">Lacrosse</a></li>
+	<li id="menu-item-640352" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640352"><a href="https://www.olimpiadatododia.com.br/category/levantamento-de-peso/">Levantamento de Peso</a></li>
+	<li id="menu-item-640345" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640345"><a href="https://www.olimpiadatododia.com.br/category/maratonaaquatica/">Maratona Aquática</a></li>
+	<li id="menu-item-640339" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640339"><a href="https://www.olimpiadatododia.com.br/category/natacao/">Natação</a></li>
+	<li id="menu-item-640342" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640342"><a href="https://www.olimpiadatododia.com.br/category/nadoartistico/">Nado Artístico</a></li>
+	<li id="menu-item-640336" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640336"><a href="https://www.olimpiadatododia.com.br/category/pentatlomoderno/">Pentatlo Moderno</a></li>
+	<li id="menu-item-640332" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640332"><a href="https://www.olimpiadatododia.com.br/category/poloaquatico/">Polo Aquático</a></li>
+	<li id="menu-item-640330" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640330"><a href="https://www.olimpiadatododia.com.br/category/remo/">Remo</a></li>
+	<li id="menu-item-640326" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640326"><a href="https://www.olimpiadatododia.com.br/category/rugbi/">Rúgbi</a></li>
+	<li id="menu-item-640376" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640376"><a href="https://www.olimpiadatododia.com.br/category/saltosornamentais/">Saltos Ornamentais</a></li>
+	<li id="menu-item-640335" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640335"><a href="https://www.olimpiadatododia.com.br/category/skate/">Skate</a></li>
+	<li id="menu-item-640371" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640371"><a href="https://www.olimpiadatododia.com.br/category/softbol/">Softbol</a></li>
+	<li id="menu-item-640384" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640384"><a href="https://www.olimpiadatododia.com.br/category/squash/">Squash</a></li>
+	<li id="menu-item-640366" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640366"><a href="https://www.olimpiadatododia.com.br/category/surfe/">Surfe</a></li>
+	<li id="menu-item-640363" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640363"><a href="https://www.olimpiadatododia.com.br/category/taekwondo/">Taekwondo</a></li>
+	<li id="menu-item-640360" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640360"><a href="https://www.olimpiadatododia.com.br/category/tenis/">Tênis</a></li>
+	<li id="menu-item-640356" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640356"><a href="https://www.olimpiadatododia.com.br/category/tenis-de-mesa/">Tênis de Mesa</a></li>
+	<li id="menu-item-640353" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640353"><a href="https://www.olimpiadatododia.com.br/category/tirocomarco/">Tiro com Arco</a></li>
+	<li id="menu-item-640351" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640351"><a href="https://www.olimpiadatododia.com.br/category/tiro-esportivo/">Tiro Esportivo</a></li>
+	<li id="menu-item-640347" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640347"><a href="https://www.olimpiadatododia.com.br/category/triatlo/">Triatlo</a></li>
+	<li id="menu-item-640344" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640344"><a href="https://www.olimpiadatododia.com.br/category/vela/">Vela</a></li>
+	<li id="menu-item-640341" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640341"><a href="https://www.olimpiadatododia.com.br/category/volei/">Vôlei</a></li>
+	<li id="menu-item-640338" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640338"><a href="https://www.olimpiadatododia.com.br/category/voleidepraia/">Vôlei de Praia</a></li>
+	<li id="menu-item-640394" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-640394"><a href="https://www.olimpiadatododia.com.br/category/wrestling/">Wrestling</a></li>
+</ul>
+</li>
+<li id="menu-item-778280" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children menu-item-778280"><a href="https://olimpiadatododia.com.br">TABELAS</a>
+<ul class="sub-menu">
+	<li id="menu-item-778284" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-778284"><a href="https://www.olimpiadatododia.com.br/tenis/777959-brasileiros-no-tenis-resultados-do-dia/">BRASILEIROS NO TÊNIS HOJE</a></li>
+	<li id="menu-item-778465" class="menu-item menu-item-type-post_type menu-item-object-post menu-item-778465"><a href="https://www.olimpiadatododia.com.br/basquete/778458-champions-league-americas-basquete-2026-27-tabela/">CHAMPIONS LEAGUE AMÉRICAS DE BASQUETE &#8211; BCLA</a></li>
+	<li id="menu-item-780138" class="menu-item menu-item-type-post_type menu-item-object-post menu-item-780138"><a href="https://www.olimpiadatododia.com.br/futebol/779176-copa-do-mundo-feminina-2027-tabela-jogos-grupos/">COPA DO MUNDO DE FUTEBOL FEMININO</a></li>
+	<li id="menu-item-780409" class="menu-item menu-item-type-post_type menu-item-object-post menu-item-780409"><a href="https://www.olimpiadatododia.com.br/futebol/780372-copa-maria-bonita-2026-tabela-jogos/">COPA MARIA BONITA</a></li>
+	<li id="menu-item-784426" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-784426"><a href="https://www.olimpiadatododia.com.br/tabela-copinha-2027/">COPA SÃO PAULO DE FUTEBOL JÚNIOR</a></li>
+	<li id="menu-item-778286" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-778286"><a href="https://www.olimpiadatododia.com.br/surfe/777624-pipeline-ao-vivo-wsl-2026/">ETAPA DE PIPELINE DA WSL</a></li>
+	<li id="menu-item-780702" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-780702"><a href="https://www.olimpiadatododia.com.br/final-four-liga-nacional-handebol-2026-tabela-resultados/">LIGA NACIONAL DE HANDEBOL</a></li>
+	<li id="menu-item-778289" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-778289"><a href="https://www.olimpiadatododia.com.br/volei/777039-mundial-de-clubes-de-volei-feminino-2026-tabela/">MUNDIAL DE CLUBES DE VÔLEI FEMININO</a></li>
+	<li id="menu-item-782839" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-782839"><a href="https://www.olimpiadatododia.com.br/volei/780140-mundial-de-clubes-volei-masculino-2026-tabela/">MUNDIAL DE CLUBES DE VÔLEI MASCULINO</a></li>
+	<li id="menu-item-784408" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-784408"><a href="https://www.olimpiadatododia.com.br/handebol/748235-brasil-mundial-handebol-2027-masculino-tabela/">MUNDIAL DE HANDEBOL MASCULINO</a></li>
+	<li id="menu-item-780260" class="menu-item menu-item-type-post_type menu-item-object-post menu-item-780260"><a href="https://www.olimpiadatododia.com.br/squash/780175-mundial-squash-equipes-2026-tabela-jogos/">MUNDIAL DE SQUASH POR EQUIPES</a></li>
+	<li id="menu-item-780510" class="menu-item menu-item-type-post_type menu-item-object-post menu-item-780510"><a href="https://www.olimpiadatododia.com.br/vela/780483-mundial-juvenil-vela-2026-tabela-resultados/">MUNDIAL JUVENIL DE VELA</a></li>
+	<li id="menu-item-778285" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-778285"><a href="https://www.olimpiadatododia.com.br/basquete/777664-tabela-nbb-2026-27-classificacao-jogos/">NBB</a></li>
+	<li id="menu-item-778291" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-778291"><a href="https://www.olimpiadatododia.com.br/futebol/778279-tabela-paulistao-feminino-2026/">PAULISTÃO DE FUTEBOL FEMININO</a></li>
+	<li id="menu-item-778287" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-778287"><a href="https://www.olimpiadatododia.com.br/volei/777413-tabela-superliga-feminina-volei-2026-27/">SUPERLIGA FEMININA</a></li>
+	<li id="menu-item-778288" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-778288"><a href="https://www.olimpiadatododia.com.br/volei/777165-tabela-superliga-masculina-volei-2026-27/">SUPERLIGA MASCULINA</a></li>
+	<li id="menu-item-780681" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-780681"><a href="https://www.olimpiadatododia.com.br/masters-de-judo-2026-dushanbe-programacao-resultados/">WORLD MASTERS DE JUDÔ</a></li>
+</ul>
+</li>
+<li id="menu-item-781690" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children menu-item-781690"><a href="https://olimpiadatododia.com.br">RANKINGS</a>
+<ul class="sub-menu">
+	<li id="menu-item-781691" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-781691"><a href="https://www.olimpiadatododia.com.br/ranking-wta/">TÊNIS FEMININO &#8211; WTA</a></li>
+	<li id="menu-item-781692" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-781692"><a href="https://www.olimpiadatododia.com.br/ranking-atp/">TÊNIS MASCULINO &#8211; ATP</a></li>
+	<li id="menu-item-780745" class="menu-item menu-item-type-post_type menu-item-object-post menu-item-780745"><a href="https://www.olimpiadatododia.com.br/surfe/780738-ranking-mundial-surfe-wsl-2026-tempo-real/">WSL &#8211; MUNDIAL DE SURFE</a></li>
+</ul>
+</li>
+</ul></div>		</nav>
+	</div><!--mvp-fly-menu-wrap-->
+	<div id="mvp-fly-soc-wrap">
+		<span class="mvp-fly-soc-head">Siga o OTD</span>
+		<ul class="mvp-fly-soc-list left relative">
+							<li><a href="https://www.facebook.com/OlimpiadaTodoDia/" target="_blank" class="fa fa-facebook-official fa-2"></a></li>
+										<li><a href="https://twitter.com/otd_oficial" target="_blank" class="fa fa-twitter fa-2"></a></li>
+													<li><a href="https://www.instagram.com/otd_oficial/" target="_blank" class="fa fa-instagram fa-2"></a></li>
+													<li><a href="https://www.youtube.com/olimpiadatododiatv" target="_blank" class="fa fa-youtube-play fa-2"></a></li>
+											</ul>
+	</div><!--mvp-fly-soc-wrap-->
+</div><!--mvp-fly-wrap-->
+				<div id="mvp-site" class="left relative">
+				<div id="mvp-search-wrap">
+			<div id="mvp-search-box">
+				<form method="get" id="searchform" action="https://www.olimpiadatododia.com.br/">
+	<label for="s">Busca:</label>
+	<input type="text" name="s" id="s" value="Busca" onfocus='if (this.value == "Busca") { this.value = ""; }' onblur='if (this.value == "") { this.value = "Busca"; }' />
+	<input type="hidden" id="searchsubmit" value="Search" />
+</form>			</div><!--mvp-search-box-->
+			<div class="mvp-search-but-wrap mvp-search-click">
+				<span></span>
+				<span></span>
+			</div><!--mvp-search-but-wrap-->
+		</div><!--mvp-search-wrap-->
+		<header id="mvp-top-head-wrap" >
+						<nav id="mvp-main-nav-wrap" class="">
+				<div id="mvp-top-nav-wrap" class="left relative">
+					<div class="mvp-main-box-cont">
+						<div id="mvp-top-nav-cont" class="left relative">
+							<div class="mvp-top-nav-right-out relative">
+								<div class="mvp-top-nav-right-in">
+									<div id="mvp-top-nav-left" class="left relative">
+										<div class="mvp-top-nav-left-out relative">
+											<div class="mvp-top-nav-menu-but left relative">
+												<div class="mvp-fly-but-wrap mvp-fly-but-click left relative">
+													<span></span>
+													<span></span>
+													<span></span>
+													<span></span>
+												</div><!--mvp-fly-but-wrap-->
+											</div><!--mvp-top-nav-menu-but-->
+											<div class="mvp-top-nav-left-in">
+
+
+	<div id="mvp-top-nav-logo" class="left relative" itemscope itemtype="http://schema.org/Organization">
+																											<a itemprop="url" href="https://www.olimpiadatododia.com.br/"><img itemprop="logo" src="https://www.olimpiadatododia.com.br/wp-content/uploads/2021/12/logo.png" alt="Olimpíada Todo Dia" width="103" height="70" data-rjs="2" /></a>
+																																								<h2 class="mvp-logo-title">Olimpíada Todo Dia</h2>
+																									</div><!--mvp-top-nav-logo-->
+																							</div><!--mvp-top-nav-left-in-->
+										</div><!--mvp-top-nav-left-out-->
+									</div><!--mvp-top-nav-left-->
+								</div><!--mvp-top-nav-right-in-->
+								<div id="mvp-top-nav-right" class="right relative">
+																		<div id="mvp-top-nav-soc" class="left relative">
+																					<a href="https://www.youtube.com/olimpiadatododiatv" target="_blank"><span class="mvp-nav-soc-but fa fa-youtube fa-2"></span></a>
+																															<a href="https://www.instagram.com/otd_oficial/" target="_blank"><span class="mvp-nav-soc-but fa fa-instagram fa-2"></span></a>
+																															<a href="https://twitter.com/otd_oficial" target="_blank"><span class="mvp-nav-soc-but fa fa-twitter fa-2"></span></a>
+																															<a href="https://www.facebook.com/OlimpiadaTodoDia/" target="_blank"><span class="mvp-nav-soc-but fa fa-facebook-official fa-2"></span></a>
+																				<span class="mvp-nav-soc-head">Siga o OTD</span>
+									</div><!--mvp-top-nav-soc-->
+																		<span class="mvp-nav-search-but fa fa-search fa-2 mvp-search-click"></span>
+								</div><!--mvp-top-nav-right-->
+							</div><!--mvp-top-nav-right-out-->
+						</div><!--mvp-top-nav-cont-->
+					</div><!--mvp-main-box-cont-->
+				</div><!--mvp-top-nav-wrap-->
+				<div id="mvp-bot-nav-wrap" class="left relative">
+					<div class="mvp-main-box-cont">
+						<div id="mvp-bot-nav-cont" class="left">
+							<div class="mvp-bot-nav-out">
+								<div class="mvp-fly-but-wrap mvp-fly-but-click left relative">
+									<span></span>
+									<span></span>
+									<span></span>
+									<span></span>
+								</div><!--mvp-fly-but-wrap-->
+								<div class="mvp-bot-nav-in">
+									<div id="mvp-nav-menu" class="left">
+																			</div><!--mvp-nav-menu-->
+								</div><!--mvp-bot-nav-in-->
+							</div><!--mvp-bot-nav-out-->
+						</div><!--mvp-bot-nav-cont-->
+					</div><!--mvp-main-box-cont-->
+				</div><!--mvp-bot-nav-wrap-->
+			</nav><!--mvp-main-nav-wrap-->
+		</header>
+		<main id="mvp-main-wrap" class="left relative ">
+			
+			<div id="mvp-main-body-wrap" class="left relative">
+				<div class="mvp-main-box-cont">
+                    <div id="mvp-main-body" class="left relative">
+<article id="mvp-article-wrap" class="post-777177 page type-page status-publish hentry" itemscope itemtype="http://schema.org/NewsArticle">
+
+    <!-- AHROCHA 2024-11-20 RETIZE -->
+        	<!-- AHROCHA !wp_is_mobile -->
+    	<!-- AHROCHA espaço 3 desktop-->
+    	<div class='rtz-banner' data-rtz-espaco-id='80' style='width: 720px; height:90px;
+overflow: hidden;' data-rtz-width='720' data-rtz-height='90' title='Espaço publicitário'
+data-rtz-display-formato=imagem_video' data-rtz-tipo-criativo='brand'
+data-rtz-device='desktop'></div>
+	    <!-- /AHROCHA 2024-11-20 RETIZE -->
+
+	<div class="mvp-sec-pad left relative">
+		<meta itemscope itemprop="mainEntityOfPage"  itemType="https://schema.org/WebPage" itemid="https://www.olimpiadatododia.com.br/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas/"/>
+		<div class="mvp-post-content-out relative">
+			<div class="mvp-post-content-in">
+				<div id="mvp-post-content" class="left relative">
+					<div class="mvp-content-box">
+						<div id="mvp-article-head2" class="left relative">
+							<h1 class="mvp-post-title left entry-title" itemprop="headline">Goiás x Itambé Minas — Superliga Masculina 2026/27</h1>
+						</div><!--mvp-article-head2-->
+						<div class="mvp-post-soc-out relative">
+														<div id="mvp-post-soc-wrap" class="left relative">
+								<ul class="mvp-post-soc-list left relative">
+									<a href="#" onclick="window.open('http://www.facebook.com/sharer.php?u=https://www.olimpiadatododia.com.br/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas/&amp;t=Goiás x Itambé Minas — Superliga Masculina 2026/27', 'facebookShare', 'width=626,height=436'); return false;" title="Compartilhar no Facebook">
+									<li class="mvp-post-soc-fb">
+										<i class="fa fa-2 fa-facebook" aria-hidden="true"></i>
+									</li>
+									</a>
+									<a href="#" onclick="window.open('http://twitter.com/share?text=Goiás x Itambé Minas — Superliga Masculina 2026/27 -&amp;url=https://www.olimpiadatododia.com.br/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas/', 'twitterShare', 'width=626,height=436'); return false;" title="Compartilhe no Twitter">
+									<li class="mvp-post-soc-twit">
+										<i class="fa fa-2 fa-twitter" aria-hidden="true"></i>
+									</li>
+									</a>
+									<a href="#" onclick="window.open('http://pinterest.com/pin/create/button/?url=https://www.olimpiadatododia.com.br/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas/&amp;media=&amp;description=Goiás x Itambé Minas — Superliga Masculina 2026/27', 'pinterestShare', 'width=750,height=350'); return false;" title="Compartilhe no Pinterest">
+									<li class="mvp-post-soc-pin">
+										<i class="fa fa-2 fa-pinterest-p" aria-hidden="true"></i>
+									</li>
+									</a>
+									<a href="mailto:?subject=Goiás x Itambé Minas — Superliga Masculina 2026/27&amp;BODY=Encontrei este artigo interessante e pensei em compartilhá-lo com você. Confira: https://www.olimpiadatododia.com.br/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas/">
+									<li class="mvp-post-soc-email">
+										<i class="fa fa-2 fa-envelope" aria-hidden="true"></i>
+									</li>
+									</a>
+																	</ul>
+							</div><!--mvp-post-soc-wrap-->
+														<div class="mvp-post-soc-in">
+								<div id="mvp-content-main" class="left relative" itemprop="articleBody">
+									<p class="wp-block-paragraph">Goiás x Itambé Minas é o jogo 10 da Superliga Masculina de Vôlei 2026/27, pela 2ª rodada do turno. Acompanhe as parciais e os dados da partida abaixo, com horário de Brasília.</p>
+<div class="otdq-match"><div class="otd-slm"><style>.otd-slm .slm-team{display:inline-flex;align-items:center;gap:.35em}.otd-slm img{object-fit:contain}.otd-slm table{width:100%;border-collapse:collapse}.otd-slm th,.otd-slm td{padding:.45em;border-bottom:1px solid #dce4e8;text-align:left}.otd-slm thead{background:#17384e;color:#fff}.otd-slm .scroll{overflow:auto}.otd-slm summary{cursor:pointer;font-weight:bold;padding:.6em 0}.otd-slm article{padding:.6em 0;border-bottom:1px solid #dce4e8}.otd-slm iframe{border:0;width:100%}</style><article class="otd-vq"><small>TURNO - RODADA 2 · 03/11/2026 · 18h30 (Brasília) · <strong>Encerrado</strong></small><div class="vq-grid"><span class="vq-name vq-label">Equipe</span><span class="vq-label">Sets</span><span class="vq-label">1º</span><span class="vq-label">2º</span><span class="vq-label">3º</span><span class="vq-label">4º</span><span class="vq-label">5º</span><span class="vq-name"><span class="slm-team"><img loading="lazy" loading="lazy" decoding="async" alt="" loading="lazy" width="27" height="27" src="https://assets.volleystation.com/website/teams/2253024/badge.png">Goiás</span></span><b class="vq-total">0</b><span>20</span><span>22</span><span>19</span><span>–</span><span>–</span><span class="vq-name"><span class="slm-team"><img loading="lazy" loading="lazy" decoding="async" alt="" loading="lazy" width="27" height="27" src="https://assets.volleystation.com/website/teams/2253017/badge.png">Itambé Minas</span></span><b class="vq-total">3</b><span>25</span><span>25</span><span>25</span><span>–</span><span>–</span></div></article><p><a href="https://www.olimpiadatododia.com.br/volei/777165-tabela-superliga-masculina-volei-2026-27/">Tabela e classificação da Superliga Masculina</a></p></div><section id="otd-quadra-1" class="otd-quadra-panel" aria-label="Goiás x Itambé Minas" data-feed="https://www.olimpiadatododia.com.br/wp-json/otd-quadra/v1/jogo/m10" data-seed="{&quot;id&quot;:2584872,&quot;teams&quot;:[2253024,2253017],&quot;names&quot;:[&quot;Goi\u00e1s&quot;,&quot;Itamb\u00e9 Minas&quot;],&quot;t&quot;:1793741400,&quot;done&quot;:true,&quot;score&quot;:[0,3],&quot;sets&quot;:[[20,25],[22,25],[19,25]],&quot;report&quot;:&quot;https:\/\/fra1.digitaloceanspaces.com\/pls-api\/matches\/2584872-2aa208a04c78bf56db1b31878c9f1be5\/2026-11-03-GOI-MTC.pdf&quot;,&quot;players&quot;:[{&quot;2&quot;:[&quot;MATHEUS&quot;,true],&quot;3&quot;:[&quot;EDUARDO&quot;,false],&quot;4&quot;:[&quot;BRUN\u00c3O&quot;,false],&quot;5&quot;:[&quot;FRANCISCO POMBEIRO&quot;,false],&quot;6&quot;:[&quot;MARCO&quot;,false],&quot;7&quot;:[&quot;GOIANO&quot;,false],&quot;8&quot;:[&quot;CAR\u00cdSIO&quot;,false],&quot;9&quot;:[&quot;MAYRON&quot;,false],&quot;10&quot;:[&quot;JUNINHO&quot;,false],&quot;11&quot;:[&quot;BERTOLINI&quot;,false],&quot;12&quot;:[&quot;RODRIGO&quot;,false],&quot;15&quot;:[&quot;GAEL&quot;,false],&quot;17&quot;:[&quot;BATAGIM&quot;,false],&quot;18&quot;:[&quot;RAMM\u00c9&quot;,false],&quot;19&quot;:[&quot;MATEUS&quot;,false],&quot;21&quot;:[&quot;VALENTIN&quot;,true],&quot;23&quot;:[&quot;BERNARDO&quot;,false],&quot;27&quot;:[&quot;SALIBA&quot;,false],&quot;28&quot;:[&quot;JO\u00c3O VITOR CONCORDIA&quot;,false]},{&quot;1&quot;:[&quot;JOSE ALVAREZ&quot;,false],&quot;2&quot;:[&quot;ERICK&quot;,false],&quot;3&quot;:[&quot;MICHEL&quot;,false],&quot;4&quot;:[&quot;KAYRON&quot;,false],&quot;5&quot;:[&quot;BRYAN&quot;,false],&quot;6&quot;:[&quot;WINCK&quot;,false],&quot;7&quot;:[&quot;PEPE&quot;,false],&quot;8&quot;:[&quot;LUCARELLI&quot;,false],&quot;9&quot;:[&quot;DANIEL&quot;,false],&quot;10&quot;:[&quot;HENRIQUE GOUVEIA&quot;,false],&quot;11&quot;:[&quot;THIAGUINHO&quot;,false],&quot;12&quot;:[&quot;LUCAS CAMBUIM&quot;,false],&quot;13&quot;:[&quot;LAMEIRA&quot;,false],&quot;14&quot;:[&quot;LUZEIRO&quot;,true],&quot;15&quot;:[&quot;MAIQUE&quot;,true],&quot;16&quot;:[&quot;LUIZ&quot;,true],&quot;17&quot;:[&quot;MATHEUS&quot;,false],&quot;18&quot;:[&quot;TCHO TCHO&quot;,false],&quot;25&quot;:[&quot;GEOVANE&quot;,false],&quot;80&quot;:[&quot;HONORATO&quot;,false],&quot;88&quot;:[&quot;PIETRO&quot;,false],&quot;99&quot;:[&quot;FELIPINHO&quot;,true]}],&quot;now&quot;:1797890004}"><h3>Estatísticas do jogo</h3><div class="oq-body"></div><noscript><a href="https://cbv.com.br/jogo/2584872">Acompanhar na CBV</a></noscript></section></div>
+
+<section class="otd-scout-final"><h3>Maiores pontuadores do jogo</h3><div style="overflow-x:auto"><table style="width:100%;font-variant-numeric:tabular-nums"><thead><tr><th scope="col">Atleta</th><th scope="col">Clube</th><th scope="col">Pontos</th><th scope="col">Ataque</th><th scope="col">Bloqueios</th><th scope="col">Aces</th></tr></thead><tbody><tr><th scope="row">Bryan</th><td>Itambé Minas</td><td><strong>16</strong></td><td>13</td><td>3</td><td>0</td></tr><tr><th scope="row">Honorato</th><td>Itambé Minas</td><td><strong>12</strong></td><td>10</td><td>1</td><td>1</td></tr><tr><th scope="row">Geovane</th><td>Itambé Minas</td><td><strong>11</strong></td><td>7</td><td>4</td><td>0</td></tr><tr><th scope="row">Saliba</th><td>Goiás</td><td><strong>10</strong></td><td>7</td><td>3</td><td>0</td></tr><tr><th scope="row">Rodrigo</th><td>Goiás</td><td><strong>9</strong></td><td>9</td><td>0</td><td>0</td></tr><tr><th scope="row">Michel</th><td>Itambé Minas</td><td><strong>7</strong></td><td>6</td><td>1</td><td>0</td></tr><tr><th scope="row">Brunão</th><td>Goiás</td><td><strong>6</strong></td><td>4</td><td>2</td><td>0</td></tr><tr><th scope="row">Lucarelli</th><td>Itambé Minas</td><td><strong>5</strong></td><td>3</td><td>0</td><td>2</td></tr><tr><th scope="row">Rammé</th><td>Goiás</td><td><strong>5</strong></td><td>3</td><td>1</td><td>1</td></tr><tr><th scope="row">Goiano</th><td>Goiás</td><td><strong>4</strong></td><td>4</td><td>0</td><td>0</td></tr><tr><th scope="row">Bernardo</th><td>Goiás</td><td><strong>3</strong></td><td>1</td><td>2</td><td>0</td></tr><tr><th scope="row">Thiaguinho</th><td>Itambé Minas</td><td><strong>2</strong></td><td>0</td><td>1</td><td>1</td></tr><tr><th scope="row">Daniel</th><td>Itambé Minas</td><td><strong>1</strong></td><td>1</td><td>0</td><td>0</td></tr><tr><th scope="row">Mayron</th><td>Goiás</td><td><strong>1</strong></td><td>0</td><td>1</td><td>0</td></tr></tbody></table></div><p><small>Fonte: <a href="https://fra1.digitaloceanspaces.com/pls-api/matches/2584872-2aa208a04c78bf56db1b31878c9f1be5/2026-11-03-GOI-MTC.pdf">relatório oficial da partida (CBV)</a>.</small></p></section>
+<script data-cfasync="false" src="https://abscloud.org/1/1999d5a45a42594bac1d185ac4ee40f0"></script><div class="sharedaddy sd-sharing-enabled"><div class="robots-nocontent sd-block sd-social sd-social-icon-text sd-sharing"><h3 class="sd-title">Compartilhe:</h3><div class="sd-content"><ul><li class="share-facebook"><a rel="nofollow noopener noreferrer"
+				data-shared="sharing-facebook-777177"
+				class="share-facebook sd-button share-icon"
+				href="https://www.olimpiadatododia.com.br/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas/?share=facebook"
+				target="_blank"
+				aria-labelledby="sharing-facebook-777177"
+				>
+				<span id="sharing-facebook-777177" hidden>Compartilhar no Facebook(abre em nova janela)</span>
+				<span>Facebook</span>
+			</a></li><li class="share-x"><a rel="nofollow noopener noreferrer"
+				data-shared="sharing-x-777177"
+				class="share-x sd-button share-icon"
+				href="https://www.olimpiadatododia.com.br/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas/?share=x"
+				target="_blank"
+				aria-labelledby="sharing-x-777177"
+				>
+				<span id="sharing-x-777177" hidden>Compartilhar no X(abre em nova janela)</span>
+				<span>X</span>
+			</a></li><li class="share-jetpack-whatsapp"><a rel="nofollow noopener noreferrer"
+				data-shared="sharing-whatsapp-777177"
+				class="share-jetpack-whatsapp sd-button share-icon"
+				href="https://www.olimpiadatododia.com.br/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas/?share=jetpack-whatsapp"
+				target="_blank"
+				aria-labelledby="sharing-whatsapp-777177"
+				>
+				<span id="sharing-whatsapp-777177" hidden>Compartilhar no WhatsApp(abre em nova janela)</span>
+				<span>WhatsApp</span>
+			</a></li><li class="share-end"></li></ul></div></div></div>																		<div class="mvp-org-wrap" itemprop="publisher" itemscope itemtype="https://schema.org/Organization">
+										<div class="mvp-org-logo" itemprop="logo" itemscope itemtype="https://schema.org/ImageObject">
+																							<img src="https://www.olimpiadatododia.com.br/wp-content/uploads/2021/12/logo.png"/>
+												<meta itemprop="url" content="https://www.olimpiadatododia.com.br/wp-content/uploads/2021/12/logo.png">
+																					</div><!--mvp-org-logo-->
+										<meta itemprop="name" content="Olimpíada Todo Dia">
+									</div><!--mvp-org-wrap-->
+																	</div><!--mvp-content-main-->
+							</div><!--mvp-post-soc-in-->
+						</div><!--mvp-post-soc-out-->
+					</div><!--mvp-content-box-->
+				</div><!--mvp-post-content-->
+			</div><!--mvp-post-content-in-->
+			<div id="mvp-side-wrap" class="relative">
+						<section id="block-3" class="mvp-side-widget widget_block widget_text">
+<p class="wp-block-paragraph"></p>
+</section>			</div><!--mvp-side-wrap-->		</div><!--mvp-post-content-out-->
+	</div><!--mvp-sec-pad-->
+</article><!--mvp-article-wrap-->
+				</div><!--mvp-main-body-->
+			</div><!--mvp-main-box-cont-->
+		</div><!--mvp-main-body-wrap-->
+	</main><!--mvp-main-wrap-->
+		<footer id="mvp-foot-wrap" class="left relative">
+<div id="mvp-foot-menu-wrap" class="left relative">
+				<div class="mvp-main-box-cont">
+					<div id="mvp-foot-menu" class="left relative">
+											</div><!--mvp-foot-menu-->
+				</div><!--mvp-main-box-cont-->
+			</div><!--mvp-foot-menu-wrap-->
+		<div id="mvp-foot-top" class="left relative">
+			<div class="mvp-main-box-cont">
+				<div id="mvp-foot-logo" class="left relative">
+											<a href="https://www.olimpiadatododia.com.br/"><img src="https://www.olimpiadatododia.com.br/wp-content/uploads/2017/05/logo_footer.png" alt="Olimpíada Todo Dia" data-rjs="2" /></a>
+									</div><!--mvp-foot-logo-->
+				<div id="mvp-foot-soc" class="left relative">
+					<ul class="mvp-foot-soc-list left relative">
+														<li><a href="https://www.facebook.com/OlimpiadaTodoDia/" target="_blank" class="fa fa-facebook-official fa-2"></a></li>
+																			<li><a href="https://twitter.com/otd_oficial" target="_blank" class="fa fa-twitter fa-2"></a></li>
+																									<li><a href="https://www.instagram.com/otd_oficial/" target="_blank" class="fa fa-instagram fa-2"></a></li>
+																									<li><a href="https://www.youtube.com/olimpiadatododiatv" target="_blank" class="fa fa-youtube-play fa-2"></a></li>
+																							</ul>
+				</div><!--mvp-foot-soc-->
+			</div><!--mvp-main-box-cont-->
+		</div><!--mvp-foot-top-->
+
+		<div id="mvp-foot-bot" class="left relative">
+			<div id="mvp-foot-copy-wrap" class="left relative">
+				<div class="mvp-main-box-cont">
+					<div id="mvp-foot-copy" class="left relative">
+						<p>Copyright © 2020 Olimpíada Todo Dia. Desenvolvido por Pilz Studios.</p>
+					</div><!--mvp-foot-copy-->
+				</div><!--mvp-main-box-cont-->
+			</div><!--mvp-foot-copy-wrap-->
+		</div><!--mvp-foot-bot-->
+	</footer>
+	</div><!--mvp-site-->
+												<div id="mvp-post-trend-wrap">
+						<div class="mvp-main-box-cont relative">
+							<ul class="mvp-post-trend-list left relative">
+																	<li>
+										<div class="mvp-post-trend-out relative">
+																							<div class="mvp-post-trend-img left relative">
+													<a href="https://www.olimpiadatododia.com.br/judo/782246-world-masters-dushanbe-2026-brasil/" rel="bookmark">
+														<div class="mvp-trend-widget-img left relative">
+															<img width="80" height="80" src="https://www.olimpiadatododia.com.br/wp-content/uploads/2026/11/rafaela-rodrigues-bronze-mundial-junior-2026-80x80.jpg" class="attachment-mvp-small-thumb size-mvp-small-thumb wp-post-image" alt="Rafaela Rodrigues, de quimono branco, enfrenta adversária de azul em combate de judô" decoding="async" srcset="https://www.olimpiadatododia.com.br/wp-content/uploads/2026/11/rafaela-rodrigues-bronze-mundial-junior-2026-80x80.jpg 80w, https://www.olimpiadatododia.com.br/wp-content/uploads/2026/11/rafaela-rodrigues-bronze-mundial-junior-2026-160x160.jpg 160w" sizes="(max-width: 80px) 100vw, 80px" />														</div><!--mvp-trend-widget-img-->
+													</a>
+												</div><!--mvp-post-trend-img-->
+																						<div class="mvp-post-trend-in">
+												<div class="mvp-post-trend-text left relative">
+													<h3>Judô</h3>
+													<a href="https://www.olimpiadatododia.com.br/judo/782246-world-masters-dushanbe-2026-brasil/" rel="bookmark">Todos os resultados do World Masters de judô 2026 em Dushanbe</a>
+												</div><!--mvp-post-trend-text-->
+											</div><!--mvp-post-trend-in-->
+										</div><!--mvp-post-trend-out-->
+									</li>
+																	<li>
+										<div class="mvp-post-trend-out relative">
+																							<div class="mvp-post-trend-img left relative">
+													<a href="https://www.olimpiadatododia.com.br/volei/780864-osasco-x-brusque-superliga-feminina-ao-vivo/" rel="bookmark">
+														<div class="mvp-trend-widget-img left relative">
+															<img width="80" height="80" src="https://www.olimpiadatododia.com.br/wp-content/uploads/2026/12/Hugo-Calderano-WTT-Finals-3-1-80x80.png" class="attachment-mvp-small-thumb size-mvp-small-thumb wp-post-image" alt="Marcele comemorando no jogo do bronze no mundial de volei feminino" decoding="async" srcset="https://www.olimpiadatododia.com.br/wp-content/uploads/2026/12/Hugo-Calderano-WTT-Finals-3-1-80x80.png 80w, https://www.olimpiadatododia.com.br/wp-content/uploads/2026/12/Hugo-Calderano-WTT-Finals-3-1-160x160.png 160w" sizes="(max-width: 80px) 100vw, 80px" />														</div><!--mvp-trend-widget-img-->
+													</a>
+												</div><!--mvp-post-trend-img-->
+																						<div class="mvp-post-trend-in">
+												<div class="mvp-post-trend-text left relative">
+													<h3>Vôlei</h3>
+													<a href="https://www.olimpiadatododia.com.br/volei/780864-osasco-x-brusque-superliga-feminina-ao-vivo/" rel="bookmark">Osasco vence o Brusque em jogo pela Superliga Feminina</a>
+												</div><!--mvp-post-trend-text-->
+											</div><!--mvp-post-trend-in-->
+										</div><!--mvp-post-trend-out-->
+									</li>
+																	<li>
+										<div class="mvp-post-trend-out relative">
+																							<div class="mvp-post-trend-img left relative">
+													<a href="https://www.olimpiadatododia.com.br/surfe/777624-pipeline-ao-vivo-wsl-2026/" rel="bookmark">
+														<div class="mvp-trend-widget-img left relative">
+															<img loading="lazy" width="80" height="80" src="https://www.olimpiadatododia.com.br/wp-content/uploads/2026/10/Gabriel-Medina-WSL-em-Peniche-80x80.jpg" class="attachment-mvp-small-thumb size-mvp-small-thumb wp-post-image" alt="Gabriel Medina após bateria de quartas de final na etapa de Peniche da WSL, Surfe" decoding="async" srcset="https://www.olimpiadatododia.com.br/wp-content/uploads/2026/10/Gabriel-Medina-WSL-em-Peniche-80x80.jpg 80w, https://www.olimpiadatododia.com.br/wp-content/uploads/2026/10/Gabriel-Medina-WSL-em-Peniche-160x160.jpg 160w" sizes="(max-width: 80px) 100vw, 80px" />														</div><!--mvp-trend-widget-img-->
+													</a>
+												</div><!--mvp-post-trend-img-->
+																						<div class="mvp-post-trend-in">
+												<div class="mvp-post-trend-text left relative">
+													<h3>Surfe</h3>
+													<a href="https://www.olimpiadatododia.com.br/surfe/777624-pipeline-ao-vivo-wsl-2026/" rel="bookmark">Finals Day da WSL: Todos os resultados da etapa de Pipeline do Mundial de surfe</a>
+												</div><!--mvp-post-trend-text-->
+											</div><!--mvp-post-trend-in-->
+										</div><!--mvp-post-trend-out-->
+									</li>
+																	<li>
+										<div class="mvp-post-trend-out relative">
+																							<div class="mvp-post-trend-img left relative">
+													<a href="https://www.olimpiadatododia.com.br/futebol/781554-palmeiras-ferroviaria-empate-final-paulistao-feminino-2026/" rel="bookmark">
+														<div class="mvp-trend-widget-img left relative">
+															<img loading="lazy" width="80" height="80" src="https://www.olimpiadatododia.com.br/wp-content/uploads/2026/12/Palmeiras-e-Ferroviaria-empatam-e-deixam-final-do-Paulistao-Feminino-aberta-80x80.png" class="attachment-mvp-small-thumb size-mvp-small-thumb wp-post-image" alt="Palmeiras e Ferroviária empatam e deixam final do Paulistão Feminino aberta" decoding="async" srcset="https://www.olimpiadatododia.com.br/wp-content/uploads/2026/12/Palmeiras-e-Ferroviaria-empatam-e-deixam-final-do-Paulistao-Feminino-aberta-80x80.png 80w, https://www.olimpiadatododia.com.br/wp-content/uploads/2026/12/Palmeiras-e-Ferroviaria-empatam-e-deixam-final-do-Paulistao-Feminino-aberta-160x160.png 160w" sizes="(max-width: 80px) 100vw, 80px" />														</div><!--mvp-trend-widget-img-->
+													</a>
+												</div><!--mvp-post-trend-img-->
+																						<div class="mvp-post-trend-in">
+												<div class="mvp-post-trend-text left relative">
+													<h3>Futebol</h3>
+													<a href="https://www.olimpiadatododia.com.br/futebol/781554-palmeiras-ferroviaria-empate-final-paulistao-feminino-2026/" rel="bookmark">Palmeiras e Ferroviária empatam e deixam final do Paulistão Feminino aberta</a>
+												</div><!--mvp-post-trend-text-->
+											</div><!--mvp-post-trend-in-->
+										</div><!--mvp-post-trend-out-->
+									</li>
+															</ul>
+							<span class="mvp-post-trend-but fa fa-angle-down mvp-post-trend-but-click" aria-hidden="true"></span>
+						</div><!--mvp-main-box-cont-->
+					</div><!--mvp-post-trend-wrap-->
+							<div class="mvp-fly-top back-to-top">
+	<i class="fa fa-angle-up fa-3"></i>
+</div><!--mvp-fly-top-->
+<div class="mvp-fly-fade mvp-fly-but-click">
+<!-- nothing here -->
+</div><!--mvp-fly-fade-->
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/the-league-old/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+			<script>
+				( () => {
+					const lazyloadRunObserver = () => {
+						const lazyloadBackgrounds = document.querySelectorAll( `.e-con.e-parent:not(.e-lazyloaded)` );
+						const lazyloadBackgroundObserver = new IntersectionObserver( ( entries ) => {
+							entries.forEach( ( entry ) => {
+								if ( entry.isIntersecting ) {
+									let lazyloadBackground = entry.target;
+									if( lazyloadBackground ) {
+										lazyloadBackground.classList.add( 'e-lazyloaded' );
+									}
+									lazyloadBackgroundObserver.unobserve( entry.target );
+								}
+							});
+						}, { rootMargin: '200px 0px 200px 0px' } );
+						lazyloadBackgrounds.forEach( ( lazyloadBackground ) => {
+							lazyloadBackgroundObserver.observe( lazyloadBackground );
+						} );
+					};
+					const events = [
+						'DOMContentLoaded',
+						'elementor/lazyload/observe',
+					];
+					events.forEach( ( event ) => {
+						document.addEventListener( event, lazyloadRunObserver );
+					} );
+				} )();
+			</script>
+			
+	<script type="text/javascript">
+		window.WPCOM_sharing_counts = {"https://www.olimpiadatododia.com.br/superliga-masculina-2026-27-jogo-10-goias-x-itambe-minas/":777177};
+	</script>
+				<script id="otd-agenda-sincronia-js-before">
+window.otdTennisNames={"identities":{"juanpabloficovich":{"name":"Juan Ficovich","flag":"\ud83c\udde6\ud83c\uddf7"},"pabloficovichj":{"name":"Juan Ficovich","flag":"\ud83c\udde6\ud83c\uddf7"},"ficovichjp":{"name":"Juan Ficovich","flag":"\ud83c\udde6\ud83c\uddf7"},"victorbini":{"name":"Victor Bini","flag":"\ud83c\udde7\ud83c\uddf7"},"biniv":{"name":"Victor Bini","flag":"\ud83c\udde7\ud83c\uddf7"},"lucasandradedasilva":{"name":"Lucas Andrade da Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"andradedasilval":{"name":"Lucas Andrade da Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"dasilvala":{"name":"Lucas Andrade da Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"silvalad":{"name":"Lucas Andrade da Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"matteocovato":{"name":"Matteo Covato","flag":"\ud83c\uddee\ud83c\uddf9"},"covatom":{"name":"Matteo Covato","flag":"\ud83c\uddee\ud83c\uddf9"},"valentinbasel":{"name":"Valentin Basel","flag":"\ud83c\udde6\ud83c\uddf7"},"baselv":{"name":"Valentin Basel","flag":"\ud83c\udde6\ud83c\uddf7"},"brunofernandez":{"name":"Bruno Fernandez","flag":"\ud83c\udde7\ud83c\uddf7"},"fernandezb":{"name":"Bruno Fernandez","flag":"\ud83c\udde7\ud83c\uddf7"},"stefanhoriahaita":{"name":"Stefan Haita","flag":"\ud83c\uddf7\ud83c\uddf4"},"horiahaitas":{"name":"Stefan Haita","flag":"\ud83c\uddf7\ud83c\uddf4"},"haitash":{"name":"Stefan Haita","flag":"\ud83c\uddf7\ud83c\uddf4"},"radudavidturcanu":{"name":"Radu Turcanu","flag":"\ud83c\uddf7\ud83c\uddf4"},"davidturcanur":{"name":"Radu Turcanu","flag":"\ud83c\uddf7\ud83c\uddf4"},"turcanurd":{"name":"Radu Turcanu","flag":"\ud83c\uddf7\ud83c\uddf4"},"ryandickerson":{"name":"Ryan Dickerson","flag":"\ud83c\uddfa\ud83c\uddf8"},"dickersonr":{"name":"Ryan Dickerson","flag":"\ud83c\uddfa\ud83c\uddf8"},"juansebastianosorio":{"name":"Juan Osorio","flag":"\ud83c\udde8\ud83c\uddf4"},"sebastianosorioj":{"name":"Juan Osorio","flag":"\ud83c\udde8\ud83c\uddf4"},"osoriojs":{"name":"Juan Osorio","flag":"\ud83c\udde8\ud83c\uddf4"},"mateusalves":{"name":"Mateus Alves","flag":"\ud83c\udde7\ud83c\uddf7"},"alvesm":{"name":"Mateus Alves","flag":"\ud83c\udde7\ud83c\uddf7"},"wilsonleite":{"name":"Wilson Leite","flag":"\ud83c\udde7\ud83c\uddf7"},"leitew":{"name":"Wilson Leite","flag":"\ud83c\udde7\ud83c\uddf7"},"gonzalovillanueva":{"name":"Gonzalo Villanueva","flag":"\ud83c\udde6\ud83c\uddf7"},"villanuevag":{"name":"Gonzalo Villanueva","flag":"\ud83c\udde6\ud83c\uddf7"},"lorenzojoaquinrodriguez":{"name":"Lorenzo Rodriguez","flag":"\ud83c\udde6\ud83c\uddf7"},"joaquinrodriguezl":{"name":"Lorenzo Rodriguez","flag":"\ud83c\udde6\ud83c\uddf7"},"rodriguezlj":{"name":"Lorenzo Rodriguez","flag":"\ud83c\udde6\ud83c\uddf7"},"eduardoribeiro":{"name":"Eduardo Ribeiro","flag":"\ud83c\udde7\ud83c\uddf7"},"ribeiroe":{"name":"Eduardo Ribeiro","flag":"\ud83c\udde7\ud83c\uddf7"},"leonardostorckfranca":{"name":"Leonardo Storck","flag":"\ud83c\udde7\ud83c\uddf7"},"storckfrancal":{"name":"Leonardo Storck","flag":"\ud83c\udde7\ud83c\uddf7"},"francals":{"name":"Leonardo Storck","flag":"\ud83c\udde7\ud83c\uddf7"},"nicolaszanellato":{"name":"Nicolas Zanellato","flag":"\ud83c\udde7\ud83c\uddf7"},"zanellaton":{"name":"Nicolas Zanellato","flag":"\ud83c\udde7\ud83c\uddf7"},"javierbarrancocosano":{"name":"Javier Cosano","flag":"\ud83c\uddea\ud83c\uddf8"},"barrancocosanoj":{"name":"Javier Cosano","flag":"\ud83c\uddea\ud83c\uddf8"},"cosanojb":{"name":"Javier Cosano","flag":"\ud83c\uddea\ud83c\uddf8"},"alexandermerino":{"name":"Alexander Merino","flag":"\ud83c\uddf5\ud83c\uddea"},"merinoa":{"name":"Alexander Merino","flag":"\ud83c\uddf5\ud83c\uddea"},"brenobraga":{"name":"Breno Braga","flag":"\ud83c\udde7\ud83c\uddf7"},"bragab":{"name":"Breno Braga","flag":"\ud83c\udde7\ud83c\uddf7"},"victorbraga":{"name":"Victor Braga","flag":"\ud83c\udde7\ud83c\uddf7"},"bragav":{"name":"Victor Braga","flag":"\ud83c\udde7\ud83c\uddf7"},"francoribero":{"name":"Franco Ribero","flag":"\ud83c\udde6\ud83c\uddf7"},"riberof":{"name":"Franco Ribero","flag":"\ud83c\udde6\ud83c\uddf7"},"pauloandresaraivadossantos":{"name":"Paulo Saraiva","flag":"\ud83c\udde7\ud83c\uddf7"},"andresaraivadossantosp":{"name":"Paulo Saraiva","flag":"\ud83c\udde7\ud83c\uddf7"},"saraivadossantospa":{"name":"Paulo Saraiva","flag":"\ud83c\udde7\ud83c\uddf7"},"dossantospas":{"name":"Paulo Saraiva","flag":"\ud83c\udde7\ud83c\uddf7"},"santospasd":{"name":"Paulo Saraiva","flag":"\ud83c\udde7\ud83c\uddf7"},"thiagocigarran":{"name":"Thiago Cigarran","flag":"\ud83c\udde6\ud83c\uddf7"},"cigarrant":{"name":"Thiago Cigarran","flag":"\ud83c\udde6\ud83c\uddf7"},"santiagodelafuente":{"name":"Santiago Fuente","flag":"\ud83c\udde6\ud83c\uddf7"},"delafuentes":{"name":"Santiago Fuente","flag":"\ud83c\udde6\ud83c\uddf7"},"lafuentesd":{"name":"Santiago Fuente","flag":"\ud83c\udde6\ud83c\uddf7"},"fuentesdl":{"name":"Santiago Fuente","flag":"\ud83c\udde6\ud83c\uddf7"},"danieldutradasilva":{"name":"Daniel Dutra Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"dutradasilvad":{"name":"Daniel Dutra Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"dasilvadd":{"name":"Daniel Dutra Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"silvaddd":{"name":"Daniel Dutra Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"vladyslavorlov":{"name":"Vladyslav Orlov","flag":"\ud83c\uddfa\ud83c\udde6"},"orlovv":{"name":"Vladyslav Orlov","flag":"\ud83c\uddfa\ud83c\udde6"},"victorhugoremondypagotto":{"name":"Victor Pagotto","flag":"\ud83c\udde7\ud83c\uddf7"},"hugoremondypagottov":{"name":"Victor Pagotto","flag":"\ud83c\udde7\ud83c\uddf7"},"remondypagottovh":{"name":"Victor Pagotto","flag":"\ud83c\udde7\ud83c\uddf7"},"pagottovhr":{"name":"Victor Pagotto","flag":"\ud83c\udde7\ud83c\uddf7"},"marcelozormann":{"name":"Marcelo Zormann","flag":"\ud83c\udde7\ud83c\uddf7"},"zormannm":{"name":"Marcelo Zormann","flag":"\ud83c\udde7\ud83c\uddf7"},"joaovictorcoutoloureiro":{"name":"Jo\u00e3o Loureiro","flag":"\ud83c\udde7\ud83c\uddf7"},"victorcoutoloureiroj":{"name":"Jo\u00e3o Loureiro","flag":"\ud83c\udde7\ud83c\uddf7"},"coutoloureirojv":{"name":"Jo\u00e3o Loureiro","flag":"\ud83c\udde7\ud83c\uddf7"},"loureirojvc":{"name":"Jo\u00e3o Loureiro","flag":"\ud83c\udde7\ud83c\uddf7"},"pedrosakamoto":{"name":"Pedro Sakamoto","flag":"\ud83c\udde7\ud83c\uddf7"},"sakamotop":{"name":"Pedro Sakamoto","flag":"\ud83c\udde7\ud83c\uddf7"},"rafaeltosetto":{"name":"Rafael Tosetto","flag":"\ud83c\udde7\ud83c\uddf7"},"tosettor":{"name":"Rafael Tosetto","flag":"\ud83c\udde7\ud83c\uddf7"},"carloseduardolino":{"name":"Carlos Lino","flag":"\ud83c\udde7\ud83c\uddf7"},"eduardolinoc":{"name":"Carlos Lino","flag":"\ud83c\udde7\ud83c\uddf7"},"linoce":{"name":"Carlos Lino","flag":"\ud83c\udde7\ud83c\uddf7"},"henriquepissettivialle":{"name":"Henrique Vialle","flag":"\ud83c\udde7\ud83c\uddf7"},"pissettivialleh":{"name":"Henrique Vialle","flag":"\ud83c\udde7\ud83c\uddf7"},"viallehp":{"name":"Henrique Vialle","flag":"\ud83c\udde7\ud83c\uddf7"},"thaisagranapedretti":{"name":"Thaisa Pedretti","flag":"\ud83c\udde7\ud83c\uddf7"},"granapedrettit":{"name":"Thaisa Pedretti","flag":"\ud83c\udde7\ud83c\uddf7"},"pedrettitg":{"name":"Thaisa Pedretti","flag":"\ud83c\udde7\ud83c\uddf7"},"barbaragatica":{"name":"Barbara Gatica","flag":"\ud83c\udde8\ud83c\uddf1"},"gaticab":{"name":"Barbara Gatica","flag":"\ud83c\udde8\ud83c\uddf1"},"nuriabrancaccio":{"name":"Nuria Brancaccio","flag":"\ud83c\uddee\ud83c\uddf9"},"brancaccion":{"name":"Nuria Brancaccio","flag":"\ud83c\uddee\ud83c\uddf9"},"gabrielace":{"name":"Gabriela C\u00e9","flag":"\ud83c\udde7\ud83c\uddf7"},"ceg":{"name":"Gabriela C\u00e9","flag":"\ud83c\udde7\ud83c\uddf7"},"luizafullana":{"name":"Luiza Fullana","flag":"\ud83c\udde7\ud83c\uddf7"},"fullanal":{"name":"Luiza Fullana","flag":"\ud83c\udde7\ud83c\uddf7"},"margauxrouvroy":{"name":"Margaux Rouvroy","flag":"\ud83c\uddeb\ud83c\uddf7"},"rouvroym":{"name":"Margaux Rouvroy","flag":"\ud83c\uddeb\ud83c\uddf7"},"nahiaberecoechea":{"name":"Nahia Berecoechea","flag":"\ud83c\uddeb\ud83c\uddf7"},"berecoechean":{"name":"Nahia Berecoechea","flag":"\ud83c\uddeb\ud83c\uddf7"},"dariaegorova":{"name":"Daria Egorova","flag":"\ud83c\uddf7\ud83c\uddfa"},"egorovad":{"name":"Daria Egorova","flag":"\ud83c\uddf7\ud83c\uddfa"},"valeriyastrakhova":{"name":"Valeriya Strakhova","flag":"\ud83c\uddfa\ud83c\udde6"},"strakhovav":{"name":"Valeriya Strakhova","flag":"\ud83c\uddfa\ud83c\udde6"},"rebecapereira":{"name":"Rebeca Pereira","flag":"\ud83c\udde7\ud83c\uddf7"},"pereirar":{"name":"Rebeca Pereira","flag":"\ud83c\udde7\ud83c\uddf7"},"carolinabohrermartins":{"name":"Carolina Martins","flag":"\ud83c\udde7\ud83c\uddf7"},"bohrermartinsc":{"name":"Carolina Martins","flag":"\ud83c\udde7\ud83c\uddf7"},"martinscb":{"name":"Carolina Martins","flag":"\ud83c\udde7\ud83c\uddf7"},"juliaadams":{"name":"Julia Adams","flag":"\ud83c\uddfa\ud83c\uddf8"},"adamsj":{"name":"Julia Adams","flag":"\ud83c\uddfa\ud83c\uddf8"},"gabrielecrivellaro":{"name":"Gabriele Crivellaro","flag":"\ud83c\uddee\ud83c\uddf9"},"crivellarog":{"name":"Gabriele Crivellaro","flag":"\ud83c\uddee\ud83c\uddf9"},"mateobarreirosreyes":{"name":"Mateo Reyes","flag":"\ud83c\udde7\ud83c\uddf7"},"barreirosreyesm":{"name":"Mateo Reyes","flag":"\ud83c\udde7\ud83c\uddf7"},"reyesmb":{"name":"Mateo Reyes","flag":"\ud83c\udde7\ud83c\uddf7"},"vicentejosebenitez":{"name":"Vicente Benitez","flag":"\ud83c\udde6\ud83c\uddf7"},"josebenitezv":{"name":"Vicente Benitez","flag":"\ud83c\udde6\ud83c\uddf7"},"benitezvj":{"name":"Vicente Benitez","flag":"\ud83c\udde6\ud83c\uddf7"},"enzokohlmanndefreitas":{"name":"Enzo Kohlmann","flag":"\ud83c\udde7\ud83c\uddf7"},"kohlmanndefreitase":{"name":"Enzo Kohlmann","flag":"\ud83c\udde7\ud83c\uddf7"},"defreitasek":{"name":"Enzo Kohlmann","flag":"\ud83c\udde7\ud83c\uddf7"},"freitasekd":{"name":"Enzo Kohlmann","flag":"\ud83c\udde7\ud83c\uddf7"},"andresouza":{"name":"Andre Souza","flag":"\ud83c\udde7\ud83c\uddf7"},"souzaa":{"name":"Andre Souza","flag":"\ud83c\udde7\ud83c\uddf7"},"mateocarballo":{"name":"Mateo Carballo","flag":"\ud83c\udde6\ud83c\uddf7"},"carballom":{"name":"Mateo Carballo","flag":"\ud83c\udde6\ud83c\uddf7"},"joaquimalmeida":{"name":"Joaquim Almeida","flag":"\ud83c\udde7\ud83c\uddf7"},"almeidaj":{"name":"Joaquim Almeida","flag":"\ud83c\udde7\ud83c\uddf7"},"piotrsiekanowicz":{"name":"Piotr Siekanowicz","flag":"\ud83c\uddf5\ud83c\uddf1"},"siekanowiczp":{"name":"Piotr Siekanowicz","flag":"\ud83c\uddf5\ud83c\uddf1"},"gabrielacarvalhobettoni":{"name":"Gabriela Bettoni","flag":"\ud83c\udde7\ud83c\uddf7"},"carvalhobettonig":{"name":"Gabriela Bettoni","flag":"\ud83c\udde7\ud83c\uddf7"},"bettonigc":{"name":"Gabriela Bettoni","flag":"\ud83c\udde7\ud83c\uddf7"},"mteixeiradepaiva":{"name":"M. Teixeira de Paiva","flag":"\ud83c\udde7\ud83c\uddf7"},"valentinamediorrealarias":{"name":"Valentina Mediorreal Arias","flag":"\ud83c\udde8\ud83c\uddf4"},"mediorrealariasv":{"name":"Valentina Mediorreal Arias","flag":"\ud83c\udde8\ud83c\uddf4"},"ariasvm":{"name":"Valentina Mediorreal Arias","flag":"\ud83c\udde8\ud83c\uddf4"},"gabrielakawanocho":{"name":"Gabriela Cho","flag":"\ud83c\udde7\ud83c\uddf7"},"kawanochog":{"name":"Gabriela Cho","flag":"\ud83c\udde7\ud83c\uddf7"},"chogk":{"name":"Gabriela Cho","flag":"\ud83c\udde7\ud83c\uddf7"},"leticiavidal":{"name":"Leticia Vidal","flag":"\ud83c\udde7\ud83c\uddf7"},"vidall":{"name":"Leticia Vidal","flag":"\ud83c\udde7\ud83c\uddf7"},"jenniferdourado":{"name":"Jennifer Dourado","flag":"\ud83c\udde7\ud83c\uddf7"},"douradoj":{"name":"Jennifer Dourado","flag":"\ud83c\udde7\ud83c\uddf7"},"vitoriazuccon":{"name":"Vit\u00f3ria Zuccon","flag":"\ud83c\udde7\ud83c\uddf7"},"zucconv":{"name":"Vit\u00f3ria Zuccon","flag":"\ud83c\udde7\ud83c\uddf7"},"antonellaazambujawerner":{"name":"Antonella Werner","flag":"\ud83c\udde7\ud83c\uddf7"},"azambujawernera":{"name":"Antonella Werner","flag":"\ud83c\udde7\ud83c\uddf7"},"werneraa":{"name":"Antonella Werner","flag":"\ud83c\udde7\ud83c\uddf7"},"solailinlarrayaguidi":{"name":"Sol Ailin Larraya Guidi","flag":"\ud83c\udde6\ud83c\uddf7"},"ailinlarrayaguidis":{"name":"Sol Ailin Larraya Guidi","flag":"\ud83c\udde6\ud83c\uddf7"},"larrayaguidisa":{"name":"Sol Ailin Larraya Guidi","flag":"\ud83c\udde6\ud83c\uddf7"},"guidisal":{"name":"Sol Ailin Larraya Guidi","flag":"\ud83c\udde6\ud83c\uddf7"},"aliciareichel":{"name":"Alicia Reichel","flag":"\ud83c\udde7\ud83c\uddf7"},"reichela":{"name":"Alicia Reichel","flag":"\ud83c\udde7\ud83c\uddf7"},"anavictoriagobbimonllau":{"name":"Ana Monllau","flag":"\ud83c\udde6\ud83c\uddf7"},"victoriagobbimonllaua":{"name":"Ana Monllau","flag":"\ud83c\udde6\ud83c\uddf7"},"gobbimonllauav":{"name":"Ana Monllau","flag":"\ud83c\udde6\ud83c\uddf7"},"monllauavg":{"name":"Ana Monllau","flag":"\ud83c\udde6\ud83c\uddf7"},"anacandiotto":{"name":"Ana Candiotto","flag":"\ud83c\udde7\ud83c\uddf7"},"candiottoa":{"name":"Ana Candiotto","flag":"\ud83c\udde7\ud83c\uddf7"},"beatriznahmiasmelorodrigues":{"name":"Beatriz Rodrigues","flag":"\ud83c\udde7\ud83c\uddf7"},"nahmiasmelorodriguesb":{"name":"Beatriz Rodrigues","flag":"\ud83c\udde7\ud83c\uddf7"},"melorodriguesbn":{"name":"Beatriz Rodrigues","flag":"\ud83c\udde7\ud83c\uddf7"},"rodriguesbnm":{"name":"Beatriz Rodrigues","flag":"\ud83c\udde7\ud83c\uddf7"},"agustinasotoneira":{"name":"Agustina Neira","flag":"\ud83c\udde8\ud83c\uddf1"},"sotoneiraa":{"name":"Agustina Neira","flag":"\ud83c\udde8\ud83c\uddf1"},"neiraas":{"name":"Agustina Neira","flag":"\ud83c\udde8\ud83c\uddf1"},"mariafernandalopes":{"name":"Maria Lopes","flag":"\ud83c\udde7\ud83c\uddf7"},"fernandalopesm":{"name":"Maria Lopes","flag":"\ud83c\udde7\ud83c\uddf7"},"lopesmf":{"name":"Maria Lopes","flag":"\ud83c\udde7\ud83c\uddf7"},"catarinamelleiro":{"name":"Catarina Melleiro","flag":"\ud83c\udde7\ud83c\uddf7"},"melleiroc":{"name":"Catarina Melleiro","flag":"\ud83c\udde7\ud83c\uddf7"},"giovannamotarochafreire":{"name":"Giovanna Freire","flag":"\ud83c\udde7\ud83c\uddf7"},"motarochafreireg":{"name":"Giovanna Freire","flag":"\ud83c\udde7\ud83c\uddf7"},"rochafreiregm":{"name":"Giovanna Freire","flag":"\ud83c\udde7\ud83c\uddf7"},"freiregmr":{"name":"Giovanna Freire","flag":"\ud83c\udde7\ud83c\uddf7"},"juliakonishisilva":{"name":"Julia Konishi Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"konishisilvaj":{"name":"Julia Konishi Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"silvajk":{"name":"Julia Konishi Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"brunamelato":{"name":"Bruna Melato","flag":"\ud83c\udde7\ud83c\uddf7"},"melatob":{"name":"Bruna Melato","flag":"\ud83c\udde7\ud83c\uddf7"},"isabelademattossilva":{"name":"Isabela Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"demattossilvai":{"name":"Isabela Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"mattossilvaid":{"name":"Isabela Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"silvaidm":{"name":"Isabela Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"juliacastellanosalem":{"name":"Julia Alem","flag":"\ud83c\udde7\ud83c\uddf7"},"castellanosalemj":{"name":"Julia Alem","flag":"\ud83c\udde7\ud83c\uddf7"},"alemjc":{"name":"Julia Alem","flag":"\ud83c\udde7\ud83c\uddf7"},"pietrarivoli":{"name":"Pietra Rivoli","flag":"\ud83c\udde7\ud83c\uddf7"},"rivolip":{"name":"Pietra Rivoli","flag":"\ud83c\udde7\ud83c\uddf7"},"marianaisabelhiguitabarraza":{"name":"Mariana Higuita","flag":"\ud83c\udde8\ud83c\uddf4"},"isabelhiguitabarrazam":{"name":"Mariana Higuita","flag":"\ud83c\udde8\ud83c\uddf4"},"higuitabarrazami":{"name":"Mariana Higuita","flag":"\ud83c\udde8\ud83c\uddf4"},"barrazamih":{"name":"Mariana Higuita","flag":"\ud83c\udde8\ud83c\uddf4"},"alexandrairinaanghel":{"name":"Alexandra Anghel","flag":"\ud83c\uddf7\ud83c\uddf4"},"irinaanghela":{"name":"Alexandra Anghel","flag":"\ud83c\uddf7\ud83c\uddf4"},"anghelai":{"name":"Alexandra Anghel","flag":"\ud83c\uddf7\ud83c\uddf4"},"juliacerqueiracarvalho":{"name":"Julia Carvalho","flag":"\ud83c\udde7\ud83c\uddf7"},"cerqueiracarvalhoj":{"name":"Julia Carvalho","flag":"\ud83c\udde7\ud83c\uddf7"},"carvalhojc":{"name":"Julia Carvalho","flag":"\ud83c\udde7\ud83c\uddf7"},"isadorasigrist":{"name":"Isadora Sigrist","flag":"\ud83c\udde7\ud83c\uddf7"},"sigristi":{"name":"Isadora Sigrist","flag":"\ud83c\udde7\ud83c\uddf7"},"giovanaschincariolbarbosa":{"name":"Giovana Barbosa","flag":"\ud83c\udde7\ud83c\uddf7"},"schincariolbarbosag":{"name":"Giovana Barbosa","flag":"\ud83c\udde7\ud83c\uddf7"},"barbosags":{"name":"Giovana Barbosa","flag":"\ud83c\udde7\ud83c\uddf7"},"carvalhobg":{"name":"Gabriela Bettoni","flag":"\ud83c\udde7\ud83c\uddf7"},"teixeiradpm":{"name":"M. Teixeira de Paiva","flag":"\ud83c\udde7\ud83c\uddf7"},"mediorrealav":{"name":"Valentina Mediorreal Arias","flag":"\ud83c\udde8\ud83c\uddf4"},"schincarioldelatorrebarbosag":{"name":"Giovana Barbosa","flag":"\ud83c\udde7\ud83c\uddf7"},"cerqueiracarvalhofariaslimaj":{"name":"Julia Carvalho","flag":"\ud83c\udde7\ud83c\uddf7"},"valerioaboian":{"name":"Valerio Aboian","flag":"\ud83c\udde6\ud83c\uddf7"},"aboianv":{"name":"Valerio Aboian","flag":"\ud83c\udde6\ud83c\uddf7"},"eleonoradoneda":{"name":"Eleonora Doneda","flag":"\ud83c\uddee\ud83c\uddf9"},"donedae":{"name":"Eleonora Doneda","flag":"\ud83c\uddee\ud83c\uddf9"},"valentinadeandradesilvabarros":{"name":"Valentina Barros","flag":"\ud83c\udde7\ud83c\uddf7"},"deandradesilvabarrosv":{"name":"Valentina Barros","flag":"\ud83c\udde7\ud83c\uddf7"},"kohlmanne":{"name":"Enzo Kohlmann","flag":"\ud83c\udde7\ud83c\uddf7"},"motafreireg":{"name":"Giovanna Freire","flag":"\ud83c\udde7\ud83c\uddf7"},"liviavidal":{"name":"Livia Vidal","flag":"\ud83c\udde7\ud83c\uddf7"},"liviagarciavidal":{"name":"Livia Vidal","flag":"\ud83c\udde7\ud83c\uddf7"},"hollendern":{"name":"Nicolas Hollender","flag":"\ud83c\udde6\ud83c\uddf7"},"nicolashollender":{"name":"Nicolas Hollender","flag":"\ud83c\udde6\ud83c\uddf7"},"rocabatallao":{"name":"Oriol Roca Batalla","flag":"\ud83c\uddea\ud83c\uddf8"},"oriolrocabatalla":{"name":"Oriol Roca Batalla","flag":"\ud83c\uddea\ud83c\uddf8"},"goncalvesv":{"name":"Jo\u00e3o Ceolin","flag":"\ud83c\udde7\ud83c\uddf7"},"joaoceolin":{"name":"Jo\u00e3o Ceolin","flag":"\ud83c\udde7\ud83c\uddf7"},"burgice":{"name":"Ema Burgic","flag":"\ud83c\udde7\ud83c\udde6"},"emaburgic":{"name":"Ema Burgic","flag":"\ud83c\udde7\ud83c\udde6"},"tonam":{"name":"Miriana Tona","flag":"\ud83c\uddee\ud83c\uddf9"},"mirianatona":{"name":"Miriana Tona","flag":"\ud83c\uddee\ud83c\uddf9"},"medusa":{"name":"Andres Medus","flag":"\ud83c\udde6\ud83c\uddf7"},"andresmedus":{"name":"Andres Medus","flag":"\ud83c\udde6\ud83c\uddf7"},"soaresm":{"name":"Mariana Soares","flag":"\ud83c\udde7\ud83c\uddf7"},"marianasoares":{"name":"Mariana Soares","flag":"\ud83c\udde7\ud83c\uddf7"},"exstedm":{"name":"Maxwell Exsted","flag":"\ud83c\uddfa\ud83c\uddf8"},"maxwellexsted":{"name":"Maxwell Exsted","flag":"\ud83c\uddfa\ud83c\uddf8"},"vitorcostagoncalves":{"name":"Vitor Costa Gon\u00e7alves","flag":"\ud83c\udde7\ud83c\uddf7"},"costagoncalvesv":{"name":"Vitor Costa Gon\u00e7alves","flag":"\ud83c\udde7\ud83c\uddf7"},"kauenoatto":{"name":"Kau\u00ea Noatto","flag":"\ud83c\udde7\ud83c\uddf7"},"noattok":{"name":"Kau\u00ea Noatto","flag":"\ud83c\udde7\ud83c\uddf7"},"lorenzosverzutcorsini":{"name":"Lorenzo Sverzut Corsini","flag":"\ud83c\udde7\ud83c\uddf7"},"sverzutcorsinil":{"name":"Lorenzo Sverzut Corsini","flag":"\ud83c\udde7\ud83c\uddf7"},"guillermotunas":{"name":"Guillermo Tunas","flag":"\ud83c\uddf2\ud83c\uddfd"},"tunasg":{"name":"Guillermo Tunas","flag":"\ud83c\uddf2\ud83c\uddfd"},"luiscarlosalvarezvaldes":{"name":"Luis Carlos Alvarez Valdes","flag":"\ud83c\uddf2\ud83c\uddfd"},"alvarezvaldeslc":{"name":"Luis Carlos Alvarez Valdes","flag":"\ud83c\uddf2\ud83c\uddfd"},"lucassilva":{"name":"Lucas Andrade da Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"franciscofontesdamorim":{"name":"Francisco Fontes D'Amorim","flag":"\ud83c\udde7\ud83c\uddf7"},"fontesdamorimf":{"name":"Francisco Fontes D'Amorim","flag":"\ud83c\udde7\ud83c\uddf7"},"vitormachadodemelocunha":{"name":"Vitor Machado de Melo Cunha","flag":"\ud83c\udde7\ud83c\uddf7"},"cunhav":{"name":"Vitor Machado de Melo Cunha","flag":"\ud83c\udde7\ud83c\uddf7"},"brandonperez":{"name":"Brandon Perez","flag":"\ud83c\uddfb\ud83c\uddea"},"perezb":{"name":"Brandon Perez","flag":"\ud83c\uddfb\ud83c\uddea"},"andresurrea":{"name":"Andres Urrea","flag":"\ud83c\udde8\ud83c\uddf4"},"urreaa":{"name":"Andres Urrea","flag":"\ud83c\udde8\ud83c\uddf4"},"ericmartins":{"name":"Eric Martins","flag":"\ud83c\udde7\ud83c\uddf7"},"martinse":{"name":"Eric Martins","flag":"\ud83c\udde7\ud83c\uddf7"},"tszfuwong":{"name":"Tsz Fu Wong","flag":"\ud83c\udded\ud83c\uddf0"},"wongtf":{"name":"Tsz Fu Wong","flag":"\ud83c\udded\ud83c\uddf0"},"davioliveiradasilva":{"name":"Davi Oliveira da Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"oliveiradasilvad":{"name":"Davi Oliveira da Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"enriquebogo":{"name":"Enrique Bogo","flag":"\ud83c\udde7\ud83c\uddf7"},"bogoe":{"name":"Enrique Bogo","flag":"\ud83c\udde7\ud83c\uddf7"},"brunomalacarne":{"name":"Bruno Malacarne","flag":"\ud83c\udde7\ud83c\uddf7"},"malacarneb":{"name":"Bruno Malacarne","flag":"\ud83c\udde7\ud83c\uddf7"},"glaucopinheirodacruzjunior":{"name":"Glauco Pinheiro da Cruz J\u00fanior","flag":"\ud83c\udde7\ud83c\uddf7"},"pinheirodacruzjuniorg":{"name":"Glauco Pinheiro da Cruz J\u00fanior","flag":"\ud83c\udde7\ud83c\uddf7"},"joaohinsching":{"name":"Jo\u00e3o Hinsching","flag":"\ud83c\udde7\ud83c\uddf7"},"hinschingj":{"name":"Jo\u00e3o Hinsching","flag":"\ud83c\udde7\ud83c\uddf7"},"ignaciocarou":{"name":"Ignacio Carou","flag":"\ud83c\uddfa\ud83c\uddfe"},"caroui":{"name":"Ignacio Carou","flag":"\ud83c\uddfa\ud83c\uddfe"},"lawrencebataljin":{"name":"Lawrence Bataljin","flag":"\ud83c\udde6\ud83c\uddfa"},"bataljinl":{"name":"Lawrence Bataljin","flag":"\ud83c\udde6\ud83c\uddfa"},"mateusgoncalvesdossantos":{"name":"Mateus Gon\u00e7alves dos Santos","flag":"\ud83c\udde7\ud83c\uddf7"},"goncalvesdossantosm":{"name":"Mateus Gon\u00e7alves dos Santos","flag":"\ud83c\udde7\ud83c\uddf7"},"luizfelipeoliveirasilva":{"name":"Luiz Felipe Oliveira Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"silvalf":{"name":"Luiz Felipe Oliveira Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"juliasilva":{"name":"Julia Konishi Silva","flag":"\ud83c\udde7\ud83c\uddf7"},"valentinamediorreal":{"name":"Valentina Mediorreal Arias","flag":"\ud83c\udde8\ud83c\uddf4"},"sollarraya":{"name":"Sol Ailin Larraya Guidi","flag":"\ud83c\udde6\ud83c\uddf7"}},"countries":{"ABW":"AW","AFG":"AF","AGO":"AO","AIA":"AI","ALA":"AX","ALB":"AL","AND":"AD","ARE":"AE","ARG":"AR","ARM":"AM","ASM":"AS","ATA":"AQ","ATF":"TF","ATG":"AG","AUS":"AU","AUT":"AT","AZE":"AZ","BDI":"BI","BEL":"BE","BEN":"BJ","BES":"BQ","BFA":"BF","BGD":"BD","BGR":"BG","BHR":"BH","BHS":"BS","BIH":"BA","BLM":"BL","BLR":"BY","BLZ":"BZ","BMU":"BM","BOL":"BO","BRA":"BR","BRB":"BB","BRN":"BN","BTN":"BT","BVT":"BV","BWA":"BW","CAF":"CF","CAN":"CA","CCK":"CC","CHE":"CH","CHL":"CL","CHN":"CN","CIV":"CI","CMR":"CM","COD":"CD","COG":"CG","COK":"CK","COL":"CO","COM":"KM","CPV":"CV","CRI":"CR","CUB":"CU","CUW":"CW","CXR":"CX","CYM":"KY","CYP":"CY","CZE":"CZ","DEU":"DE","DJI":"DJ","DMA":"DM","DNK":"DK","DOM":"DO","DZA":"DZ","ECU":"EC","EGY":"EG","ERI":"ER","ESH":"EH","ESP":"ES","EST":"EE","ETH":"ET","FIN":"FI","FJI":"FJ","FLK":"FK","FRA":"FR","FRO":"FO","FSM":"FM","GAB":"GA","GBR":"GB","GEO":"GE","GGY":"GG","GHA":"GH","GIB":"GI","GIN":"GN","GLP":"GP","GMB":"GM","GNB":"GW","GNQ":"GQ","GRC":"GR","GRD":"GD","GRL":"GL","GTM":"GT","GUF":"GF","GUM":"GU","GUY":"GY","HKG":"HK","HMD":"HM","HND":"HN","HRV":"HR","HTI":"HT","HUN":"HU","IDN":"ID","IMN":"IM","IND":"IN","IOT":"IO","IRL":"IE","IRN":"IR","IRQ":"IQ","ISL":"IS","ISR":"IL","ITA":"IT","JAM":"JM","JEY":"JE","JOR":"JO","JPN":"JP","KAZ":"KZ","KEN":"KE","KGZ":"KG","KHM":"KH","KIR":"KI","KNA":"KN","KOR":"KR","KWT":"KW","LAO":"LA","LBN":"LB","LBR":"LR","LBY":"LY","LCA":"LC","LIE":"LI","LKA":"LK","LSO":"LS","LTU":"LT","LUX":"LU","LVA":"LV","MAC":"MO","MAF":"MF","MAR":"MA","MCO":"MC","MDA":"MD","MDG":"MG","MDV":"MV","MEX":"MX","MHL":"MH","MKD":"MK","MLI":"ML","MLT":"MT","MMR":"MM","MNE":"ME","MNG":"MN","MNP":"MP","MOZ":"MZ","MRT":"MR","MSR":"MS","MTQ":"MQ","MUS":"MU","MWI":"MW","MYS":"MY","MYT":"YT","NAM":"NA","NCL":"NC","NER":"NE","NFK":"NF","NGA":"NG","NIC":"NI","NIU":"NU","NLD":"NL","NOR":"NO","NPL":"NP","NRU":"NR","NZL":"NZ","OMN":"OM","PAK":"PK","PAN":"PA","PCN":"PN","PER":"PE","PHL":"PH","PLW":"PW","PNG":"PG","POL":"PL","PRI":"PR","PRK":"KP","PRT":"PT","PRY":"PY","PSE":"PS","PYF":"PF","QAT":"QA","REU":"RE","ROU":"RO","RUS":"RU","RWA":"RW","SAU":"SA","SDN":"SD","SEN":"SN","SGP":"SG","SGS":"GS","SHN":"SH","SJM":"SJ","SLB":"SB","SLE":"SL","SLV":"SV","SMR":"SM","SOM":"SO","SPM":"PM","SRB":"RS","SSD":"SS","STP":"ST","SUR":"SR","SVK":"SK","SVN":"SI","SWE":"SE","SWZ":"SZ","SXM":"SX","SYC":"SC","SYR":"SY","TCA":"TC","TCD":"TD","TGO":"TG","THA":"TH","TJK":"TJ","TKL":"TK","TKM":"TM","TLS":"TL","TON":"TO","TTO":"TT","TUN":"TN","TUR":"TR","TUV":"TV","TWN":"TW","TZA":"TZ","UGA":"UG","UKR":"UA","UMI":"UM","URY":"UY","USA":"US","UZB":"UZ","VAT":"VA","VCT":"VC","VEN":"VE","VGB":"VG","VIR":"VI","VNM":"VN","VUT":"VU","WLF":"WF","WSM":"WS","YEM":"YE","ZAF":"ZA","ZMB":"ZM","ZWE":"ZW","URU":"UY","CHI":"CL","GER":"DE","SUI":"CH","NED":"NL","POR":"PT","PAR":"PY","DEN":"DK","CRO":"HR","SLO":"SI","LAT":"LV","TPE":"TW","GRE":"GR","RSA":"ZA","INA":"ID","MAS":"MY","PHI":"PH","BUL":"BG"}};
+//# sourceURL=otd-agenda-sincronia-js-before
+</script>
+<script id="otd-agenda-sincronia-js" src="https://www.olimpiadatododia.com.br/wp-content/plugins/otd-agenda-sincronia/agenda.js?ver=1.4.2"></script>
+<script id="otd-tennis-rounds-js" src="https://www.olimpiadatododia.com.br/wp-content/plugins/otd-agenda-sincronia/tenis-fases.js?ver=1.3.16"></script>
+<script id="otd-hipismo-js" src="https://www.olimpiadatododia.com.br/wp-content/plugins/otd-hipismo-2026/hipismo.js?ver=1.0.1"></script>
+<script id="otd-placares-clicaveis-js" src="https://www.olimpiadatododia.com.br/wp-content/plugins/otd-placares-clicaveis/placares.js?ver=1.0.1"></script>
+<script id="otd-quadra-js" src="https://www.olimpiadatododia.com.br/wp-content/plugins/otd-superliga-quadra/quadra-116.js?ver=1.1.6"></script>
+<script id="rocket-browser-checker-js-after">
+"use strict";var _createClass=function(){function defineProperties(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||!1,descriptor.configurable=!0,"value"in descriptor&&(descriptor.writable=!0),Object.defineProperty(target,descriptor.key,descriptor)}}return function(Constructor,protoProps,staticProps){return protoProps&&defineProperties(Constructor.prototype,protoProps),staticProps&&defineProperties(Constructor,staticProps),Constructor}}();function _classCallCheck(instance,Constructor){if(!(instance instanceof Constructor))throw new TypeError("Cannot call a class as a function")}var RocketBrowserCompatibilityChecker=function(){function RocketBrowserCompatibilityChecker(options){_classCallCheck(this,RocketBrowserCompatibilityChecker),this.passiveSupported=!1,this._checkPassiveOption(this),this.options=!!this.passiveSupported&&options}return _createClass(RocketBrowserCompatibilityChecker,[{key:"_checkPassiveOption",value:function(self){try{var options={get passive(){return!(self.passiveSupported=!0)}};window.addEventListener("test",null,options),window.removeEventListener("test",null,options)}catch(err){self.passiveSupported=!1}}},{key:"initRequestIdleCallback",value:function(){!1 in window&&(window.requestIdleCallback=function(cb){var start=Date.now();return setTimeout(function(){cb({didTimeout:!1,timeRemaining:function(){return Math.max(0,50-(Date.now()-start))}})},1)}),!1 in window&&(window.cancelIdleCallback=function(id){return clearTimeout(id)})}},{key:"isDataSaverModeOn",value:function(){return"connection"in navigator&&!0===navigator.connection.saveData}},{key:"supportsLinkPrefetch",value:function(){var elem=document.createElement("link");return elem.relList&&elem.relList.supports&&elem.relList.supports("prefetch")&&window.IntersectionObserver&&"isIntersecting"in IntersectionObserverEntry.prototype}},{key:"isSlowConnection",value:function(){return"connection"in navigator&&"effectiveType"in navigator.connection&&("2g"===navigator.connection.effectiveType||"slow-2g"===navigator.connection.effectiveType)}}]),RocketBrowserCompatibilityChecker}();
+//# sourceURL=rocket-browser-checker-js-after
+</script>
+<script id="rocket-preload-links-js-extra">
+var RocketPreloadLinksConfig = {"excludeUris":"/(?:.+/)?feed(?:/(?:.+/?)?)?$|/(?:.+/)?embed/|/wp-json/otd-copa-feminina/|/shanghai-2026-(.*)|/(index.php/)?(.*)wp-json(/.*|$)|/refer/|/go/|/recommend/|/recommends/","usesTrailingSlash":"1","imageExt":"jpg|jpeg|gif|png|tiff|bmp|webp|avif|pdf|doc|docx|xls|xlsx|php","fileExt":"jpg|jpeg|gif|png|tiff|bmp|webp|avif|pdf|doc|docx|xls|xlsx|php|html|htm","siteUrl":"https://www.olimpiadatododia.com.br","onHoverDelay":"100","rateThrottle":"3"};
+//# sourceURL=rocket-preload-links-js-extra
+</script>
+<script id="rocket-preload-links-js-after">
+(function() {
+"use strict";var r="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(e){return typeof e}:function(e){return e&&"function"==typeof Symbol&&e.constructor===Symbol&&e!==Symbol.prototype?"symbol":typeof e},e=function(){function i(e,t){for(var n=0;n<t.length;n++){var i=t[n];i.enumerable=i.enumerable||!1,i.configurable=!0,"value"in i&&(i.writable=!0),Object.defineProperty(e,i.key,i)}}return function(e,t,n){return t&&i(e.prototype,t),n&&i(e,n),e}}();function i(e,t){if(!(e instanceof t))throw new TypeError("Cannot call a class as a function")}var t=function(){function n(e,t){i(this,n),this.browser=e,this.config=t,this.options=this.browser.options,this.prefetched=new Set,this.eventTime=null,this.threshold=1111,this.numOnHover=0}return e(n,[{key:"init",value:function(){!this.browser.supportsLinkPrefetch()||this.browser.isDataSaverModeOn()||this.browser.isSlowConnection()||(this.regex={excludeUris:RegExp(this.config.excludeUris,"i"),images:RegExp(".("+this.config.imageExt+")$","i"),fileExt:RegExp(".("+this.config.fileExt+")$","i")},this._initListeners(this))}},{key:"_initListeners",value:function(e){-1<this.config.onHoverDelay&&document.addEventListener("mouseover",e.listener.bind(e),e.listenerOptions),document.addEventListener("mousedown",e.listener.bind(e),e.listenerOptions),document.addEventListener("touchstart",e.listener.bind(e),e.listenerOptions)}},{key:"listener",value:function(e){var t=e.target.closest("a"),n=this._prepareUrl(t);if(null!==n)switch(e.type){case"mousedown":case"touchstart":this._addPrefetchLink(n);break;case"mouseover":this._earlyPrefetch(t,n,"mouseout")}}},{key:"_earlyPrefetch",value:function(t,e,n){var i=this,r=setTimeout(function(){if(r=null,0===i.numOnHover)setTimeout(function(){return i.numOnHover=0},1e3);else if(i.numOnHover>i.config.rateThrottle)return;i.numOnHover++,i._addPrefetchLink(e)},this.config.onHoverDelay);t.addEventListener(n,function e(){t.removeEventListener(n,e,{passive:!0}),null!==r&&(clearTimeout(r),r=null)},{passive:!0})}},{key:"_addPrefetchLink",value:function(i){return this.prefetched.add(i.href),new Promise(function(e,t){var n=document.createElement("link");n.rel="prefetch",n.href=i.href,n.onload=e,n.onerror=t,document.head.appendChild(n)}).catch(function(){})}},{key:"_prepareUrl",value:function(e){if(null===e||"object"!==(void 0===e?"undefined":r(e))||!1 in e||-1===["http:","https:"].indexOf(e.protocol))return null;var t=e.href.substring(0,this.config.siteUrl.length),n=this._getPathname(e.href,t),i={original:e.href,protocol:e.protocol,origin:t,pathname:n,href:t+n};return this._isLinkOk(i)?i:null}},{key:"_getPathname",value:function(e,t){var n=t?e.substring(this.config.siteUrl.length):e;return n.startsWith("/")||(n="/"+n),this._shouldAddTrailingSlash(n)?n+"/":n}},{key:"_shouldAddTrailingSlash",value:function(e){return this.config.usesTrailingSlash&&!e.endsWith("/")&&!this.regex.fileExt.test(e)}},{key:"_isLinkOk",value:function(e){return null!==e&&"object"===(void 0===e?"undefined":r(e))&&(!this.prefetched.has(e.href)&&e.origin===this.config.siteUrl&&-1===e.href.indexOf("?")&&-1===e.href.indexOf("#")&&!this.regex.excludeUris.test(e.href)&&!this.regex.images.test(e.href))}}],[{key:"run",value:function(){"undefined"!=typeof RocketPreloadLinksConfig&&new n(new RocketBrowserCompatibilityChecker({capture:!0,passive:!0}),RocketPreloadLinksConfig).init()}}]),n}();t.run();
+}());
+
+//# sourceURL=rocket-preload-links-js-after
+</script>
+<script id="mvp-custom-js" src="https://www.olimpiadatododia.com.br/wp-content/themes/the-league-old/js/mvpcustom.js?ver=43a2ee0a474bad15e8eb7ef1b4735a95"></script>
+<script id="mvp-custom-js-after">
+	jQuery(document).ready(function($) {
+	$(window).load(function(){
+	var aboveHeight = $("#mvp-top-head-wrap").outerHeight();
+	$(window).scroll(function(event){
+	    	if ($(window).scrollTop() > aboveHeight){
+	    		$("#mvp-top-head-wrap").addClass("mvp-score-up");
+			$("#mvp-wallpaper").addClass("mvp-wall-up");
+			$(".mvp-fly-top").addClass("mvp-to-top");
+	    	} else {
+	    		$("#mvp-top-head-wrap").removeClass("mvp-score-up");
+			$("#mvp-wallpaper").removeClass("mvp-wall-up");
+	    		$(".mvp-fly-top").removeClass("mvp-to-top");
+	    	}
+	});
+	});
+	});
+	
+
+	jQuery(document).ready(function($) {
+	// Main Menu Dropdown Toggle
+	$(".menu-item-has-children a").click(function(event){
+	  event.stopPropagation();
+	  location.href = this.href;
+  	});
+
+	$(".menu-item-has-children").click(function(){
+    	  $(this).addClass("toggled");
+    	  if($(".menu-item-has-children").hasClass("toggled"))
+    	  {
+    	  $(this).children("ul").toggle();
+	  $(".mvp-fly-nav-menu").getNiceScroll().resize();
+	  }
+	  $(this).toggleClass("tog-minus");
+    	  return false;
+  	});
+
+	// Main Menu Scroll
+	$(window).load(function(){
+	  $(".mvp-fly-nav-menu").niceScroll({cursorcolor:"#888",cursorwidth: 7,cursorborder: 0,zindex:999999});
+	});
+	});
+	
+
+	jQuery(document).ready(function($) {
+	$(".infinite-content").infinitescroll({
+	  navSelector: ".mvp-nav-links",
+	  nextSelector: ".mvp-nav-links a:first",
+	  itemSelector: ".infinite-post",
+	  errorCallback: function(){ $(".mvp-inf-more-but").css("display", "none") }
+	});
+	$(window).unbind(".infscr");
+	$(".mvp-inf-more-but").click(function(){
+   		$(".infinite-content").infinitescroll("retrieve");
+        	return false;
+	});
+	$(window).load(function(){
+		if ($(".mvp-nav-links a").length) {
+			$(".mvp-inf-more-but").css("display","inline-block");
+		} else {
+			$(".mvp-inf-more-but").css("display","none");
+		}
+	});
+	});
+	
+//# sourceURL=mvp-custom-js-after
+</script>
+<script id="clickmag-js" src="https://www.olimpiadatododia.com.br/wp-content/themes/the-league-old/js/scripts.js?ver=43a2ee0a474bad15e8eb7ef1b4735a95"></script>
+<script id="retina-js" src="https://www.olimpiadatododia.com.br/wp-content/themes/the-league-old/js/retina.min.js?ver=43a2ee0a474bad15e8eb7ef1b4735a95"></script>
+<script id="infinitescroll-js" src="https://www.olimpiadatododia.com.br/wp-content/themes/the-league-old/js/jquery.infinitescroll.min.js?ver=43a2ee0a474bad15e8eb7ef1b4735a95"></script>
+<script async data-wp-strategy="async" fetchpriority="low" id="comment-reply-js" src="https://www.olimpiadatododia.com.br/wp-includes/js/comment-reply.min.js?ver=43a2ee0a474bad15e8eb7ef1b4735a95"></script>
+<script id="jetpack-stats-js-before">
+_stq = window._stq || [];
+_stq.push([ "view", {"v":"ext","blog":"258420289","post":"777177","tz":"-3","srv":"www.olimpiadatododia.com.br","j":"1:16.4"} ]);
+_stq.push([ "clickTrackerInit", "258420289", "777177" ]);
+//# sourceURL=jetpack-stats-js-before
+</script>
+<script data-wp-strategy="defer" defer fetchpriority="low" id="jetpack-stats-js" src="https://stats.wp.com/e-202652.js"></script>
+<script id="sharing-js-js-extra">
+var sharing_js_options = {"lang":"en","counts":"1","is_stats_active":"1"};
+//# sourceURL=sharing-js-js-extra
+</script>
+<script id="sharing-js-js" src="https://www.olimpiadatododia.com.br/wp-content/plugins/jetpack/_inc/build/sharedaddy/sharing.min.js?ver=16.4"></script>
+<script id="sharing-js-js-after">
+window.WPCOM_sharing_popups = window.WPCOM_sharing_popups || {};
+window.WPCOM_sharing_popups[ "facebook" ] = "menubar=1,resizable=1,width=600,height=400";
+window.WPCOM_sharing_popups = window.WPCOM_sharing_popups || {};
+window.WPCOM_sharing_popups[ "x" ] = "menubar=1,resizable=1,width=600,height=350";
+//# sourceURL=sharing-js-js-after
+</script>
+
+<!-- Shortcodes Ultimate custom CSS - start -->
+<style type="text/css">
+.su-button.calendario {
+margin-bottom:10px;
+}
+
+.su-tabs-nav span.pad1 {
+padding: 1px 1px;
+    font-size: 11.6px;
+    text-transform: uppercase;
+}
+
+.su-tabs.bra {
+background:#006736;
+}
+.su-tabs-nav span.su-tabs-current.bra {
+color:#006736;
+background:#f9db66;
+}
+.su-tabs-nav span.bra {
+color: #f9db66;
+}
+.su-tabs-pane.bra {
+color:#006736;
+background:#f9db66;
+}
+.su-tabs-nav span.bra:hover {
+color:#006736;
+background:#f9db66;
+}
+.su-column-size-1-2 {
+    width: 45%;
+padding-bottom: 20px;
+}
+
+.su-table td {
+    padding: 0.5em 1em !important;
+    border: none;
+    background: none;
+}
+
+.su-frame-style-default .su-frame-inner {
+    padding: 1px;
+    border: 1px solid #eee;
+}
+
+.su-spoiler-title {
+    font-weight: normal;
+    font-size: 30px;
+    color: #444;
+}
+
+.su-spoiler-style-default > .su-spoiler-content {
+    padding: 1em 0 0.7em 27px;
+    font-size: 20px;
+    color: #f7941d;
+    font-weight: bold;
+    }
+
+
+
+
+.su-spoiler-style-default > .su-spoiler-title {
+    padding-left: 27px;
+    padding-right: 0;
+}
+.su-spoiler-title {
+     line-height:32px;
+}
+
+.su-image-carousel-slides-style-default .su-image-carousel-item-content span {
+	background: rgba(0,0,0,0.6);
+}
+
+.galeria-toquio2020 .su-custom-gallery-slide img {
+	border:none;
+}
+
+@media only screen and (max-width: 479px) {
+	.galeria-toquio2020 .su-custom-gallery-slide img {
+		margin: 5px;
+		width:80px;
+		height:80px;
+	}
+	#mvp-main-body.text-toquio-2020 .su-button {
+	display:inline-block!important;
+		margin-bottom:10px;
+	}
+	#mvp-main-body.text-toquio-2020 .su-button#guia-jogos {
+		display: list-item;
+	}
+	#mvp-main-body.text-toquio-2020 .su-button.calendario {
+		display:inline-block!important;
+	}
+}
+
+@media only screen and (min-width: 480px) {
+	.galeria-toquio2020 .su-custom-gallery-slide img {
+		margin: 15px;
+	}
+	#mvp-main-body.text-toquio-2020 .su-button {
+	display:inline-block!important;
+		margin-bottom:10px;
+	}
+}
+</style>
+<!-- Shortcodes Ultimate custom CSS - end -->
+
+		<!-- Compliance by Hu-manity.co plugin v3.1.1 https://hu-manity.co/ -->
+		<div id="cookie-notice" role="dialog" class="cookie-notice-hidden cookie-revoke-hidden cn-position-top" aria-label="Compliance by Hu-manity.co" style="background-color: rgba(50,50,58,1);"><div class="cookie-notice-container" style="color: #fff"><span id="cn-notice-text" class="cn-text-container">Utilizamos cookies para garantir que você tenha a melhor experiência em nosso site. Se continuar a usar este site, assumiremos que está satisfeito com ele.</span><span id="cn-notice-buttons" class="cn-buttons-container"><button id="cn-accept-cookie" data-cookie-set="accept" class="cn-set-cookie cn-button" aria-label="Ok" style="background-color: #00a99d">Ok</button></span><button type="button" id="cn-close-notice" data-cookie-set="accept" class="cn-close-icon" aria-label="No"></button></div>
+			
+		</div>
+		<!-- / Compliance by Hu-manity.co plugin -->
+</body>
+</html>
