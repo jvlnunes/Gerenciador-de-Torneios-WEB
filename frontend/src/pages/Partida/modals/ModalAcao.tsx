@@ -3,6 +3,7 @@ import { useState } from "react";
 import type{ LadoPonto, TipoErro } from "@/services/api/types";
 import { JogadorPartida, Partida } from "@/services/api/interfaces";
 import { ActionDef } from "../utils/LogicaPartida";
+import { TIPOS_ERRO } from "../utils/LogicaPartida";
 
 export interface ModalAcaoProps {
   acao: ActionDef;
@@ -65,13 +66,13 @@ export function ModalAcao({
           {/* Tela 1: Escolhendo o tipo do erro */}
           {isErro && !erro && (
             <div className="grid grid-cols-2 gap-2">
-              {(["ERRO_SAQUE", "ERRO_ATAQUE", "TOQUE_REDE", "DOIS_TOQUES", "QUATRO_TOQUES", "INVASAO", "BOLA_FORA", "CONDUCAO", "ERRO_ROTACAO"] as TipoErro[]).map((e) => (
+              {TIPOS_ERRO.map(({tipoErro:e,label}) => (
                 <button
                   key={e}
                   onClick={() => handleErroClick(e)}
                   className="text-left text-[11px] font-bold uppercase tracking-wider px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 hover:border-gray-300 transition-all text-gray-700"
                 >
-                  {e.replace("ERRO_", "").replace(/_/g, " ")}
+                  {label}
                 </button>
               ))}
             </div>

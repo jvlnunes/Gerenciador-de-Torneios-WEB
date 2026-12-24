@@ -49,9 +49,17 @@ export function planejar(config: Config, elenco: Entrada[], quantidade: number,
     quantidade,tamanho,config.equilibrios,proximo);
   const mapa = new Map(todos.map(({id,nome,posicao,coringa})=>[id,{id,nome,posicao,coringa}]));
   const pessoa = (id:string) => mapa.get(id)!;
+  const medias = new Map(todos.map(j => {
+    const notas = [j.notaOfensiva,j.notaDefensiva].filter((v): v is number => v != null);
+    return [j.id, notas.length ? notas.reduce((s,n)=>s+n,0)/notas.length : null];
+  }));
+  function media(ids:string[]) {
+    const valores = ids.map(id=>medias.get(id)).filter((n): n is number=>n!=null);
+    return valores.length ? Number((valores.reduce((s,n)=>s+n,0)/valores.length).toFixed(2)) : null;
+  }
   const plano = {
     semente,
-    times: resultado.times.map((ids,i)=>({nome:'Time '+(i+1),jogadores:ids.map(pessoa)})),
+    times: resultado.times.map((ids,i)=>({nome:'Time '+(i+1),media:media(ids),jogadores:ids.map(pessoa)})),
     banco: resultado.banco.map(pessoa),
     coringas: extras.length,
   };

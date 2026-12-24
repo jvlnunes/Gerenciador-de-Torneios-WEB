@@ -127,6 +127,8 @@ model JogadorRacha {
 }
 
 model EmprestimoSet {
+  coringaId String?
+  @@unique([partidaId, indiceSet, coringaId])
   id        String   @id @default(uuid())
   partidaId String
   indiceSet Int
@@ -374,6 +376,12 @@ enum TipoPonto {
 }
 
 enum TipoErro {
+  ERRO_RECEPCAO
+  ERRO_DEFESA
+  INVASAO_CIMA
+  INVASAO_BAIXO
+  ATAQUE_3M
+  ATAQUE_FORA
   ERRO_SAQUE
   ERRO_ATAQUE
   TOQUE_REDE

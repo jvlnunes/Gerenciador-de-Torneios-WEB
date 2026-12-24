@@ -214,7 +214,7 @@ function ElencoRacha({ time, gerenciar }: { time: Time; gerenciar: boolean }) {
     <section className="rounded-2xl border bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">Elenco ({jogadores.length})</h2>
-        {gerenciar && <Button size="sm" onClick={() => navigate(`/torneios/${time.torneioId}/jogadores`)}>Gerenciar jogadores</Button>}
+        {gerenciar && <Button size="sm" onClick={() => navigate(`/torneios/${time.torneioId}/times/${time.id}?aba=formacao`)}>Editar formação em quadra</Button>}
       </div>
       {!jogadores.length && <p className="mt-3 text-sm text-muted-foreground">Nenhum jogador neste time.</p>}
       <ul className="divide-y">
@@ -243,7 +243,7 @@ function TabElencoFormacao({ time, canManage }: { time: Time; canManage: boolean
       const jogs = await api.times.listarJogadores(time.id)
       setPlayers(jogs)
 
-      const comPosicao = jogs.filter((j) => j.titular && j.indicePosicao != null)
+      const comPosicao = jogs.filter((j) => (j.titular || (time.tipo === "RACHA" && j.coringa)) && j.indicePosicao != null)
       if (comPosicao.length > 0) {
         setTitularesQuadra(
           comPosicao.map((j) => ({
@@ -253,7 +253,7 @@ function TabElencoFormacao({ time, canManage }: { time: Time; canManage: boolean
         )
       } else {
         setTitularesQuadra(
-          jogs.filter((j) => j.titular).slice(0, 6).map((j, i) => ({
+          jogs.filter((j) => j.titular || (time.tipo === "RACHA" && j.coringa)).slice(0, 6).map((j, i) => ({
             jogadorId: j.id,
             indicePosicao: i as IndicePosicao,
           })),
@@ -262,7 +262,7 @@ function TabElencoFormacao({ time, canManage }: { time: Time; canManage: boolean
     } finally {
       setLoading(false)
     }
-  }, [time.id])
+  }, [time.id, time.tipo])
   useEffect(() => { void load() }, [load])
 
   const titularIds = new Set(titularesQuadra.map((t) => t.jogadorId))
@@ -670,6 +670,9 @@ export default function TorneioTimeDetalhe() {
   const [torneio, setTorneio] = useState<Torneio | null>(null)
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<Tab>("elenco")
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("aba") === "formacao") setActiveTab("elenco")
+  }, [])
 
   const canManage = torneio ? api.torneios.podeEditarElenco(torneio, user) : false
   const podeEditarIdentidade = canManage || (
@@ -788,7 +791,7 @@ export default function TorneioTimeDetalhe() {
       {/* Conteúdo */}
       <div className="mx-auto w-full max-w-5xl px-4 py-8">
         {activeTab === "elenco" && (torneio?.tipo === "RACHA"
-          ? <ElencoRacha key={time.id} time={time} gerenciar={canManage} />
+          ? <TabElencoFormacao key={time.id} time={time} canManage={canManage} />
           : <TabElencoFormacao time={time} canManage={canManage} />)}
         {activeTab === "identidade" && <TabIdentidade key={time.id} time={time} canManage={podeEditarIdentidade} onSaved={setTime} />}
       </div>

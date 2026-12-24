@@ -61,8 +61,9 @@ export class JogadoresService {
     if (time?.torneio.tipo === 'RACHA') {
       return this.prisma.jogador.findMany({
         where: { timeId, jogadorRacha: {isNot:null} }, orderBy: { nome: 'asc' },
-        select: { id: true, nome: true, posicao: true, timeId: true },
-      });
+        select: { id: true, nome: true, posicao: true, timeId: true, titular: true, indicePosicao: true,
+          jogadorRacha: { select: { coringa: true } } },
+      }).then(lista => lista.map(({jogadorRacha,...j})=>({...j,coringa:jogadorRacha?.coringa ?? false})));
     }
     return this.prisma.jogador.findMany({
       where: { timeId },

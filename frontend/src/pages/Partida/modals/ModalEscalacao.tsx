@@ -23,7 +23,7 @@ const LABEL_VIS: Record<number, string> = { 5: "2", 1: "1●", 4: "3", 2: "6", 3
 
 function montarEscalacaoPadrao(timeId: string, jogadores: JogadorPartida[], titularesPorTime: number): EscalacaoTime {
   const titularesComPosicao = jogadores.filter(
-    (j) => j.titular && j.indicePosicao != null
+    (j) => (j.titular || j.coringa) && j.indicePosicao != null
   );
 
   let titulares: TitularEmQuadra[];
@@ -34,7 +34,7 @@ function montarEscalacaoPadrao(timeId: string, jogadores: JogadorPartida[], titu
       indicePosicao: j.indicePosicao as IndicePosicao,
     }));
   } else {
-    const titularesSemPosicao = jogadores.filter((j) => j.titular);
+    const titularesSemPosicao = jogadores.filter((j) => j.titular || j.coringa);
     const base = titularesSemPosicao.length === titularesPorTime ? titularesSemPosicao : jogadores.slice(0, titularesPorTime);
     titulares = base.map((j, i) => ({
       jogadorId: j.jogadorId,

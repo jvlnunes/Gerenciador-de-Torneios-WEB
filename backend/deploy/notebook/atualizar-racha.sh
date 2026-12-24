@@ -34,8 +34,8 @@ historico=$(dc run --rm --no-deps -T --pull never --entrypoint node api -e '
     .filter(x => x.isDirectory()).map(x => x.name).sort();
   for (const f of ["schema.prisma", ...dirs.map(x => "migrations/"+x+"/migration.sql")])
     h.update(f).update(fs.readFileSync("prisma/"+f,"utf8").replaceAll("\r\n","\n"));
-  if (h.digest("hex") !== "58b03e790ed1a267b8d9734582bc7cd59145ce496c7accfa900122fbdfca0425")
-    throw Error("Imagem diferente do esperado. Confira o build com a migração 20261231000000_racha_elenco_emprestimos.");
+  if (h.digest("hex") !== "01d8e0b664f8dd0736effeaeb72b3ec793e84f2259175058645b23703a042f28")
+    throw Error("Imagem diferente do esperado. Confira o build com a migração 20270101000000_racha_coringas_scout.");
   if (!fs.readFileSync("dist/fases-torneio/fases-torneio.controller.js", "utf8").includes("sorteio/confirmar"))
     throw Error("Imagem sem a confirmação de sorteio. Aguarde o novo build.");
   console.log(dirs.join("\n"));
@@ -48,7 +48,7 @@ aplicadas() {
 atual=$(aplicadas)
 case "$atual" in
   "$historico") echo "Todas as migrações já estão aplicadas." ;;
-  "$(head -n -1 <<<"$historico")"|"$(head -n -2 <<<"$historico")")
+  "$(head -n -1 <<<"$historico")"|"$(head -n -3 <<<"$historico")"|"$(head -n -2 <<<"$historico")")
     echo "Migrações pendentes:"
     comm -13 <(echo "$atual") <(echo "$historico") ;;
   *) falhar "Histórico inesperado. Nenhuma migração foi iniciada." ;;

@@ -23,7 +23,7 @@ export function tipoEmoji(t: TipoPonto) {
 }
 
 export function tipoLabel(t: TipoPonto, err?: string) {
-  if (t === "ERRO_ADVERSARIO") return err ? err.replace(/_/g, " ") : "Erro Adv.";
+  if (t === "ERRO_ADVERSARIO") return TIPOS_ERRO.find(e=>e.tipoErro===err)?.label ?? (err ? err.replace(/_/g, " ") : "Erro Adv.");
   const m: Record<string, string> = {
     SAQUE: "Saque", ATAQUE: "Ataque", BLOQUEIO: "Bloqueio", CARTAO_ADVERSARIO: "Cartão",
   };
@@ -46,6 +46,12 @@ export const ACOES_POSITIVAS: ActionDef[] = [
 
 export const TIPOS_ERRO: { tipoErro: TipoErro; label: string }[] = [
   { tipoErro: "ERRO_SAQUE",    label: "Erro de saque" },
+  { tipoErro: "ERRO_RECEPCAO", label: "Erro de recepção" },
+  { tipoErro: "ERRO_DEFESA", label: "Erro de defesa" },
+  { tipoErro: "INVASAO_CIMA", label: "Invasão por cima" },
+  { tipoErro: "INVASAO_BAIXO", label: "Invasão por baixo" },
+  { tipoErro: "ATAQUE_3M", label: "Invasão da linha dos 3 m" },
+  { tipoErro: "ATAQUE_FORA", label: "Ataque para fora" },
   { tipoErro: "TOQUE_REDE",    label: "Toque na rede" },
   { tipoErro: "INVASAO",       label: "Invasão" },
   { tipoErro: "BOLA_FORA",     label: "Bola fora" },

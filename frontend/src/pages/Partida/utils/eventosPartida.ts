@@ -1,6 +1,6 @@
 import type { LadoPonto, TipoErro, TipoCartao } from "@/services/api/types";
 import { ActionDef, verificarFimSet } from "./LogicaPartida";
-import { Partida, JogadorPartida } from "@/services/api/interfaces";
+import { Partida, JogadorPartida, EventoPartida } from "@/services/api/interfaces";
 import api from "@/services/api";
 
 export interface ContextoEvento {
@@ -28,6 +28,7 @@ export async function registrarPonto(
   ladoAcao: LadoPonto,
   jogadorId?: string,
   tipoErro?: TipoErro,
+  acoes?: EventoPartida["acoes"],
 ): Promise<ResultadoEvento> {
   const nC = ctx.partida.setAtualCasa + (ladoAcao === "CASA" ? 1 : 0);
   const nV = ctx.partida.setAtualVisitante + (ladoAcao === "VISITANTE" ? 1 : 0);
@@ -38,6 +39,7 @@ export async function registrarPonto(
     lado: ladoAcao,
     tipo: acao.type,
     tipoErro,
+    acoes,
     jogadorId,
     jogadorNome,
     placarCasa: nC,

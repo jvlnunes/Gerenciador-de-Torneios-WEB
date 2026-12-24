@@ -77,7 +77,7 @@ export const fasesTorneioApi = {
      * Executa o algoritmo de sorteio equilibrado para gerar as equipas (times) automaticamente.
      */
     previaSorteio: (faseId:string,quantidadeTimes:number) =>
-        request<PlanoSorteio>(`/fases/${faseId}/sorteio/previa`,{method:"POST",body:JSON.stringify({quantidadeTimes})}),
+        request<PlanoSorteio & {times:Array<{nome:string;media:number|null}>}>(`/fases/${faseId}/sorteio/previa`,{method:"POST",body:JSON.stringify({quantidadeTimes})}),
     confirmarSorteio: (faseId:string,plano:PlanoSorteio) =>
         request<{times:Time[];banco:string[];coringas:number}>(`/fases/${faseId}/sorteio/confirmar`,{method:"POST",body:JSON.stringify({plano})}),
     desfazerSorteio: (faseId:string) =>

@@ -83,6 +83,7 @@ export function HistoricoSet({ eventos, substituicoes, partida, setStarted }: Hi
                   </span>
                 </div>
                 {ev.jogadorNome && <div className="text-[10px] text-muted-foreground mt-0.5 font-medium">{ev.tipo === "ERRO_ADVERSARIO" || ev.tipo === "CARTAO_ADVERSARIO" ? "FALHA: " : "AUTOR: "}<span className="text-foreground/80 font-bold">{ev.jogadorNome}</span></div>}
+                {!!ev.acoes?.length && <div className="mt-1 text-[10px] text-muted-foreground">Rally: {ev.acoes.map(a=>`${a.skill} #${a.player}`).join(" → ")}</div>}
               </div>
               <div className="shrink-0 text-right tabular-nums">
                 <span className="font-display text-lg font-black text-foreground">{ev.placarCasa}<span className="text-muted-foreground/50 font-sans font-normal mx-1">-</span>{ev.placarVisitante}</span>

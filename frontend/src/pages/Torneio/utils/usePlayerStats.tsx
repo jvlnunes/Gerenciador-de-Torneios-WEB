@@ -14,6 +14,7 @@ export interface PlayerStat {
   erroSaque: number;
   erroAtaque: number;
   outrosErros: number;
+  errosPorTipo: Partial<Record<import("@/services/api/types").TipoErro, number>>;
   totalPontos: number;
   totalErros: number;
   eficiencia: number;
@@ -45,6 +46,7 @@ export function usePlayerStats(torneioId: string) {
       const jogadoresDosTimes = await Promise.all(ts.map((time) => api.times.listarJogadores(time.id)));
       if (cancelado) return;
 
+      // O lado gravado no evento identifica o time em que o atleta pontuou.
       const funcaoPorJogador = new Map<string, string>();
       const funcoesDisponiveis = new Set<string>();
       jogadoresDosTimes.flat().forEach((jogador) => {
@@ -76,10 +78,10 @@ export function usePlayerStats(torneioId: string) {
         evs.filter((e) => !e.anulado).forEach((ev) => {
           if (!ev.jogadorId || !ev.jogadorNome) return;
 
-          const key = ev.jogadorId;
+          const ladoAutor = timeDoAutorEvento(ev);
+          const timeId = ladoAutor === "CASA" ? partida.timeCasaId : partida.timeVisitanteId;
+          const key = ev.jogadorId + "@" + timeId;
           if (!playerMap.has(key)) {
-            const ladoAutor = timeDoAutorEvento(ev);
-            const timeId = ladoAutor === "CASA" ? partida.timeCasaId : partida.timeVisitanteId;
             playerMap.set(key, {
               jogadorId: ev.jogadorId,
               nomeJogador: ev.jogadorNome,
@@ -87,7 +89,7 @@ export function usePlayerStats(torneioId: string) {
               nomeTime: timeNomeMap.get(timeId) ?? "Desconhecido",
               funcao: funcaoPorJogador.get(ev.jogadorId) ?? null,
               saques: 0, ataques: 0, bloqueios: 0,
-              erroSaque: 0, erroAtaque: 0, outrosErros: 0,
+              erroSaque: 0, erroAtaque: 0, outrosErros: 0, errosPorTipo: {},
               totalPontos: 0, totalErros: 0, eficiencia: 0,
               logoTime: timeLogoMap.get(timeId) ?? null,
             });
@@ -99,7 +101,9 @@ export function usePlayerStats(torneioId: string) {
           else if (ev.tipo === "BLOQUEIO") s.bloqueios++;
           else if (ev.tipo === "ERRO_ADVERSARIO") {
             if (ev.tipoErro === "ERRO_SAQUE") s.erroSaque++;
+            else if (["ERRO_ATAQUE","ATAQUE_3M","ATAQUE_FORA"].includes(ev.tipoErro ?? "")) s.erroAtaque++;
             else s.outrosErros++;
+            if(ev.tipoErro) s.errosPorTipo[ev.tipoErro]=(s.errosPorTipo[ev.tipoErro]??0)+1;
           }
 
           s.totalPontos = s.saques + s.ataques + s.bloqueios;

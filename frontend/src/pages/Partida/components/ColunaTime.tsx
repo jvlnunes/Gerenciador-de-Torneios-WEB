@@ -2,6 +2,7 @@ import { LadoPonto } from "@/services/api/types";
 import { Partida, JogadorPartida, EventoPartida } from "@/services/api/interfaces";
 import { Play } from "lucide-react";
 import { cn } from "@/services/utils";
+import { TIPOS_ERRO } from "../utils/LogicaPartida";
 import { ACOES_PONTO, ACOES_EXTRAS, ActionDef } from "../utils/LogicaPartida";
 import { PainelBanco } from "./PainelBanco";
 import { EstatisticasTime } from "./EstatisticasTime";
@@ -72,6 +73,9 @@ export function ColunaTime({
                 <span className="text-[10px] font-bold uppercase tracking-wider">{a.label}</span>
               </button>
             ))}
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {TIPOS_ERRO.map(e => <button key={e.tipoErro} onClick={()=>onAcao({type:"ERRO_ADVERSARIO",label:e.label,emoji:"✕"})} className="rounded-lg border bg-card px-2 py-2 text-left text-[10px] font-bold">{e.label}</button>)}
           </div>
         </div>
       )}

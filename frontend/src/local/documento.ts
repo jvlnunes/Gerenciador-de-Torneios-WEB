@@ -1,4 +1,4 @@
-import { painelEmprestimos } from "../../../backend/src/fases-torneio/emprestimos-racha";
+import { painelEmprestimos, nivel, aplicarEmprestimos } from "../../../backend/src/fases-torneio/emprestimos-racha";
 import { sortearSuico } from "../../../backend/src/fases-torneio/suico";
 import type { Documento } from "./storage";
 import { criarFaseRacha, operarRacha, finalizarRacha } from "./racha";
@@ -228,21 +228,20 @@ export function operar<T>(
       const indiceSet=indice===null ? atual : Number(indice);
       const vinculos=()=> (d.emprestimos??[]).filter(e=>daPartida(e)&&e.indiceSet===indiceSet);
       if (sub==="jogadores") {
-        const destino = new Map(vinculos().map(e=>[e.jogadorId,e.timeId]));
-        return ok(d.jogadores.map(j=>({jogadorId:j.id,id:j.id,nomeJogador:j.nome,partidaId:id,
-          timeId:destino.get(j.id)??j.timeId,titular:!!j.titular,indicePosicao:j.indicePosicao,posicao:j.posicao,numeroCamisa:j.numeroCamisa
+        return ok(aplicarEmprestimos(d.jogadores,vinculos()).map(j=>({jogadorId:j.id,id:j.id,nomeJogador:j.nome,partidaId:id,
+          timeId:j.timeId,titular:!!j.titular,indicePosicao:j.indicePosicao,posicao:j.posicao,numeroCamisa:j.numeroCamisa
         })).filter(j=>j.timeId===p.timeCasaId || j.timeId===p.timeVisitanteId));
       }
       if (!d.torneio.podeGerenciar || p.status==="FINALIZADA" || indiceSet!==atual) throw Error("Empréstimo indisponível.");
       if(!get && [...d.escalacao,...d.eventos.filter(e=>!e.anulado)].some(e=>daPartida(e)&&e.indiceSet===indiceSet))
         throw Error("Altere os empréstimos antes de confirmar a escalação do set.");
       const painel=()=>painelEmprestimos(d.jogadores.map(j=>({id:j.id,nome:j.nome,timeId:j.timeId??null,
-        posicao:j.posicao??null,categoria:j.categoria??null,forca:(j.notaOfensiva??0)+(j.notaDefensiva??0)})),
+        posicao:j.posicao??null,coringa:j.coringa,nivel:nivel(j),categoria:j.categoria??null,forca:(j.notaOfensiva??0)+(j.notaDefensiva??0)})),
         [p.timeCasaId,p.timeVisitanteId],vinculos(),config.jogadoresPorTime,config.equilibrios);
       if (post) {
         const time=painel().find(t=>t.timeId===dados.timeId);
         if(!time?.sugestoes.some(j=>j.jogadorId===dados.jogadorId)) throw Error("Sem vaga ou jogador indisponível.");
-        (d.emprestimos??=[]).push({id:uuid(),partidaId:id,indiceSet,timeId:dados.timeId,jogadorId:dados.jogadorId});
+        (d.emprestimos??=[]).push({id:uuid(),partidaId:id,indiceSet,coringaId:time.coringa?.id,timeId:dados.timeId,jogadorId:dados.jogadorId});
       } else if(del) {
         const vinculo=exigir(vinculos().find(e=>e.id===chave));
         d.emprestimos=d.emprestimos?.filter(e=>e!==vinculo);

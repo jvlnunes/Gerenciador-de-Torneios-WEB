@@ -9,9 +9,12 @@ export interface JogadorElenco {
   categoria: string | null;
   /** notaOfensiva + notaDefensiva */
   forca: number;
+  coringa?: boolean;
+  nivel?: number | null;
 }
 
 export interface Emprestimo {
+  coringaId?: string | null;
   jogadorId: string;
   timeId: string;
 }
@@ -38,6 +41,7 @@ export function elencoDaPartida(
   const emprestado = new Map(emprestimos.map((e) => [e.jogadorId, e.timeId]));
   const elenco: Elenco = new Map(times.map((t) => [t, []]));
   for (const j of [...jogadores].sort((a,b)=>Number(emprestado.has(a.id))-Number(emprestado.has(b.id)))) {
+    if (j.coringa) continue;
     const destino = emprestado.get(j.id) ?? j.timeId;
     if (destino && elenco.has(destino)) elenco.get(destino)!.push(j);
   }
@@ -102,7 +106,7 @@ export function sugerirEmprestimos(input: {
   const jaEmprestados = new Set(emprestimos.map((e) => e.jogadorId));
   const jogando = new Set(times);
   const candidatos = jogadores.filter(
-    (j) => j.timeId && !jogando.has(j.timeId) && !jaEmprestados.has(j.id),
+    (j) => !j.coringa && j.timeId && !jogando.has(j.timeId) && !jaEmprestados.has(j.id),
   );
 
   return candidatos
@@ -136,8 +140,39 @@ export function painelEmprestimos(
       jogadorId: j.id, nome: j.nome, posicao: j.posicao,
       emprestimoId: emprestimos.find(e=>e.jogadorId===j.id)?.id,
     }));
+    const pendentes = jogadores.filter(j=>j.timeId===timeId && j.coringa && !emprestimos.some(e=>e.coringaId===j.id))
+      .sort((a,b)=>a.id.localeCompare(b.id));
+    const alvo = pendentes[0];
+    const porId = new Map(jogadores.map(j=>[j.id,j]));
     const sugestoes = sugerirEmprestimos({ jogadores,times,emprestimos,capacidade,criterios,alvo:timeId })
-      .map(({jogadorId,nome,doadoPorTimeId})=>({jogadorId,nome,doadoPorTimeId}));
-    return {timeId,elenco,vagas:Math.max(0,capacidade-elenco.length),sugestoes};
+      .map(({jogadorId,nome,doadoPorTimeId})=>{
+        const j = porId.get(jogadorId)!;
+        const distancia = alvo?.nivel != null && j.nivel != null ? Math.abs(alvo.nivel-j.nivel) : Infinity;
+        return {jogadorId,nome,doadoPorTimeId,posicao:j.posicao,distancia};
+      });
+    if(alvo) sugestoes.sort((a,b)=>a.distancia-b.distancia ||
+      Number(b.posicao===alvo.posicao)-Number(a.posicao===alvo.posicao));
+    const coringa = alvo ? {id:alvo.id,nome:alvo.nome,posicao:alvo.posicao} : null;
+    return {timeId,elenco,coringa,vagas:Math.max(0,capacidade-elenco.length),
+      sugestoes:sugestoes.map(({distancia,...j})=>({...j,nivel:distancia===0?"Mesmo nível":
+        Number.isFinite(distancia) ? (distancia===sugestoes[0].distancia?"Mais próximo":"Outro nível") : "Sem avaliação"}))};
+
+  });
+}
+
+export function nivel(j:{notaOfensiva?:number|null;notaDefensiva?:number|null}) {
+  const a=j.notaOfensiva,b=j.notaDefensiva;
+  return a==null ? b??null : b==null ? a : (a+b)/2;
+}
+
+// A posição tática pertence à vaga, não ao time que emprestou o atleta.
+export function aplicarEmprestimos<T extends {id:string;timeId?:string|null;titular?:boolean;indicePosicao?:number|null;coringa?:boolean}>(
+  jogadores:T[], vinculos:Emprestimo[]) {
+  const porId = new Map(jogadores.map(j=>[j.id,j]));
+  return jogadores.filter(j=>!j.coringa).map(j=>{
+    const e=vinculos.find(v=>v.jogadorId===j.id);
+    if(!e) return j;
+    const vaga=porId.get(e.coringaId??"");
+    return {...j,timeId:e.timeId,titular:!!vaga?.titular,indicePosicao:vaga?.indicePosicao??null};
   });
 }

@@ -44,6 +44,7 @@ export function usePartidaAoVivo(partidaId: string | undefined) {
       lado: LadoPonto,
       jogadorId?: string,
       tipoErro?: TipoErro,
+      acoes?: import("@/services/api/interfaces").EventoPartida["acoes"],
     ) => {
       if (!partida || !partidaId) return null;
       const resultado = await registrarPonto(
@@ -52,6 +53,7 @@ export function usePartidaAoVivo(partidaId: string | undefined) {
         lado,
         jogadorId,
         tipoErro,
+        acoes,
       );
 
       return resultado;

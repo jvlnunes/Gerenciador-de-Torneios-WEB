@@ -79,6 +79,7 @@ export interface Jogador {
     fotoUrl?: string;
     entrouPorLink?: boolean;
     titular?: boolean;
+    coringa?: boolean;
     indicePosicao?: number | null;
     notaHabilidade?: number | null;
     criadoEm?: string;
@@ -94,6 +95,7 @@ export interface JogadorPartida {
     posicao?: string;
     titular: boolean;
     indicePosicao?: number | null;
+    coringa?: boolean;
 }
 
 export interface EventoPartida {

@@ -14,6 +14,13 @@ export type TipoCartao =
     | "VERMELHO";
 
 export type TipoErro =
+    | "ERRO_ATAQUE"
+    | "ERRO_RECEPCAO"
+    | "ERRO_DEFESA"
+    | "INVASAO_CIMA"
+    | "INVASAO_BAIXO"
+    | "ATAQUE_3M"
+    | "ATAQUE_FORA"
     | "ERRO_SAQUE"
     | "TOQUE_REDE"
     | "DOIS_TOQUES"

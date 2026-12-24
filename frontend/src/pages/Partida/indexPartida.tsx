@@ -41,6 +41,8 @@ export default function PartidaLivePage() {
   } = usePartidaAoVivo(partidaId);
 
   const [emprestar,setEmprestar]=useState(false);
+  const [rallyAtivo,setRallyAtivo]=useState(false);
+  const [rally,setRally]=useState<NonNullable<import("@/services/api/interfaces").EventoPartida["acoes"]>>([]);
   const [setAtivo, setSetAtivo] = useState(0);
 
   useEffect(() => {
@@ -113,6 +115,18 @@ export default function PartidaLivePage() {
     obterQuadraAtual, obterSacadorInicial, recarregar,
   } = useEscalacao(partidaId, setAtivo, partida?.timeCasaId, Math.min(6,partida?.titularesPorTime ?? 6));
 
+  async function prepararSet() {
+    const p = await api.partidas.buscar(partidaId!);
+    if (torneio?.tipo==="RACHA" && p.status!=="FINALIZADA") {
+      const painel = await api.partidas.emprestimos(p.id,p.setsCasa+p.setsVisitante);
+      if (painel.some(t=>t.coringa && t.vagas)) { setEmprestar(true); return; }
+    }
+    abrirModalEscalacao();
+  }
+  function iniciarEscalacao() {
+    void prepararSet().catch(()=>abrirModalEscalacao());
+  }
+
   useEffect(() => {
     if(import.meta.env.VITE_MODE!=="local" || partida?.status!=="AO_VIVO") return;
     const ativo=import("@capacitor-community/keep-awake").then(({KeepAwake})=>KeepAwake.keepAwake().then(()=>KeepAwake)).catch(()=>null)
@@ -146,7 +160,11 @@ export default function PartidaLivePage() {
         } else if (api.torneios.podeGerenciarTorneio(competicao, api.auth.getUser()) && !modalJaAbertoPorSet.current.has(indexSetAtual)) {
           setSetStarted(false);
           modalJaAbertoPorSet.current.add(indexSetAtual);
-          abrirModalEscalacao();
+          if (competicao.tipo==='RACHA') {
+            const painel=await api.partidas.emprestimos(p.id,indexSetAtual).catch(()=>[]);
+            if(painel.some(t=>t.coringa && t.vagas)) setEmprestar(true);
+            else abrirModalEscalacao();
+          } else abrirModalEscalacao();
         }
       }
 
@@ -183,6 +201,7 @@ export default function PartidaLivePage() {
     ladoAcao: LadoPonto,
     jogadorId?: string,
     tipoErro?: TipoErro,
+      scoutOverride?: NonNullable<import("@/services/api/interfaces").EventoPartida["acoes"]>,
   ) => {
     if (!partida || !partidaId || salvando) return;
     setSalvando(true);
@@ -193,8 +212,10 @@ export default function PartidaLivePage() {
         ladoAcao,
         jogadorId,
         tipoErro,
+        rallyAtivo ? (scoutOverride ?? rally) : undefined,
       );
       if (!resultado) return;
+      setRally([]);
       await recarregarTudo();
 
       tratarResultadoEvento({
@@ -205,7 +226,7 @@ export default function PartidaLivePage() {
         setSetStarted,
         setTimerSecs,
         recarregarTudo,
-        abrirModalEscalacao,
+        abrirModalEscalacao: iniciarEscalacao,
         marcarModalAbertoParaSet: (indice) => modalJaAbertoPorSet.current.add(indice),
       });
     } catch (e) {
@@ -238,7 +259,7 @@ export default function PartidaLivePage() {
           setSetStarted,
           setTimerSecs,
           recarregarTudo,
-          abrirModalEscalacao,
+          abrirModalEscalacao: iniciarEscalacao,
           marcarModalAbertoParaSet: (indice) => modalJaAbertoPorSet.current.add(indice),
         });
       }
@@ -380,9 +401,37 @@ export default function PartidaLivePage() {
   return (
     <div className="partida-viewport bg-background text-foreground flex flex-col font-sans overflow-hidden">
 
+      {partida?.status === "AO_VIVO" && setStarted && <div className="flex flex-wrap items-center gap-2 border-b bg-card px-3 py-2">
+        <button type="button" className="rounded-lg border px-3 py-2 text-xs font-bold" onClick={()=>setRallyAtivo(v=>!v)}>
+          {rallyAtivo ? "Scout detalhado ligado" : "Ativar tracking do rally"}
+        </button>
+        {rallyAtivo && <>
+          <select id="rally-jogador" className="min-w-0 flex-1 rounded-lg border bg-background px-2 py-2 text-xs">
+            {jogadores.map(j=><option key={j.jogadorId} value={j.jogadorId}>{j.nomeJogador}</option>)}
+          </select>
+          <select id="rally-acao" className="rounded-lg border bg-background px-2 py-2 text-xs">
+            {["Saque","Recepção","Defesa","Levantamento","Ataque","Bloqueio"].map(a=><option key={a}>{a}</option>)}
+          </select>
+          <button type="button" className="rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground" onClick={()=>{
+            const select=document.getElementById("rally-jogador") as HTMLSelectElement|null;
+            const acao=document.getElementById("rally-acao") as HTMLSelectElement|null;
+            const j=jogadores.find(x=>x.jogadorId===select?.value);
+            if(!j||!acao)return;
+            setRally(xs=>[...xs,{team:j.timeId===partida?.timeCasaId?"home":"away",player:j.numeroCamisa??0,skill:acao.value,effect:"contato"}]);
+          }}>Adicionar contato ({rally.length})</button>
+          {rally.length>0 && <button type="button" className="text-xs underline" onClick={()=>setRally([])}>Limpar</button>}
+        </>}
+      </div>}
+
       {emprestar && <ModalEmprestimosRacha partida={partida} onClose={async ()=>{
         setEmprestar(false);
-        try {await recarregarTudo(); abrirModalEscalacao()} catch(e){toast.error((e as Error).message)}
+        try {
+          const dados = await recarregarTudo();
+          const set = dados ? dados.partida.setsCasa + dados.partida.setsVisitante : 0;
+          const painel = await api.partidas.emprestimos(partida.id,set);
+          if (painel.some(t=>t.coringa && t.vagas)) { setEmprestar(true); return; }
+          abrirModalEscalacao();
+        } catch(e){toast.error((e as Error).message)}
       }} />}
       <PartidaModals
         acao={{
@@ -461,13 +510,13 @@ export default function PartidaLivePage() {
               setPartida(p);
               setSetStarted(false);
               modalJaAbertoPorSet.current.add(0);
-              abrirModalEscalacao();
+              iniciarEscalacao();
             } catch (e) {
               console.error("Erro ao iniciar partida:", e);
               toast.error((e as Error).message || "Erro ao iniciar a partida.");
             }
           }}
-          onIniciarSet={() => abrirModalEscalacao()}
+          onIniciarSet={iniciarEscalacao}
           onAnularPonto={() => {
             setAlerta({
               msg: "Anular último ponto/ação?",
@@ -490,7 +539,7 @@ export default function PartidaLivePage() {
         />
 
         {isFinalizada && torneio && api.torneios.podeEditarElenco(torneio,user) && typeof statSetSelecionado==="number" && (
-          <button type="button" className="py-2 text-sm font-semibold text-primary" onClick={abrirModalEscalacao}>
+          <button type="button" className="py-2 text-sm font-semibold text-primary" onClick={iniciarEscalacao}>
             Editar escalação do {setAtivo+1}º set
           </button>
         )}

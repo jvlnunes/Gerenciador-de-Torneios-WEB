@@ -60,7 +60,7 @@ export function ModalSortearRacha({ faseId, totalJogadores, jogadoresPorTime, on
           <p className="text-sm text-muted-foreground">{plano.times.length} times · {plano.coringas} coringa(s) · {plano.banco.length} no banco. Nada foi salvo ainda.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {plano.times.map(t=><section key={t.nome} className="rounded-xl border bg-card p-3">
-              <h3 className="mb-1 font-semibold text-primary">{t.nome}</h3>
+              <h3 className="mb-1 font-semibold text-primary">{t.nome} · Média {t.media == null ? "—" : t.media.toLocaleString("pt-BR",{minimumFractionDigits:2})}</h3>
               <ul className="divide-y text-sm">{t.jogadores.map(j=><li key={j.id} className="flex flex-wrap items-center justify-between gap-1 py-2">
                 <span className={j.coringa?"font-semibold text-primary":"break-words"}>{j.nome}</span>
                 <span className="text-xs text-muted-foreground">{j.posicao || "Sem posição"}</span>

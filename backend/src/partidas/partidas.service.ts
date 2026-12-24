@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { painelEmprestimos } from '../fases-torneio/emprestimos-racha';
+import { painelEmprestimos, nivel, aplicarEmprestimos } from '../fases-torneio/emprestimos-racha';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/jwt-auth.guard';
 import { FasesTorneioService } from '../fases-torneio/fases-torneio.service';
@@ -230,7 +230,7 @@ export class PartidasService {
       const jogadores = await tx.jogadorRacha.findMany({where:{faseId:config.faseId},include:{jogador:true}});
       const montar = async () => painelEmprestimos(
         jogadores.map(j=>({id:j.jogadorId,nome:j.jogador.nome,timeId:j.jogador.timeId,posicao:j.jogador.posicao,
-          categoria:j.categoria,forca:(j.notaOfensiva??0)+(j.notaDefensiva??0)})),
+          coringa:j.coringa,nivel:nivel(j),categoria:j.categoria,forca:(j.notaOfensiva??0)+(j.notaDefensiva??0)})),
         [p.timeCasaId,p.timeVisitanteId], await tx.emprestimoSet.findMany({where}),
         config.jogadoresPorTime,config.equilibrios);
       if (acao && 'remover' in acao) {
@@ -240,7 +240,7 @@ export class PartidasService {
         const alvo=(await montar()).find(t=>t.timeId===acao.timeId);
         if (!alvo?.sugestoes.some(j=>j.jogadorId===acao.jogadorId))
           throw new BadRequestException('Sem vaga ou jogador indisponível para este time.');
-        await tx.emprestimoSet.create({data:{...where,timeId:acao.timeId,jogadorId:acao.jogadorId}});
+        await tx.emprestimoSet.create({data:{...where,coringaId:alvo.coringa?.id,timeId:acao.timeId,jogadorId:acao.jogadorId}});
       }
       return montar();
     });
@@ -258,9 +258,11 @@ export class PartidasService {
       const emprestimos = await this.prisma.emprestimoSet.findMany({where:{partidaId,indiceSet:set}});
       const destino = new Map(emprestimos.map(e=>[e.jogadorId,e.timeId]));
       const jogadores = await this.prisma.jogador.findMany({
+        include:{jogadorRacha:{select:{coringa:true}}},
         where:{jogadorRacha:{isNot:null}, OR:[{timeId:{in:[partida.timeCasaId,partida.timeVisitanteId]}},{id:{in:[...destino.keys()]}}]},
       });
-      return jogadores.map(j=>({id:j.id,jogadorId:j.id,partidaId,timeId:destino.get(j.id)??j.timeId,
+      return aplicarEmprestimos(jogadores.map(j=>({...j,coringa:j.jogadorRacha?.coringa})),emprestimos)
+        .map(j=>({id:j.id,jogadorId:j.id,partidaId,timeId:j.timeId,
         nomeJogador:j.nome,numeroCamisa:j.numeroCamisa,posicao:j.posicao,titular:j.titular,indicePosicao:j.indicePosicao}));
     }
 
