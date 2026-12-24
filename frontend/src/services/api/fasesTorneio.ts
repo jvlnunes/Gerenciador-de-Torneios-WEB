@@ -1,3 +1,4 @@
+import type { PlanoSorteio } from "../../../../backend/src/fases-torneio/plano-racha";
 import { request } from "./cliente";
 import { FaseTorneio, FilaRachaEstado, Time, ConfiguracaoRacha, JogadorRacha } from "./interfaces";
 import { FormatoFase } from "./types";
@@ -75,18 +76,12 @@ export const fasesTorneioApi = {
     /**
      * Executa o algoritmo de sorteio equilibrado para gerar as equipas (times) automaticamente.
      */
-    sortearTimes: async (
-        faseId: string,
-        data: { quantidadeTimes?: number; jogadoresPorTime?: number; nomesTimes?: string[] }
-    ): Promise<{ times: Time[]; banco: string[]; coringas: number }> => {
-        return request<{ times: Time[]; banco: string[]; coringas: number }>(
-            `/fases/${faseId}/sortear`,
-            {
-                method: "POST",
-                body: JSON.stringify(data)
-            }
-        );
-    },
+    previaSorteio: (faseId:string,quantidadeTimes:number) =>
+        request<PlanoSorteio>(`/fases/${faseId}/sorteio/previa`,{method:"POST",body:JSON.stringify({quantidadeTimes})}),
+    confirmarSorteio: (faseId:string,plano:PlanoSorteio) =>
+        request<{times:Time[];banco:string[];coringas:number}>(`/fases/${faseId}/sorteio/confirmar`,{method:"POST",body:JSON.stringify({plano})}),
+    desfazerSorteio: (faseId:string) =>
+        request<{count:number}>(`/fases/${faseId}/sorteio`,{method:"DELETE"}),
 
     /**
      * Procura o estado em tempo real da fila de racha (quem está a defender, quem está em jogo e na fila).

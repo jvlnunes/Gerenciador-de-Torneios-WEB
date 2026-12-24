@@ -20,11 +20,12 @@ export function usePartidaAoVivo(partidaId: string | undefined) {
 
   const load = useCallback(async () => {
     if (!partidaId) return null;
-    const [p, evs, jgs] = await Promise.all([
+    const [p, evs] = await Promise.all([
       api.partidas.buscar(partidaId),
       api.partidas.listarEventos(partidaId),
-      api.partidas.listarJogadoresRelacionados(partidaId),
     ]);
+    const setAtual = Math.max(0,p.setsCasa + p.setsVisitante - Number(p.status === "FINALIZADA"));
+    const jgs = await api.partidas.listarJogadoresRelacionados(partidaId,setAtual);
     setPartida(p);
     setEventos(evs);
     setJogadores(jgs);
@@ -84,6 +85,7 @@ export function usePartidaAoVivo(partidaId: string | undefined) {
     torneio,
     eventos,
     jogadores,
+    setJogadores,
     loading,
     load,
     executarRegistro,

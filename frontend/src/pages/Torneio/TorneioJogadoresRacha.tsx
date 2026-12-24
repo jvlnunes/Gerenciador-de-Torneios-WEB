@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useCallback, useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import type { EstadoRacha } from "@/services/api/fasesTorneio";
@@ -60,6 +61,7 @@ function resumoConfig(config: ConfiguracaoRacha): string {
 
 export default function TorneioJogadoresRacha() {
   const { torneioId, canManage: gerencia, faseRacha } = useOutletContext<TorneioCtx>();
+  const confirmar = useConfirm();
   const faseId = faseRacha?.id;
   const [estado, setEstado] = useState<EstadoRacha | null>(null);
   const config = estado?.configuracao.faseId === faseId ? estado?.configuracao : undefined;
@@ -132,6 +134,12 @@ export default function TorneioJogadoresRacha() {
   const mostrarNotas = canManage && config.mostrarNotas;
   const categoriaEspecial = config.equilibrios.includes("CATEGORIA") ? config.rotuloCategoria || "Categoria" : null;
   const salvo = () => { setModal(null); void carregar(); };
+  const sorteados = times.filter(t=>t.faseId===faseId);
+  const disponiveis = jogadores.filter(j=>!j.coringa && !j.timeId);
+  const desfazer = async () => {
+    if (!await confirmar({title:"Desfazer sorteio?",message:"Serão removidos os times "+sorteados.map(t=>t.nome).join(", ")+" e os coringas. Os jogadores reais continuarão no elenco, sem time.",confirmLabel:"Desfazer sorteio",variant:"destructive"})) return;
+    await aplicar(async()=>{await api.fases.desfazerSorteio(faseId);setResultado(null);});
+  };
   const sorteioAtivo = config.modoFormacaoTimes === "SORTEIO";
 
   return (
@@ -159,12 +167,15 @@ export default function TorneioJogadoresRacha() {
 
       {sorteioAtivo && canManage && (
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4">
-          <p className="text-sm text-muted-foreground">
-            Os times serão montados a partir do elenco abaixo.
-          </p>
-          <Button className="gap-2" disabled={busy || jogadores.length === 0} onClick={()=>setModal({tipo:"sorteio"})}>
-            <Shuffle className="h-4 w-4" /> Sortear times
-          </Button>
+          {sorteados.length ? <>
+            <p className="text-sm text-muted-foreground">Para sortear novamente, desfaça o sorteio atual.</p>
+            <Button variant="destructive" disabled={busy||loading} onClick={desfazer}>Desfazer sorteio</Button>
+          </> : <>
+            <p className="text-sm text-muted-foreground">Confira a composição antes de criar os times.</p>
+            <Button className="gap-2" disabled={busy || loading || !disponiveis.length} onClick={()=>setModal({tipo:"sorteio"})}>
+              <Shuffle className="h-4 w-4" /> Sortear times
+            </Button>
+          </>}
         </section>
       )}
 
@@ -276,7 +287,7 @@ export default function TorneioJogadoresRacha() {
 
       {canManage && modal?.tipo === "sorteio" && (
         <ModalSortearRacha faseId={faseId} jogadoresPorTime={config.jogadoresPorTime}
-          totalJogadores={jogadores.length} onClose={()=>setModal(null)}
+          totalJogadores={disponiveis.length} onClose={()=>setModal(null)}
           onSorted={mensagem=>{setResultado(mensagem);salvo()}} />
       )}
       {canManage && modal?.tipo === "config" && (

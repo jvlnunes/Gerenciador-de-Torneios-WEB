@@ -36,12 +36,21 @@ export default function PartidaLivePage() {
   const { user } = useAuth();
 
   const {
-    partida, setPartida, torneio, eventos, jogadores, loading,
+    partida, setPartida, torneio, eventos, jogadores, setJogadores, loading,
     load, executarRegistro, executarCartao,
   } = usePartidaAoVivo(partidaId);
 
   const [emprestar,setEmprestar]=useState(false);
   const [setAtivo, setSetAtivo] = useState(0);
+
+  useEffect(() => {
+    if (!partidaId || partida?.status !== "FINALIZADA" || torneio?.tipo !== "RACHA") return;
+    let ativo = true;
+    api.partidas.listarJogadoresRelacionados(partidaId, setAtivo)
+      .then(lista => { if (ativo) setJogadores(lista); })
+      .catch(() => { if (ativo) toast.error("Não foi possível carregar o elenco deste set."); });
+    return () => { ativo = false; };
+  }, [partidaId, partida?.status, torneio?.tipo, setAtivo, setJogadores]);
 
   const [setStarted, setSetStarted] = useState(false);
   const [timerOn, setTimerOn] = useState(false);
@@ -102,7 +111,7 @@ export default function PartidaLivePage() {
     modalSubAberto, timeSubId, abrirModalSubstituicao, fecharModalSubstituicao, confirmarSubstituicao,
     obterTitularesAtuais, obterBancoAtual, obterSubstituicoesDoSet, obterTodasSubstituicoesDoSet, obterEscalacao,
     obterQuadraAtual, obterSacadorInicial, recarregar,
-  } = useEscalacao(partidaId, setAtivo, partida?.timeCasaId);
+  } = useEscalacao(partidaId, setAtivo, partida?.timeCasaId, Math.min(6,partida?.titularesPorTime ?? 6));
 
   useEffect(() => {
     if(import.meta.env.VITE_MODE!=="local" || partida?.status!=="AO_VIVO") return;

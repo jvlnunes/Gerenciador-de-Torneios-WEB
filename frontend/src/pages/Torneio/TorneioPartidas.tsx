@@ -299,7 +299,7 @@ export default function TorneioPartidas() {
               <X className="h-4 w-4" />
             </button>
           </div>
-          <RegrasTorneioForm torneioId={torneioId} canManage={canManage} />
+          <RegrasTorneioForm racha={torneio.tipo==="RACHA"} torneioId={torneioId} canManage={canManage} />
         </ModalShell>
       )}
 

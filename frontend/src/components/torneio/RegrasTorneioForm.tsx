@@ -162,11 +162,12 @@ function BooleanToggle({
 
 /* ─── Componente principal ───────────────────────────────── */
 interface Props {
+  racha?: boolean;
   torneioId: string;
   canManage: boolean;
 }
 
-export function RegrasTorneioForm({ torneioId, canManage }: Props) {
+export function RegrasTorneioForm({ torneioId, canManage, racha }: Props) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving]   = useState(false);
   const [success, setSuccess] = useState(false);
@@ -224,6 +225,7 @@ export function RegrasTorneioForm({ torneioId, canManage }: Props) {
     setSuccess(false);
   };
 
+  const setUnico = racha && form.setsParaVencer === 1;
   const handleSave = async () => {
     setSaving(true);
     setError(null);
@@ -308,7 +310,7 @@ export function RegrasTorneioForm({ torneioId, canManage }: Props) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <NumberStepper
           label="Sets para vencer a partida"
-          hint={`Melhor de ${form.setsParaVencer * 2 - 1} sets`}
+          hint={form.setsParaVencer === 1 ? "Set único" : `Melhor de ${form.setsParaVencer * 2 - 1} sets`}
           value={form.setsParaVencer}
           min={1}
           max={5}
@@ -317,8 +319,8 @@ export function RegrasTorneioForm({ torneioId, canManage }: Props) {
         />
 
         <NumberStepper
-          label="Titulares por equipe"
-          hint="Jogadores em quadra ao mesmo tempo"
+          label={racha ? "Jogadores por time" : "Titulares por equipe"}
+          hint={racha ? "Até 6 titulares em quadra. Os demais ficam na reserva." : "Jogadores em quadra ao mesmo tempo"}
           value={form.limiteJogadoresPorTime}
           min={1}
           max={12}
@@ -327,16 +329,16 @@ export function RegrasTorneioForm({ torneioId, canManage }: Props) {
         />
 
         <NumberStepper
-          label="Pontos por set regular"
-          hint="Exceto o set decisivo"
+          label={setUnico ? "Pontos para vencer" : "Pontos por set regular"}
+          hint={setUnico ? "Set único" : "Exceto o set decisivo"}
           value={form.pontosPorSet}
-          min={10}
+          min={racha ? 5 : 10}
           max={50}
           onChange={(v) => update("pontosPorSet", v)}
           disabled={!canManage}
         />
 
-        <NumberStepper
+        {!setUnico && <NumberStepper
           label={`Pontos no set decisivo (${form.setsParaVencer * 2 - 1}º set)`}
           hint="Tie-break"
           value={form.pontosTieBreak}
@@ -344,7 +346,7 @@ export function RegrasTorneioForm({ torneioId, canManage }: Props) {
           max={50}
           onChange={(v) => update("pontosTieBreak", v)}
           disabled={!canManage}
-        />
+        />}
       </div>
 
       {/* Toggle vantagem */}

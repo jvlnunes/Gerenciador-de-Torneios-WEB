@@ -14,7 +14,7 @@ import {
   AdicionarJogadoresRachaDto,
   AtualizarJogadorRachaDto,
 } from './dto/racha-jogadores.dto';
-import { montarTimes, gerarCoringas } from './sorteio-racha';
+import { planejar, validarPlano, type PlanoSorteio } from './plano-racha';
 
 @Injectable()
 export class FasesTorneioService {
@@ -296,85 +296,58 @@ export class FasesTorneioService {
 
   /* ── Sorteio ────────────────────────────────────────────── */
 
-  async sortearTimes(faseId: string, dados: SortearTimesDto, user: AuthenticatedUser) {
+  async previaSorteio(faseId: string, dados: SortearTimesDto, user: AuthenticatedUser) {
     const fase = await this.faseRachaComPermissao(faseId, user);
-    const config =
-      fase.configuracaoRacha ?? (await this.prisma.configuracaoRacha.create({ data: { faseId } }));
+    if (await this.prisma.time.count({where:{faseId}}))
+      throw new BadRequestException('Desfaça o sorteio atual antes de sortear novamente.');
+    const elenco = await this.elenco(faseId,true);
+    try {
+      return planejar(fase.configuracaoRacha!,elenco,dados.quantidadeTimes).plano;
+    } catch (e) { throw new BadRequestException((e as Error).message); }
+  }
 
-    if (config.modoFormacaoTimes !== 'SORTEIO')
-      throw new BadRequestException('A formação está manual. Defina os times na aba Times.');
-    if (config.equilibrios.includes('CATEGORIA') && !config.rotuloCategoria)
-      throw new BadRequestException('Defina o nome da categoria especial na configuração do racha.');
-    if (await this.prisma.time.count({ where: { torneioId: fase.torneioId } }))
-      throw new BadRequestException(
-        'Já existem times nesta fase. Remova-os antes de sortear novamente.',
-      );
-
-    const existentes = await this.prisma.jogadorRacha.findMany({
-      where: { faseId },
-      include: { jogador: true },
-    });
-    const jpt = config.jogadoresPorTime;
-    const quantidade = dados.quantidadeTimes ?? Math.max(2, Math.ceil(existentes.length / jpt));
-    if (quantidade < 2 || quantidade > 32)
-      throw new BadRequestException('Informe entre 2 e 32 times.');
-
-    const coringasNecessarios = Math.max(0, quantidade * jpt - existentes.length);
-
-    return this.prisma.$transaction(async (tx) => {
-      // Coringas completam o múltiplo de jogadores por time, com a média das notas reais
-      const reais = existentes.filter((j) => !j.coringa);
-      const jaExistem = existentes.filter((j) => j.coringa).length;
-      const extras = gerarCoringas(reais.map(j=>({...j,posicao:j.jogador.posicao})),coringasNecessarios,jaExistem);
-      const criados: typeof existentes = [];
-      for (const {nome,posicao,...extra} of extras) {
-        criados.push(await tx.jogadorRacha.create({
-          data: { fase: {connect:{id:faseId}}, ...extra, jogador: { create: { nome, posicao } } },
-          include: { jogador: true },
-        }));
+  async confirmarSorteio(faseId:string, recebido:PlanoSorteio, user:AuthenticatedUser) {
+    const fase = await this.faseRachaComPermissao(faseId,user);
+    return this.prisma.$transaction(async tx=>{
+      await tx.$queryRaw`SELECT id FROM "FaseTorneio" WHERE id=${faseId} FOR UPDATE`;
+      if (await tx.time.count({where:{faseId}}))
+        throw new BadRequestException('Já existe um sorteio nesta fase.');
+      const config = await tx.configuracaoRacha.findUniqueOrThrow({where:{faseId}});
+      const registros = await tx.jogadorRacha.findMany({where:{faseId},include:{jogador:true}});
+      const elenco = registros.map(({jogador,...j})=>({...j, nome:jogador.nome,posicao:jogador.posicao,timeId:jogador.timeId}));
+      let validado: ReturnType<typeof validarPlano>;
+      try { validado=validarPlano(config,elenco,recebido); }
+      catch(e) { throw new BadRequestException((e as Error).message); }
+      const {plano,extras}=validado;
+      const ids=new Map(registros.map(j=>[j.id,j.jogadorId]));
+      for(const {id,nome,posicao,...dados} of extras) {
+        const criado=await tx.jogador.create({data:{nome,posicao,jogadorRacha:{create:{faseId,...dados}}}});
+        ids.set(id,criado.id);
       }
-      const todos = [...existentes, ...criados];
-      const jogadorDe = new Map(todos.map((j) => [j.id, j.jogadorId]));
-
-      const { times, banco } = montarTimes(
-        todos.map((j) => ({
-          id: j.id,
-          posicao: j.jogador.posicao,
-          categoria: j.categoria,
-          forca: (j.notaOfensiva ?? 0) + (j.notaDefensiva ?? 0),
-        })),
-        quantidade,
-        jpt,
-        config.equilibrios,
-      );
-
-      const criadosTimes: {id:string; nome:string}[] = [];
-      for (const [i, ids] of times.entries()) {
-        const time = await tx.time.create({
-          data: {
-            nome: dados.nomesTimes?.[i]?.trim() || `Time ${i + 1}`,
-            torneioId: fase.torneioId,
-            faseId,
-          },
-        });
-        await tx.jogador.updateMany({
-          where: { id: { in: ids.map((id) => jogadorDe.get(id)!) } },
-          data: { timeId: time.id },
-        });
-        criadosTimes.push(time);
+      const times: {id:string;nome:string}[]=[];
+      for(const equipe of plano.times){
+        const time=await tx.time.create({data:{faseId,torneioId:fase.torneioId,nome:equipe.nome}});
+        const r=await tx.jogador.updateMany({where:{timeId:null,id:{in:equipe.jogadores.map(j=>ids.get(j.id)!)}},data:{timeId:time.id}});
+        if(r.count!==equipe.jogadores.length) throw new BadRequestException('Elenco alterado. Sorteie novamente.');
+        times.push(time);
       }
+      return {times, banco:plano.banco.map(j=>j.nome), coringas:extras.length};
+    },{isolationLevel:'Serializable',timeout:20000});
+  }
 
-      const bancoIds = banco.map((id) => jogadorDe.get(id)!);
-      if (bancoIds.length) {
-        await tx.jogador.updateMany({ where: { id: { in: bancoIds } }, data: { timeId: null } });
-      }
-
-      return {
-        times: criadosTimes,
-        banco: todos.filter((j) => banco.includes(j.id)).map((j) => j.jogador.nome),
-        coringas: coringasNecessarios,
-      };
-    });
+  async desfazerSorteio(faseId:string,user:AuthenticatedUser) {
+    await this.faseRachaComPermissao(faseId,user);
+    return this.prisma.$transaction(async tx=>{
+      await tx.$queryRaw`SELECT id FROM "FaseTorneio" WHERE id=${faseId} FOR UPDATE`;
+      const times=await tx.time.findMany({where:{faseId},select:{id:true}});
+      const ids=times.map(t=>t.id);
+      if (!ids.length) throw new BadRequestException('Não há sorteio para desfazer.');
+      if(await tx.partida.count({where:{OR:[{faseId},{timeCasaId:{in:ids}},{timeVisitanteId:{in:ids}}]}}))
+        throw new BadRequestException('Exclua as partidas do Racha antes de desfazer o sorteio.');
+      await tx.filaRachaEstado.deleteMany({where:{faseId}});
+      await tx.jogador.deleteMany({where:{jogadorRacha:{is:{faseId,coringa:true}},OR:[{timeId:{in:ids}},{timeId:null}]}});
+      return tx.time.deleteMany({where:{faseId}});
+    },{isolationLevel:'Serializable'});
   }
 
   /* ── Fila "rei da quadra" (geração automática de partidas) ── */
@@ -391,7 +364,7 @@ export class FasesTorneioService {
     }
     await this.verificarPermissaoTorneio(fase.torneioId, user);
 
-    const times = await this.prisma.time.findMany({ where: { faseId } });
+    const times = await this.prisma.time.findMany({ where: { torneioId: fase.torneioId } });
     if (times.length < 2) {
       throw new BadRequestException(
         'É preciso ao menos 2 times na fase para iniciar a fila do racha',

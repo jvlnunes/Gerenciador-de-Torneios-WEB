@@ -3,7 +3,7 @@
   "appName": "VolleyHub",
   "webDir": "dist-local",
   "android": {
-    "adjustMarginsForEdgeToEdge": "disable"
+    "adjustMarginsForEdgeToEdge": "force"
   },
   "plugins": {
     "Keyboard": {

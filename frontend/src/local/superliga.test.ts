@@ -12,6 +12,7 @@ import type {
 it("consulta a Superliga no SQLite distribuído, sem misturar a base pessoal", async () => {
   const arquivo = readFileSync("public/superliga/temporada.bin");
   const base = await abrirSuperliga(Uint8Array.from(arquivo).buffer);
+  expect(JSON.parse(readFileSync("public/superliga/card.json", "utf8"))).toEqual({ ...base.torneio, quantidadeTimes: 12 });
   const id = base.torneio.id;
   expect(base.consultar<Time[]>("/times?torneioId=" + id, {})).toHaveLength(12);
   const jogos = base.consultar<Partida[]>("/partidas?torneioId=" + id, {});

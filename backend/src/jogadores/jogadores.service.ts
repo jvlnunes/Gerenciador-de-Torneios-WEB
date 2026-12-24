@@ -97,6 +97,8 @@ export class JogadoresService {
 
     await this.verificarPermissaoTime(jogador.timeId, user);
 
+    if (await this.prisma.eventoPartida.count({where:{jogadorId:id}}))
+      throw new ForbiddenException('Este jogador já tem eventos registrados e não pode ser removido.');
     return this.prisma.jogador.delete({
       where: { id },
     });

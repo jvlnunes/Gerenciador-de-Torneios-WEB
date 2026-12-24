@@ -217,7 +217,7 @@ function BlocoInfoGeral({
             <label className="flex items-start gap-3 rounded-lg border p-3 text-sm">
               <input type="checkbox" className="mt-1" checked={visibilidade === "PUBLICO"}
                 onChange={e => setVisibilidade(e.target.checked ? "PUBLICO" : torneio.visibilidade === "SOMENTE_PARTICIPANTES" ? "SOMENTE_PARTICIPANTES" : "PRIVADO")} />
-              <span><strong>Mostrar em Públicos e ao vivo</strong>
+              <span><strong>Mostrar em Torneios públicos</strong>
                 <span className="block text-muted-foreground">Qualquer pessoa poderá acompanhar os times, os resultados e os placares ao vivo.</span>
               </span>
             </label>

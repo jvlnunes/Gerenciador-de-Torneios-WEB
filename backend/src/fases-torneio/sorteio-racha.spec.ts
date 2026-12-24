@@ -60,7 +60,7 @@ describe('montarTimes', () => {
   });
 });
 
-import { notasCoringa } from './sorteio-racha';
+import { gerarCoringas, notasCoringa } from './sorteio-racha';
 
 describe('notasCoringa', () => {
   it('usa a média arredondada de ofensiva e defensiva', () => {
@@ -75,4 +75,15 @@ describe('notasCoringa', () => {
   it('zera quando não há jogadores reais', () => {
     expect(notasCoringa([])).toEqual({ notaOfensiva: 0, notaDefensiva: 0 });
   });
+});
+
+it('sorteia uma referência real para a posição sem alterar as médias', () => {
+  const reais = [
+    {posicao:'Oposto',notaOfensiva:4,notaDefensiva:2},
+    {posicao:null,notaOfensiva:1,notaDefensiva:5},
+  ];
+  const sorteio = [0.1,0.8];
+  const extras = gerarCoringas(reais,2,0,()=>sorteio.shift()!);
+  expect(extras.map(j=>j.posicao)).toEqual(['Oposto',null]);
+  expect(extras.every(j=>j.notaOfensiva===3 && j.notaDefensiva===4)).toBe(true);
 });

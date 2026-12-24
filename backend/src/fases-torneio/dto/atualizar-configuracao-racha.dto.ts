@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsBoolean, IsEnum, IsInt, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { IsArray, IsBoolean, IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import {
   ModoFormacaoTimes,
   CriterioEquilibrio,
@@ -33,6 +33,7 @@ export class AtualizarConfiguracaoRachaDto {
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(12)
   jogadoresPorTime?: number;
 
   @ApiPropertyOptional({ example: 2, minimum: 1 })

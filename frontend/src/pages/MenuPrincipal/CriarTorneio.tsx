@@ -253,7 +253,7 @@ function StepBasicInfo({
           <option value="PRIVADO">Privada</option>
           <option value="PUBLICO">Pública</option>
         </select>
-        {data.visibilidade === "PUBLICO" && <p className="text-xs text-muted-foreground">O torneio aparecerá em Públicos e ao vivo{local ? " após a sincronização" : ""}.</p>}
+        {data.visibilidade === "PUBLICO" && <p className="text-xs text-muted-foreground">O torneio aparecerá em Torneios públicos{local ? " após a sincronização" : ""}.</p>}
       </div>
 
       <div className="flex justify-between pt-2">
@@ -785,7 +785,8 @@ export default function CriarTorneioPage() {
             limiteJogadoresPorTime:racha.jogadoresPorTime, vantagemDoisPontos:racha.vantagem,
           });
         } catch (e) {
-          setError("Racha criado. Abra o torneio e complete as regras em Configurações. " + (e as Error).message);
+          setError("Racha criado. Abra Partidas e complete as regras. " + (e as Error).message);
+          setSubmitting(false);
           return;
         }
       }
@@ -821,7 +822,7 @@ export default function CriarTorneioPage() {
   };
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+    <div className="flex h-full flex-col overflow-hidden bg-background">
       <SiteHeader />
       <main className="min-h-0 flex-1 overflow-y-auto">
       <div className="container mx-auto max-w-2xl px-4 py-10">

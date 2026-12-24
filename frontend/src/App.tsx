@@ -140,7 +140,7 @@ export default function App() {
               {/* Rota Admin para gerencia de usuários */}
               <Route
                 path="/admin/usuarios"
-                element={local ? <Navigate to="/torneios" replace /> : <AdminUsuarios />}
+                element={<AdminUsuarios />}
               />
 
               {/* Rota raiz: landing page */}
@@ -179,7 +179,7 @@ export default function App() {
               <Route
                 path="*"
                 element={
-                  <div className="flex h-dvh flex-col items-center justify-center p-6 text-center">
+                  <div className="flex h-full flex-col items-center justify-center p-6 text-center">
                     <h1 className="font-display text-4xl font-black text-foreground mb-2">404</h1>
                     <p className="text-muted-foreground">Página não encontrada.</p>
                     <a href="/" className="mt-4 text-primary font-bold hover:underline">

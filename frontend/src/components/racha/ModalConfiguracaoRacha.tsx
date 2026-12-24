@@ -66,8 +66,8 @@ export function ModalConfiguracaoRacha({ faseId, config, onClose, onSaved }: Pro
   const salvar = async () => {
     const jpt = Number(jogadoresPorTime);
     const vit = Number(vitorias);
-    if (!Number.isInteger(jpt) || jpt < 1) {
-      setErro("Jogadores por time deve ser um inteiro maior que zero.");
+    if (!Number.isInteger(jpt) || jpt < 1 || jpt > 12) {
+      setErro("Informe de 1 a 12 jogadores por time.");
       return;
     }
     if (modoGeracaoPartidas === "AUTOMATICO" && (!Number.isInteger(vit) || vit < 1)) {
@@ -186,6 +186,7 @@ export function ModalConfiguracaoRacha({ faseId, config, onClose, onSaved }: Pro
           type="number"
           min={1}
           className="w-28"
+          max={12}
           value={jogadoresPorTime}
           onChange={(e) => setJogadoresPorTime(e.target.value)}
         />

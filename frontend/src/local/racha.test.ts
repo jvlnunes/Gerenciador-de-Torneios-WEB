@@ -15,7 +15,10 @@ async function criar() {
     req<T>(`/fases/${fase.id}/${rota}`, { method, body: JSON.stringify(dados) });
   const configurar = (dados: unknown) => enviar("configuracao-racha", dados, "PUT");
   const backup = () => req<Documento>(`/torneios/${id}/backup`);
+  const previa = (quantidadeTimes:number) => enviar<import("../../../backend/src/fases-torneio/plano-racha").PlanoSorteio>("sorteio/previa",{quantidadeTimes});
+  const sortear = async (q:number)=>enviar<{times:Time[];banco:string[];coringas:number}>("sorteio/confirmar",{plano:await previa(q)});
   return {
+    previa, sortear,
     id,
     enviar,
     configurar,
@@ -26,7 +29,7 @@ async function criar() {
 }
 
 it("persiste o elenco, sorteia times com banco e preserva os jogadores ao desfazer os times", async () => {
-  const { enviar, configurar, backup } = await criar();
+  const { enviar, configurar, backup, sortear } = await criar();
   await enviar("jogadores", {
     jogadores: [1, 2, 3, 4, 5].map((nota) => ({
       nome: "Atleta " + nota,
@@ -34,12 +37,12 @@ it("persiste o elenco, sorteia times com banco e preserva os jogadores ao desfaz
       notaDefensiva: nota,
     })),
   });
-  await expect(enviar("sortear", {})).rejects.toThrow("sorteio");
+  await expect(sortear(2)).rejects.toThrow("sorteio");
   await configurar({ modoFormacaoTimes: "SORTEIO", equilibrios: ["NOTA"], jogadoresPorTime: 2 });
-  const { times, banco } = await enviar<{ times: Time[]; banco: string[] }>("sortear", {quantidadeTimes:2});
+  const { times, banco } = await sortear(2);
   expect(times).toHaveLength(2);
   expect(banco).toHaveLength(1);
-  await expect(enviar("sortear", {})).rejects.toThrow("Remova");
+  await expect(sortear(2)).rejects.toThrow("Desfaça");
   for (const t of times) {
     expect(await req("/times/" + t.id + "/jogadores")).toHaveLength(2);
     await req("/times/" + t.id, { method: "DELETE" });
@@ -101,4 +104,116 @@ it("recarrega notas, posição e nome e apaga as categorias sem perder as avalia
     notaDefensiva: 5,
     categoria: null,
   });
+});
+
+it("completa três equipes com coringas, sem inventar posição nem deixar banco", async () => {
+  const { configurar, enviar, estado, backup, sortear } = await criar();
+  expect((await backup()).regras.setsParaVencer).toBe(1);
+  await configurar({ modoFormacaoTimes: "SORTEIO", jogadoresPorTime: 4 });
+  await enviar("jogadores", {
+    jogadores: Array.from({ length: 10 }, (_, i) => ({
+      nome: "Nome " + i,
+      posicao: "Oposto",
+      notaOfensiva: i % 2 ? 4 : 3,
+      notaDefensiva: 2,
+    })),
+  });
+  const resultado = await sortear(3);
+  expect(resultado.coringas).toBe(2);
+  expect(resultado.banco).toEqual([]);
+  const { jogadores } = await estado();
+  for (const t of resultado.times)
+    expect(jogadores.filter((j) => j.timeId === t.id)).toHaveLength(4);
+  const coringas = jogadores.filter((j) => j.coringa);
+  expect(coringas).toHaveLength(2);
+  for (const j of coringas)
+    expect(j).toMatchObject({ posicao: "Oposto", notaOfensiva: 4, notaDefensiva: 2 });
+});
+
+it("restringe os empréstimos ao set e preserva o time de origem ao registrar um ponto", async () => {
+  const { id, enviar, estado } = await criar();
+  const salvar = <T>(path: string, dados: unknown, method = "POST") =>
+    req<T>(path, { method, body: JSON.stringify(dados) });
+  await salvar(
+    "/torneios/" + id + "/regras",
+    { setsParaVencer: 2, limiteJogadoresPorTime: 4 },
+    "PUT",
+  );
+  const times: Time[] = [];
+  for (const nome of ["Azul", "Rosa", "Verde"])
+    times.push(await salvar<Time>("/times", { torneioId: id, nome }));
+  const [a, b, c] = times;
+  await enviar("jogadores", {
+    jogadores: Array.from({ length: 8 }, (_, i) => ({ nome: "Atleta " + i })),
+  });
+  const { jogadores } = await estado();
+  for (const [i, j] of jogadores.entries())
+    await enviar("jogadores/" + j.id, { timeId: i < 3 ? a.id : i < 7 ? b.id : c.id }, "PUT");
+  const p = await salvar<import("../services/api/interfaces").Partida>("/partidas", {
+    torneioId: id,
+    timeCasaId: a.id,
+    timeVisitanteId: b.id,
+  });
+  expect(p.titularesPorTime).toBe(4);
+  expect(p.setsParaVencerPartida).toBe(2);
+  const jogo = "/partidas/" + p.id;
+  const rota = jogo + "/emprestimos?indiceSet=0";
+  const painel = await req<import("../services/api/partidas").PainelEmprestimos>(rota);
+  const j = jogadores[7];
+  expect(painel[0].sugestoes.map((s) => s.jogadorId)).toEqual([j.id]);
+  await expect(salvar(rota, { timeId: a.id, jogadorId: jogadores[3].id })).rejects.toThrow();
+  await salvar(rota, { timeId: a.id, jogadorId: j.id });
+  await expect(salvar(rota, { timeId: a.id, jogadorId: j.id })).rejects.toThrow();
+  const lista = await req<{ jogadorId: string; timeId: string }[]>(jogo + "/jogadores");
+  expect(lista.filter((x) => x.timeId === a.id)).toHaveLength(4);
+  const esc = (timeId: string) => ({
+    timeId,
+    titulares: lista
+      .filter((x) => x.timeId === timeId)
+      .map((x, indicePosicao) => ({ jogadorId: x.jogadorId, indicePosicao })),
+    banco: [],
+  });
+  await salvar(jogo + "/escalacao", { indiceSet: 0, casa: esc(a.id), visitante: esc(b.id) });
+  await salvar(jogo, { status: "AO_VIVO" }, "PUT");
+  await salvar(jogo + "/eventos", {
+    indiceSet: 0,
+    tipo: "ATAQUE",
+    lado: "CASA",
+    jogadorId: j.id,
+    placarCasa: 1,
+    placarVisitante: 0,
+  });
+  await expect(enviar("jogadores/" + j.id, {}, "DELETE")).rejects.toThrow("eventos");
+  await salvar(jogo, { setsCasa: 1, setsVisitante: 0, setAtualCasa: 0 }, "PUT");
+  expect(await req(jogo + "/jogadores")).toHaveLength(7);
+  expect(await req(jogo + "/jogadores?indiceSet=0")).toHaveLength(8);
+  expect((await estado()).jogadores.find((x) => x.id === j.id)?.timeId).toBe(c.id);
+});
+
+it("prévia não grava, confirma exatamente o sorteio e desfaz sem apagar times manuais", async()=>{
+  const {id,configurar,enviar,estado,backup}=await criar();
+  const previa=()=>enviar<import("../../../backend/src/fases-torneio/plano-racha").PlanoSorteio>("sorteio/previa",{quantidadeTimes:3});
+  const manual=await req<Time>("/times",{method:"POST",body:JSON.stringify({torneioId:id,nome:"Manual"})});
+  await configurar({modoFormacaoTimes:"SORTEIO",jogadoresPorTime:4});
+  await enviar("jogadores",{jogadores:Array.from({length:10},(_,i)=>({nome:"Atleta "+i}))});
+  const antes=await backup();
+  await previa();
+  const plano=await previa();
+  expect(await backup()).toEqual(antes);
+  expect(plano.coringas).toBe(2);
+  const alterado=structuredClone(plano);
+  alterado.times[0].jogadores[0]=alterado.times[1].jogadores[0];
+  await expect(enviar("sorteio/confirmar",{plano:alterado})).rejects.toThrow("prévia");
+  expect(await backup()).toEqual(antes);
+  const {times}=await enviar<{times:Time[]}>("sorteio/confirmar",{plano});
+  const {jogadores}=await estado();
+  for(const [i,t] of times.entries())
+    expect(jogadores.filter(j=>j.timeId===t.id).map(j=>j.nome).sort()).toEqual(plano.times[i].jogadores.map(j=>j.nome).sort());
+  const partida=await req<{id:string}>("/partidas",{method:"POST",body:JSON.stringify({torneioId:id,timeCasaId:times[0].id,timeVisitanteId:times[1].id})});
+  await expect(enviar("sorteio",{},"DELETE")).rejects.toThrow("partidas");
+  await req("/partidas/"+partida.id,{method:"DELETE"});
+  await enviar("sorteio",{},"DELETE");
+  expect((await backup()).times).toEqual([manual]);
+  expect((await estado()).jogadores).toHaveLength(10);
+  expect((await previa()).coringas).toBe(2);
 });

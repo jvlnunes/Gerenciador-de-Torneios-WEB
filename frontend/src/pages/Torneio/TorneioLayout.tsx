@@ -259,7 +259,7 @@ export default function TorneioLayout() {
 
   if (loading) {
     return (
-      <div className="flex h-dvh flex-col bg-background">
+      <div className="flex h-full flex-col bg-background">
         <SiteHeader nomeTorneio={torneio?.nome} />
         <div className="flex flex-1 items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -273,7 +273,7 @@ export default function TorneioLayout() {
   const canManage = api.torneios.podeGerenciarTorneio(torneio, user);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100dvh", overflow: "hidden" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
       <SiteHeader nomeTorneio={torneio.nome} />
       <div style={{ display: "flex", flex: 1, minHeight: 0, overflow: "hidden" }}>
         <TorneioSidebar

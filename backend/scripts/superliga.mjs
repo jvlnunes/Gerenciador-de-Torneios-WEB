@@ -381,6 +381,7 @@ function offline() {
   } finally {
     db.close();
   }
+  writeFileSync(destino + 'card.json', JSON.stringify({ ...torneio, quantidadeTimes: times.length }, null, 2) + '\n');
   writeFileSync(destino + 'temporada.bin', gzipSync(readFileSync(tmp)));
   unlinkSync(tmp);
 }

@@ -1,0 +1,14 @@
+{
+  "id": "cb260027-22d4-49da-ae63-bcd547c9eaab",
+  "fonte": "superliga-masculina-2026-27",
+  "nome": "Superliga Masculina 2026/27 - Série A",
+  "descricao": "Superliga Masculina A · Histórico CBV de 61 partidas e 235 sets. Calendário parcial.",
+  "local": "Brasil",
+  "dataInicio": "2026-10-24T18:30:00-03:00",
+  "dataFim": "2027-05-10T21:00:00-03:00",
+  "status": "EM_ANDAMENTO",
+  "visibilidade": "PUBLICO",
+  "formato": "PONTOS_CORRIDOS",
+  "tipo": "NORMAL",
+  "quantidadeTimes": 12
+}

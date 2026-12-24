@@ -1,5 +1,5 @@
 import {
-  ForbiddenException,
+  BadRequestException, ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -37,12 +37,8 @@ export class TimesService {
   async criar(dados: any, user: AuthenticatedUser) {
     await this.verificarPermissaoTorneio(dados.torneioId, user);
 
-    const fase = await this.prisma.faseTorneio.findFirst({
-      where: { torneioId: dados.torneioId, tipo: 'RACHA' }, select: { id: true },
-    });
-    return this.prisma.time.create({
-      data: fase ? { ...dados, faseId: fase.id } : dados,
-    });
+    // Em Rachas apenas o sorteio atribui faseId.
+    return this.prisma.time.create({data:dados});
   }
 
   async listarPorTorneio(torneioId: string) {
@@ -101,9 +97,13 @@ export class TimesService {
 
     await this.verificarPermissaoTorneio(time.torneioId, user);
 
-    return this.prisma.time.delete({
-      where: { id },
+    return this.prisma.$transaction(async tx=>{
+      if(await tx.partida.count({where:{OR:[{timeCasaId:id},{timeVisitanteId:id}]}}))
+        throw new BadRequestException('Remova as partidas deste time primeiro.');
+      if(time.faseId) await tx.jogador.deleteMany({where:{timeId:id,jogadorRacha:{is:{faseId:time.faseId,coringa:true}}}});
+      return tx.time.delete({where:{id}});
     });
+
   }
 }
 

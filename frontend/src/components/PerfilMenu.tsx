@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Loader2, LogOut, UserPen } from "lucide-react";
+import { Loader2, LogOut, Users, UserPen } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -120,6 +120,11 @@ export function PerfilMenu() {
             </p>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          {user.perfil === "ADMIN" && (
+            <DropdownMenuItem onSelect={() => navigate("/admin/usuarios")}>
+              <Users className="size-4" /> Usuários
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onSelect={() => setEditando(true)}>
             <UserPen className="size-4" /> Editar perfil
           </DropdownMenuItem>

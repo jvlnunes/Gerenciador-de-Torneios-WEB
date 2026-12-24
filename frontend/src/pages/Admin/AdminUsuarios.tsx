@@ -27,6 +27,10 @@ import {
   Trophy,
 } from "lucide-react";
 
+function adminRequest<T>(path: string, opts: RequestInit = {}) {
+  return api.request<T>(path, { ...opts, cache: "no-store", signal: AbortSignal.timeout(15000) }, true);
+}
+
 interface UsuarioAdmin {
   id: string;
   nome: string;
@@ -156,7 +160,7 @@ function ModalCriarUsuario({
 
     setSaving(true);
     try {
-      const criado = await api.request<UsuarioAdmin>("/usuarios", {
+      const criado = await adminRequest<UsuarioAdmin>("/usuarios", {
         method: "POST",
         body: JSON.stringify({
           nome: nome.trim(),
@@ -302,7 +306,7 @@ function ModalEditarUsuario({
     setErro(null);
     setSucesso(null);
     try {
-      const atualizado = await api.request<UsuarioAdmin>(`/usuarios/${usuario.id}`, {
+      const atualizado = await adminRequest<UsuarioAdmin>(`/usuarios/${usuario.id}`, {
         method: "PUT",
         body: JSON.stringify(dados),
       });
@@ -342,7 +346,7 @@ function ModalEditarUsuario({
     setSaving(true);
     setErro(null);
     try {
-      await api.request(`/usuarios/${usuario.id}`, { method: "DELETE" });
+      await adminRequest(`/usuarios/${usuario.id}`, { method: "DELETE" });
       onDeleted(usuario.id);
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível excluir o usuário");
@@ -608,8 +612,8 @@ export default function AdminUsuarios() {
     setErroCarga(null);
     try {
       const [usuariosCarregados, torneiosCarregados] = await Promise.all([
-        api.request<UsuarioAdmin[]>("/usuarios"),
-        api.request<TorneioResumo[]>("/torneios").catch(() => []),
+        adminRequest<UsuarioAdmin[]>("/usuarios"),
+        adminRequest<TorneioResumo[]>("/torneios").catch(() => []),
       ]);
       setUsuarios(usuariosCarregados);
       setTorneios(torneiosCarregados);
@@ -628,7 +632,7 @@ export default function AdminUsuarios() {
     if (user?.perfil === "ADMIN") {
       void carregar();
     }
-  }, [user, navigate]);
+  }, [user?.id, user?.perfil, navigate]);
 
   const filtrados = usuarios.filter((usuario) => {
     const termo = search.toLowerCase();
@@ -650,7 +654,7 @@ export default function AdminUsuarios() {
   if (user?.perfil !== "ADMIN") return null;
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+    <div className="flex h-full flex-col overflow-hidden bg-background">
       <SiteHeader />
 
       {modalCriar && (
@@ -686,7 +690,7 @@ export default function AdminUsuarios() {
 
       <main className="min-h-0 flex-1 overflow-y-auto">
       <div className="container mx-auto max-w-5xl px-4 py-10">
-        <div className="mb-8 flex items-end justify-between gap-4">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="font-display text-4xl font-bold tracking-tight text-foreground">Usuários</h1>
             <p className="mt-1 text-muted-foreground">Cadastre contas e controle os níveis de acesso.</p>

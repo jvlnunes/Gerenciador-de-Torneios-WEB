@@ -10,6 +10,7 @@ import { AuthenticatedUser } from '../auth/jwt-auth.guard';
 import { FasesTorneioService } from '../fases-torneio/fases-torneio.service';
 
 const INCLUIR_PARTIDA = {
+  torneio: { select: { tipo: true } },
   timeCasa: true,
   timeVisitante: true,
   parciais: {
@@ -75,7 +76,7 @@ export class PartidasService {
       sets: partida.parciais ?? [],
       substituicoesPorSet: regras.substituicoesPorSet,
       pontosParaVencerSet: regras.pontosPorSet,
-      pontosParaVencerUltimoSet: regras.pontosTieBreak,
+      pontosParaVencerUltimoSet: partida.torneio?.tipo === "RACHA" && regras.setsParaVencer === 1 ? regras.pontosPorSet : regras.pontosTieBreak,
       setsParaVencerPartida: regras.setsParaVencer,
       titularesPorTime: regras.titularesEmQuadra ?? regras.limiteJogadoresPorTime ?? 6,
       vantagemDoisPontos: regras.vantagemDoisPontos,

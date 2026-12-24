@@ -12,7 +12,7 @@ const RECURSOS = [
 export function BoasVindasLocal() {
   const navigate = useNavigate();
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-background p-6 text-center">
+    <div className="flex h-full overflow-y-auto flex-col items-center justify-center gap-6 bg-background p-6 text-center">
       <img src="/volleyhub-icon.png" alt="" className="h-20 w-20 rounded-2xl" />
       <div>
         <h1 className="font-display text-4xl font-black text-foreground">

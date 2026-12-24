@@ -62,7 +62,8 @@ export const auth = {
 };
 
 /* ── Intercetor HTTP Genérico (Request Helper) ────────────────── */
-export async function request<T>(path: string, opts: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, opts: RequestInit = {}, administracao = false): Promise<T> {
+    if (administracao && auth.getUser()?.perfil !== "ADMIN") throw Error("Acesso restrito aos administradores.");
     const documentoPublico = path.match(/(?:\/|torneioId=)pub-([a-f0-9]{32})-/)
     if(documentoPublico) return consultarApp<T>(documentoPublico[1],path,opts,"",request,true)
     const remotoId = path==="/times" && opts.body && String(JSON.parse(String(opts.body)).torneioId).startsWith("web-")
@@ -90,7 +91,7 @@ export async function request<T>(path: string, opts: RequestInit = {}): Promise<
         }
         return rota.startsWith("/offline/torneios/publicos/") ? dados : marcarRemotos(dados)
     }
-    if (local && !path.startsWith("/auth/") && !path.startsWith("/usuarios/me"))
+    if (local && !administracao && !path.startsWith("/auth/") && !path.startsWith("/usuarios/me"))
         return (await import("../../local/repo")).localRequest<T>(path, opts);
     if(local && !servidor) throw Error("Servidor ainda não configurado. Use o modo visitante.");
     const token = auth.getToken();

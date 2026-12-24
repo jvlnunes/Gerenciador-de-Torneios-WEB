@@ -208,6 +208,7 @@ export default function TorneiosListPage({ publicos = false }: { publicos?: bool
   useEffect(() => {
     let ativo = true;
     let carregando = false;
+    let recebeuLista = false;
     const controle = new AbortController();
     async function carregar() {
       if (carregando) return;
@@ -217,17 +218,14 @@ export default function TorneiosListPage({ publicos = false }: { publicos?: bool
           const controller = new AbortController();
           const cancelar = () => controller.abort();
           controle.signal.addEventListener("abort", cancelar);
-          const limite = setTimeout(cancelar, 8000);
+          const limite = setTimeout(cancelar, 4000);
           try {
             const dados = await api.request<Torneio[]>("/torneios/publicos", {
               signal: controller.signal,
               cache: "no-store",
             });
             if (ativo) {
-              if(local && dados.some(t=>t.fonte==="superliga-masculina-2026-27")) {
-                const liga=dados.find(t=>t.fonte==="superliga-masculina-2026-27")!
-                void api.times.listarPorTorneio(liga.id).catch(()=>{})
-              }
+              recebeuLista = true;
               setLista(ordenarPublicos(dados));
               setError("");
             }
@@ -251,18 +249,7 @@ export default function TorneiosListPage({ publicos = false }: { publicos?: bool
         }
       } catch {
         if (!ativo) return;
-        if (publicos && local) {
-          const copia = await import("../../local/superliga")
-            .then((m) => m.superliga())
-            .catch(() => null);
-          if (!ativo) return;
-          setLista(copia ? [copia.torneio] : []);
-          setError(
-            copia
-              ? "Sem conexão com o servidor. A Superliga está disponível offline."
-              : "Não foi possível carregar os torneios.",
-          );
-        } else {
+        if (!(publicos && local)) {
           setLista([]);
           setError("Não foi possível atualizar os torneios.");
         }
@@ -275,22 +262,37 @@ export default function TorneiosListPage({ publicos = false }: { publicos?: bool
     setOutros([]);
     setLoading(true);
     setError("");
+    if (publicos && local) {
+      // Exibe o resumo empacotado sem abrir o SQLite nem esperar pela rede.
+      void fetch(import.meta.env.BASE_URL + "superliga/card.json", { signal: controle.signal })
+        .then(res => res.json())
+        .then((card: Torneio) => {
+          if (ativo && !recebeuLista) {
+            setLista([card]);
+            setLoading(false);
+          }
+        }).catch(() => {});
+    }
     void carregar();
     const atualizar = () => {
       if (!document.hidden) void carregar();
     };
-    const timer = publicos ? setInterval(atualizar, 15000) : undefined;
-    if (publicos) window.addEventListener("online", atualizar);
+    const timer = publicos ? setInterval(atualizar, 30000) : undefined;
+    if (publicos) {
+      window.addEventListener("online", atualizar);
+      document.addEventListener("visibilitychange", atualizar);
+    }
     return () => {
       ativo = false;
       controle.abort();
       clearInterval(timer);
       window.removeEventListener("online", atualizar);
+      document.removeEventListener("visibilitychange", atualizar);
     };
   }, [publicos, usuario, admin, tentativa]);
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+    <div className="flex h-full flex-col overflow-hidden bg-background">
       <SiteHeader />
       <main className="min-h-0 flex-1 overflow-y-auto">
         <div className="container mx-auto px-4 py-6 sm:py-10">
@@ -311,7 +313,7 @@ export default function TorneiosListPage({ publicos = false }: { publicos?: bool
           >
             {[
               { to: "/torneios", label: "Meus torneios", Icon: Trophy },
-              { to: "/torneios/publicos", label: "Públicos e ao vivo", Icon: Radio },
+              { to: "/torneios/publicos", label: "Torneios públicos", Icon: Radio },
             ].map(({ to, label, Icon }) => (
               <NavLink
                 key={to}

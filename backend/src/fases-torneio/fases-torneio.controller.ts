@@ -19,7 +19,7 @@ import { Roles } from '../auth/roles.decorator';
 
 import { CriarFaseDto } from './dto/criar-fase.dto';
 import { AtualizarConfiguracaoRachaDto } from './dto/atualizar-configuracao-racha.dto';
-import { SortearTimesDto } from './dto/sortear-times.dto';
+import { SortearTimesDto, ConfirmarSorteioDto } from './dto/sortear-times.dto';
 import {
   AdicionarJogadoresRachaDto,
   AtualizarJogadorRachaDto,
@@ -158,14 +158,23 @@ export class FaseController {
   @ApiBearerAuth('access-token')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'GERENTE')
-  @Post(':id/sortear')
-  @ApiOperation({ summary: 'Sorteia os times a partir dos jogadores do racha' })
-  sortearTimes(
-    @Param('id') id: string,
-    @Body() dados: SortearTimesDto,
-    @Req() req: AuthenticatedRequest,
-  ) {
-    return this.service.sortearTimes(id, dados, req.user);
+  @Post(':id/sorteio/previa')
+  previa(@Param('id') id:string,@Body() dados:SortearTimesDto,@Req() req:AuthenticatedRequest){
+    return this.service.previaSorteio(id,dados,req.user);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN','GERENTE')
+  @Post(':id/sorteio/confirmar')
+  confirmar(@Param('id') id:string,@Body() dados:ConfirmarSorteioDto,@Req() req:AuthenticatedRequest){
+    return this.service.confirmarSorteio(id,dados.plano,req.user);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN','GERENTE')
+  @Delete(':id/sorteio')
+  desfazer(@Param('id') id:string,@Req() req:AuthenticatedRequest){
+    return this.service.desfazerSorteio(id,req.user);
   }
 
   /* Fila "rei da quadra" */

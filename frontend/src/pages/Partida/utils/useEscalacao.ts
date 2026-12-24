@@ -16,7 +16,7 @@ function encontrarFallbackDoTime(jogadores: JogadorPartida[], timeId: string) {
 
 import { aplicarRotacao } from "../../../../../packages/domain"
 
-export function useEscalacao(partidaId: string | undefined, indiceSetAtual: number, timeCasaId?: string,) {
+export function useEscalacao(partidaId: string | undefined, indiceSetAtual: number, timeCasaId?: string, limite = 6) {
   // Controle de Modais
   const [modalEscalacaoAberto, setModalEscalacaoAberto] = useState(false);
   const [modalSubAberto, setModalSubAberto] = useState(false);
@@ -224,7 +224,7 @@ export function useEscalacao(partidaId: string | undefined, indiceSetAtual: numb
   };
 
   /**
-   * Retorna os 6 titulares atuais do time no set, já considerando substituições.
+   * Retorna os titulares atuais do time no set, já considerando substituições.
    * IMPORTANTE: nunca duplica jogadorId — slots sem resolução ficam de fora
    * em vez de cair num fallback fixo, que causava jogador repetido (e keys
    * duplicadas em React) quando duas posições não eram resolvidas.
@@ -238,7 +238,7 @@ export function useEscalacao(partidaId: string | undefined, indiceSetAtual: numb
     const escalacaoSet = escalacoes[indiceSet];
 
     if (!escalacaoSet) {
-      return fallback.slice(0, 6);
+      return fallback.slice(0, limite);
     }
 
     const escalacaoTime =
@@ -267,17 +267,6 @@ export function useEscalacao(partidaId: string | undefined, indiceSetAtual: numb
       }
     });
 
-    // Completa até 6 apenas com jogadores ainda não usados (evita duplicar)
-    if (!escalacaoTime && resultado.length < 6) {
-      for (const j of fallback) {
-        if (resultado.length >= 6) break;
-        if (!idsUsados.has(j.id)) {
-          idsUsados.add(j.id);
-          resultado.push(j);
-        }
-      }
-    }
-
     return resultado;
   };
 
@@ -285,7 +274,7 @@ export function useEscalacao(partidaId: string | undefined, indiceSetAtual: numb
     const escalacaoSet = escalacoes[indiceSet];
     const doTime = jogadores.filter((j) => j.timeId === timeId);
 
-    if (!escalacaoSet) return doTime.slice(6);
+    if (!escalacaoSet) return doTime.slice(limite);
 
     const escalacaoTime =
       escalacaoSet.casa.timeId === timeId ? escalacaoSet.casa : escalacaoSet.visitante;
@@ -331,14 +320,14 @@ export function useEscalacao(partidaId: string | undefined, indiceSetAtual: numb
 
       let idsTaticos: (string | null)[];
 
-      if (titularesComPosicao.length === 6) {
+      if (titularesComPosicao.length === limite) {
         idsTaticos = new Array(6).fill(null);
         titularesComPosicao.forEach((j) => {
           idsTaticos[j.indicePosicao as number] = j.jogadorId;
         });
       } else {
         const titularesConfig = fallback.filter((j) => j.titular);
-        const base = titularesConfig.length === 6 ? titularesConfig : fallback.slice(0, 6);
+        const base = titularesConfig.length === limite ? titularesConfig : fallback.slice(0, limite);
         idsTaticos = base.map((j) => j.jogadorId);
         while (idsTaticos.length < 6) idsTaticos.push(null);
       }

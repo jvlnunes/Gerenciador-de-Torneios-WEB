@@ -58,7 +58,7 @@ describe('Privacidade do Racha', () => {
     expect(res.headers['cache-control']).toContain('no-store');
     expect(res.body.jogadores[0]).toMatchObject(jogador);
     await request(app.getHttpServer()).get('/fases/f/racha').set('Authorization', 'Bearer invalido').expect(401);
-    await request(app.getHttpServer()).post('/fases/f/sortear').set('Authorization', token('outro')).send({}).expect(403);
+    await request(app.getHttpServer()).post('/fases/f/sorteio/previa').set('Authorization', token('outro')).send({}).expect(403);
   });
   it('limpa a categoria apenas ao desativá-la', async () => {
     const salvar = (dados: object) => request(app.getHttpServer()).put('/fases/f/configuracao-racha')

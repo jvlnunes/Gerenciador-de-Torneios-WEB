@@ -42,7 +42,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="grid h-dvh overflow-y-auto lg:grid-cols-2">
+    <div className="grid h-full overflow-y-auto lg:grid-cols-2">
       <div
         className="relative hidden flex-col justify-between p-12 text-primary-foreground lg:flex"
         style={{ background: "var(--gradient-hero)" }}

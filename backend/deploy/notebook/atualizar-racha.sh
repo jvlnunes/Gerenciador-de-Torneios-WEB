@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Atualização pontual do VolleyHub (notas privadas do Racha). Execute como o dono do deploy.
+# Atualização pontual do VolleyHub (elenco e empréstimos do Racha). Execute como o dono do deploy.
 set -Eeuo pipefail
 umask 077
 export LC_ALL=C
@@ -34,8 +34,10 @@ historico=$(dc run --rm --no-deps -T --pull never --entrypoint node api -e '
     .filter(x => x.isDirectory()).map(x => x.name).sort();
   for (const f of ["schema.prisma", ...dirs.map(x => "migrations/"+x+"/migration.sql")])
     h.update(f).update(fs.readFileSync("prisma/"+f,"utf8").replaceAll("\r\n","\n"));
-  if (h.digest("hex") !== "4079de7cb3bfc17661b3a9f5424361911765788aa641fed4218b270cf0657cf7")
-    throw Error("Imagem diferente do esperado. Confira o build com a migração 20261230000000_racha_notas_privadas.");
+  if (h.digest("hex") !== "58b03e790ed1a267b8d9734582bc7cd59145ce496c7accfa900122fbdfca0425")
+    throw Error("Imagem diferente do esperado. Confira o build com a migração 20261231000000_racha_elenco_emprestimos.");
+  if (!fs.readFileSync("dist/fases-torneio/fases-torneio.controller.js", "utf8").includes("sorteio/confirmar"))
+    throw Error("Imagem sem a confirmação de sorteio. Aguarde o novo build.");
   console.log(dirs.join("\n"));
 ')
 aplicadas() {
@@ -46,7 +48,7 @@ aplicadas() {
 atual=$(aplicadas)
 case "$atual" in
   "$historico") echo "Todas as migrações já estão aplicadas." ;;
-  "$(head -n -1 <<<"$historico")")
+  "$(head -n -1 <<<"$historico")"|"$(head -n -2 <<<"$historico")")
     echo "Migrações pendentes:"
     comm -13 <(echo "$atual") <(echo "$historico") ;;
   *) falhar "Histórico inesperado. Nenhuma migração foi iniciada." ;;
@@ -81,7 +83,10 @@ conferir_imagem
 etapa=migrando
 dc run --rm --no-deps -T --pull never api ./node_modules/.bin/prisma migrate deploy
 [[ $(aplicadas) == "$historico" ]] || falhar "Histórico final divergente."
-sql 'SELECT "notaOfensiva", "notaDefensiva" FROM "JogadorRacha" LIMIT 0;
+[[ $(sql 'SELECT COUNT(*) FROM "JogadorRacha" r LEFT JOIN "Jogador" j ON j.id=r."jogadorId" WHERE j.id IS NULL') == 0 ]] ||
+  falhar "Há registros do Racha sem jogador correspondente."
+sql 'SELECT "jogadorId", "partidaId", "indiceSet" FROM "EmprestimoSet" LIMIT 0;
+     SELECT "notaOfensiva", "notaDefensiva" FROM "JogadorRacha" LIMIT 0;
      SELECT "equilibrios", "configuradoEm", "rotuloCategoria", "mostrarNotas" FROM "ConfiguracaoRacha" LIMIT 0;'
 etapa=migrado
 conferir_imagem
@@ -90,6 +95,8 @@ dc exec -T api ./node_modules/.bin/prisma migrate status
 dc exec -T api node -e '
   fetch("http://127.0.0.1:3000/api-docs-json", {signal: AbortSignal.timeout(10000)})
     .then(r => r.json()).then(d => {
+      if (!d.paths["/fases/{id}/sorteio/confirmar"]?.post) throw Error("Rota de confirmação ausente");
+      if (!d.paths["/partidas/{id}/emprestimos"]?.post) throw Error("Rota de empréstimos ausente");
       if (!d.paths["/fases/{id}/racha"]?.get) throw Error("Rota do estado do Racha ausente");
     }).catch(e => { console.error(e); process.exitCode = 1; });
 '

@@ -36,7 +36,7 @@ export function operar<T>(
 
   const resposta = (result: unknown, salvar?: Documento) => ({
     result: result as T,
-    salvar: get ? undefined : salvar,
+    salvar: get || (sub === "sorteio" && chave === "previa") ? undefined : salvar,
   });
   if (grupo === "torneios" && !id) {
     if (get) return resposta(docs.map((d) => d.torneio));
@@ -143,7 +143,7 @@ export function operar<T>(
     }
     if (post) {
       const time: Time = { ...dados, id: uuid(), torneioId };
-      if (racha) time.faseId = racha.id;
+      if (racha) time.faseId = null;
       d.times.push(time);
       return ok(time);
     }
@@ -156,6 +156,7 @@ export function operar<T>(
       if (d.partidas.some((p) => [p.timeCasaId, p.timeVisitanteId].includes(id)))
         throw Error("Remova as partidas deste time primeiro");
       if (racha) {
+        if(equipe(id).faseId===racha.id) d.jogadores=d.jogadores.filter(j=>j.timeId!==id || !j.coringa);
         for (const j of d.jogadores) if (j.timeId === id) j.timeId = null;
         if (d.filaRacha) d.filaRacha.timesAguardando = d.filaRacha.timesAguardando.filter(t => t !== id);
       } else d.jogadores = d.jogadores.filter((j) => j.timeId !== id);

@@ -4,9 +4,9 @@
 
 Em **Meus torneios**, o Android lê somente os torneios da sessão atual no SQLite. Na web, entram os torneios que a conta organiza e os vinculados pelo aplicativo. Administradores podem expandir a seção de administração para consultar os demais.
 
-**Públicos e ao vivo** usa `GET /torneios/publicos` no site e no aplicativo. A lista atualiza a cada 15 segundos e a tela do espectador consulta a partida em andamento a cada 5 segundos. No Android, entre como convidado para consultar sem conta. Sem conexão, a lista oferece a cópia local da Superliga. Os IDs com prefixo `web-` representam consultas remotas no aplicativo e não entram na sincronização pessoal.
+**Torneios públicos** usa `GET /torneios/publicos` no site e no aplicativo. A lista atualiza a cada 30 segundos enquanto visível e a tela do espectador consulta a partida em andamento a cada 5 segundos. No Android, entre como convidado para consultar sem conta. Sem conexão, a lista oferece a cópia local da Superliga. Os IDs com prefixo `web-` representam consultas remotas no aplicativo e não entram na sincronização pessoal.
 
-Para publicar um torneio criado no portal, abra **Configurações → Informações básicas → Editar → Mostrar em Públicos e ao vivo**. A publicação controla a inclusão na lista. O compartilhamento de um link direto continua sujeito às regras de cada rota da API. Torneios salvos como documentos do dispositivo não são publicados por essa opção.
+Para publicar um torneio criado no portal, abra **Configurações → Informações básicas → Editar → Mostrar em Torneios públicos**. A publicação controla a inclusão na lista. O compartilhamento de um link direto continua sujeito às regras de cada rota da API. Torneios salvos como documentos do dispositivo não são publicados por essa opção.
 
 Antes de distribuir a versão, aplique a migração `20261223000000_superliga_publica` e verifique a resposta da API. Confirme também a disponibilidade do APK no destino do redirecionamento de downloads antes de anunciar a atualização.
 

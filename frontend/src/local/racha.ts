@@ -1,4 +1,4 @@
-import { montarTimes, gerarCoringas } from "../../../backend/src/fases-torneio/sorteio-racha";
+import { planejar, validarPlano, type PlanoSorteio } from "../../../backend/src/fases-torneio/plano-racha";
 import type {
   ConfiguracaoRacha,
   FaseTorneio,
@@ -13,7 +13,7 @@ type Agendar = (casa: string, visitante: string) => Partida;
 type Dados = Partial<ConfiguracaoRacha & JogadorRacha> & {
   jogadores?: JogadorRacha[];
   quantidadeTimes?: number;
-  nomesTimes?: string[];
+  plano?: PlanoSorteio;
   timeVencedorId?: string;
   configurada?: boolean;
 };
@@ -102,6 +102,7 @@ export function operarRacha(
         ...(configurada ? { configuradoEm: new Date().toISOString() } : {}),
       };
       positivo(nova.jogadoresPorTime);
+      if(nova.jogadoresPorTime>12) throw Error("Informe de 1 a 12 jogadores por time.");
       positivo(nova.vitoriasSeguidasParaSair);
       if ((nova.rotuloCategoria?.length ?? 0) > 40) throw Error("Nome da categoria muito longo.");
       if (nova.modoFormacaoTimes === "MANUAL") nova.equilibrios = [];
@@ -191,42 +192,37 @@ export function operarRacha(
     }
     return listar();
   }
-  if (sub === "sortear" && metodo === "POST") {
-    if (config.modoFormacaoTimes !== "SORTEIO") throw Error("Selecione a formação por sorteio.");
-    if (config.equilibrios.includes("CATEGORIA") && !config.rotuloCategoria?.trim())
-      throw Error("Defina o nome da categoria antes de sortear.");
-    if (d.times.length) throw Error("Remova os times existentes antes de sortear novamente.");
-    const tamanho = positivo(dados.jogadoresPorTime ?? config.jogadoresPorTime);
-    const quantidade = dados.quantidadeTimes ?? Math.max(2,Math.ceil(d.jogadores.length/tamanho));
-    if (!Number.isInteger(quantidade) || quantidade < 2 || quantidade > 32) throw Error("Informe entre 2 e 32 times.");
-    const reais = listar().filter(j=>!j.coringa);
-    const coringas = Math.max(0,quantidade*tamanho-d.jogadores.length);
-    for(const extra of gerarCoringas(reais,coringas,d.jogadores.length-reais.length)) {
-      d.jogadores.push({...extra, id:uuid(),posicao:extra.posicao ?? undefined, criadoEm:new Date().toISOString()});
+  if (sub === "sorteio") {
+    const ids = new Set(d.times.filter(t=>t.faseId===faseId).map(t=>t.id));
+    if(metodo==="DELETE" && !chave){
+      if(!ids.size) throw Error("Não há sorteio para desfazer.");
+      if(d.partidas.some(p=>p.faseId===faseId || ids.has(p.timeCasaId) || ids.has(p.timeVisitanteId)))
+        throw Error("Exclua as partidas do Racha antes de desfazer o sorteio.");
+      d.times=d.times.filter(t=>!ids.has(t.id));
+      d.jogadores=d.jogadores.filter(j=>!j.coringa || (j.timeId && !ids.has(j.timeId)));
+      for(const j of d.jogadores) if(j.timeId && ids.has(j.timeId)) j.timeId=null;
+      delete d.filaRacha;
+      return {count:ids.size};
     }
-    const resultado = montarTimes(
-      listar().map((jogador) => ({
-        id: jogador.id,
-        posicao: jogador.posicao ?? null,
-        categoria: jogador.categoria ?? null,
-        forca: (jogador.notaOfensiva ?? 0) + (jogador.notaDefensiva ?? 0),
-      })),
-      quantidade,
-      tamanho,
-      config.equilibrios,
-    );
-    const porId = new Map(d.jogadores.map((j) => [j.id, j]));
-    resultado.times.forEach((ids, i) => {
-      const id = uuid();
-      d.times.push({
-        id,
-        torneioId: fase.torneioId,
-        faseId,
-        nome: dados.nomesTimes?.[i]?.trim() || `Time ${i + 1}`,
+    if(ids.size) throw Error("Desfaça o sorteio atual antes de sortear novamente.");
+    if(chave==="previa" && metodo==="POST")
+      return planejar(config,d.jogadores,dados.quantidadeTimes!).plano;
+    if(chave==="confirmar" && metodo==="POST"){
+      const {plano,extras}=validarPlano(config,d.jogadores,dados.plano!);
+      const porId = new Map(d.jogadores.map(j=>[j.id,j]));
+      for(const extra of extras){
+        const novo={...extra,id:uuid(),posicao:extra.posicao??undefined,criadoEm:new Date().toISOString()};
+        porId.set(extra.id,novo);
+        d.jogadores.push(novo);
+      }
+      const times=plano.times.map(equipe=>{
+        const id=uuid();
+        for(const j of equipe.jogadores) porId.get(j.id)!.timeId=id;
+        return {id,torneioId:fase.torneioId,faseId,nome:equipe.nome};
       });
-      for (const jogador of ids) porId.get(jogador)!.timeId = id;
-    });
-    return { times: d.times, coringas, banco: listar().filter((j) => !j.timeId).map(j=>j.nome) };
+      d.times.push(...times);
+      return {times,coringas:extras.length,banco:plano.banco.map(j=>j.nome)};
+    }
   }
   if (sub === "fila-racha") {
     if (metodo === "GET") return d.filaRacha ?? null;

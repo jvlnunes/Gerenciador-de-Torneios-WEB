@@ -48,7 +48,7 @@ export function consultarApp<T>(
   const prefix = publico ? "pub-"+chave+"-" : prefixo(chave);
   const endpoint = "/offline/torneios/"+(publico?"publicos":"documento")+"/" + chave;
   async function executar() {
-    const leitura = !opts.method || opts.method === "GET";
+    const leitura = !opts.method || opts.method === "GET" || path.endsWith("/sorteio/previa");
     const anterior = cache.get(key);
     const registro =
       anterior && (!leitura || anterior.ate > Date.now())

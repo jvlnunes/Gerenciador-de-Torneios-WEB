@@ -143,14 +143,7 @@ export default function TorneioEstatisticas() {
               <p className="mt-3 text-sm text-muted-foreground">Nenhum evento registrado ainda.</p>
             </div>
           ) : subAba === "lideres" ? (
-            statsJogadoresFiltradas.length === 0 ? (
-              <div className="rounded-2xl border-2 border-dashed border-border py-16 text-center">
-                <BarChart3 className="mx-auto h-10 w-10 text-muted-foreground/30" />
-                <p className="mt-3 text-sm text-muted-foreground">Nenhum atleta encontrado para esta função.</p>
-              </div>
-            ) : (
-              <EstatisticasLideres stats={statsJogadoresFiltradas} />
-            )
+            <EstatisticasLideres stats={stats} />
           ) : (
             <EstatisticasTabelaCompleta
               stats={statsJogadoresFiltradas}

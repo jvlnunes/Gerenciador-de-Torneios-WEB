@@ -81,7 +81,19 @@ export class TorneiosService {
     });
   }
 
-  async listarPublicos() {
+  private cachePublicos?: { ate: number; dados: ReturnType<TorneiosService['carregarPublicos']> };
+
+  listarPublicos() {
+    if (this.cachePublicos && Date.now() < this.cachePublicos.ate) return this.cachePublicos.dados;
+    const dados = this.carregarPublicos();
+    this.cachePublicos = { ate: Date.now() + 10000, dados };
+    void dados.catch(() => {
+      if (this.cachePublicos?.dados === dados) this.cachePublicos = undefined;
+    });
+    return dados;
+  }
+
+  private async carregarPublicos() {
     const registros = await this.prisma.torneio.findMany({
       where: { visibilidade: 'PUBLICO' },
       orderBy: { criadoEm: 'desc' },
@@ -103,7 +115,19 @@ export class TorneiosService {
     });
     const locais=await this.prisma.$queryRaw<{chave:string; dados:any}[]>`
       SELECT md5("origem" || ':' || "torneioId") AS chave,
-        jsonb_build_object('torneio',"dados"->'torneio','partidas',"dados"->'partidas','times',"dados"->'times') AS dados
+        jsonb_build_object(
+          'torneio', "dados"->'torneio',
+          'times', (SELECT jsonb_agg(jsonb_build_object('id', t->'id', 'nome', t->'nome'))
+            FROM jsonb_array_elements(CASE WHEN jsonb_typeof("dados"->'times') = 'array'
+              THEN "dados"->'times' ELSE '[]'::jsonb END) AS t),
+          'partidas', (SELECT jsonb_agg(jsonb_build_object(
+            'id', p->'id', 'status', p->'status',
+            'timeCasaId', p->'timeCasaId', 'timeVisitanteId', p->'timeVisitanteId',
+            'setsCasa', p->'setsCasa', 'setsVisitante', p->'setsVisitante',
+            'setAtualCasa', p->'setAtualCasa', 'setAtualVisitante', p->'setAtualVisitante'))
+            FROM jsonb_array_elements(CASE WHEN jsonb_typeof("dados"->'partidas') = 'array'
+              THEN "dados"->'partidas' ELSE '[]'::jsonb END) AS p WHERE p->>'status' = 'AO_VIVO')
+        ) AS dados
       FROM "TorneioOffline"
       WHERE "dados" #>> '{torneio,visibilidade}' = 'PUBLICO'
       ORDER BY "atualizadoEm" DESC`;

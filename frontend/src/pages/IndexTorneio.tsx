@@ -31,7 +31,7 @@ const HERO_FEATURES = [
 
 export default function IndexPage() {
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+    <div className="flex h-full flex-col overflow-hidden bg-background">
       <SiteHeader />
       <main className="min-h-0 flex-1 overflow-y-auto">
 
@@ -99,7 +99,7 @@ export default function IndexPage() {
                 style={{ borderColor: "rgba(255,255,255,0.20)", background: "rgba(255,255,255,0.05)", color: "#fff" }}
                 variant="outline"
               >
-                <Link to="/torneios/publicos">Públicos e ao vivo</Link>
+                <Link to="/torneios/publicos">Torneios públicos</Link>
               </Button>
             </div>
             {import.meta.env.VITE_MODE!=="local" && <a

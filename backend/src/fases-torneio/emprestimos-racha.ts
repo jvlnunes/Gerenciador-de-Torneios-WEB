@@ -71,7 +71,7 @@ export function desequilibrio(
     pontos.push(diff);
   }
 
-  pontos.push(Math.abs(soma(A) - soma(B)));
+  if (criterios.includes('NOTA')) pontos.push(Math.abs(soma(A) - soma(B)));
   return pontos;
 }
 

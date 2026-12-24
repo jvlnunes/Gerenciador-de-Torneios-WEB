@@ -695,7 +695,7 @@ export default function TorneioTimeDetalhe() {
 
   if (loading) {
     return (
-      <div className="flex h-dvh flex-col bg-background">
+      <div className="flex h-full flex-col bg-background">
         <SiteHeader />
         <div className="flex flex-1 items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -715,7 +715,7 @@ export default function TorneioTimeDetalhe() {
   ]
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+    <div className="flex h-full flex-col overflow-hidden bg-background">
       <SiteHeader nomeTorneio={torneio?.nome} nomeTime={time.nome} />
 
       <main className="min-h-0 flex-1 overflow-y-auto">
@@ -736,12 +736,12 @@ export default function TorneioTimeDetalhe() {
           type="button"
           onClick={voltarParaTimes}
           aria-label="Voltar para os times"
-          className="absolute left-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/30 text-white backdrop-blur-sm transition-transform active:scale-95"
+          className="absolute left-3 top-3 z-20 grid h-11 w-11 place-items-center rounded-full bg-black/30 text-white backdrop-blur-sm transition-transform active:scale-95"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
 
-        <div className="relative z-10 flex flex-col items-center gap-3 px-4 pb-6 pt-14 text-center">
+        <div className="relative pointer-events-none flex flex-col items-center gap-3 px-4 pb-6 pt-14 text-center">
           <div
             className="grid h-24 w-24 place-items-center overflow-hidden rounded-2xl border-4 shadow-xl"
             style={{ background: cor, borderColor: "var(--background)", color: corDoTexto(cor,corSec) }}
